@@ -8,36 +8,34 @@
 import type { TableOptions } from '../../types/utils';
 import { color } from './colors';
 
-// cli-table3 is CommonJS
-const Table = require('cli-table3');
+// cli-table3 is CommonJS; lazy-load on first table() render to keep CLI startup lean.
+let TableConstructor:
+  | (new (config: Record<string, unknown>) => {
+      push: (row: string[]) => void;
+      toString: () => string;
+    })
+  | null = null;
+
+function getTableConstructor() {
+  if (!TableConstructor) {
+    const loaded = require('cli-table3') as NonNullable<typeof TableConstructor>;
+    TableConstructor = loaded;
+    return loaded;
+  }
+  return TableConstructor;
+}
 
 /**
  * Create styled table
  */
 export function table(rows: string[][], options: TableOptions = {}): string {
+  const style = options.style ?? 'ascii';
   // Build table configuration
   const tableConfig: Record<string, unknown> = {
     wordWrap: options.wordWrap ?? true,
     chars:
-      options.style === 'ascii'
+      style === 'unicode'
         ? {
-            top: '-',
-            'top-mid': '+',
-            'top-left': '+',
-            'top-right': '+',
-            bottom: '-',
-            'bottom-mid': '+',
-            'bottom-left': '+',
-            'bottom-right': '+',
-            left: '|',
-            'left-mid': '+',
-            mid: '-',
-            'mid-mid': '+',
-            right: '|',
-            'right-mid': '+',
-            middle: '|',
-          }
-        : {
             top: '─',
             'top-mid': '┬',
             'top-left': '┌',
@@ -53,6 +51,23 @@ export function table(rows: string[][], options: TableOptions = {}): string {
             right: '│',
             'right-mid': '┤',
             middle: '│',
+          }
+        : {
+            top: '-',
+            'top-mid': '+',
+            'top-left': '+',
+            'top-right': '+',
+            bottom: '-',
+            'bottom-mid': '+',
+            'bottom-left': '+',
+            'bottom-right': '+',
+            left: '|',
+            'left-mid': '+',
+            mid: '-',
+            'mid-mid': '+',
+            right: '|',
+            'right-mid': '+',
+            middle: '|',
           },
   };
 
@@ -66,6 +81,7 @@ export function table(rows: string[][], options: TableOptions = {}): string {
     tableConfig.colWidths = options.colWidths;
   }
 
+  const Table = getTableConstructor();
   const tableInstance = new Table(tableConfig);
 
   rows.forEach((row) => tableInstance.push(row));

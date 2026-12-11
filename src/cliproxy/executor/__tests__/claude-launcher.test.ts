@@ -16,6 +16,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { ChildProcess } from 'child_process';
 import type { CLIProxyProvider, ExecutorConfig } from '../../types';
+import type { ClaudeLaunchContext } from '../claude-launcher';
+import type { WebSearchLaunchState } from '../../../utils/websearch-manager';
 
 // ── Spawn mock ────────────────────────────────────────────────────────────────
 
@@ -50,20 +52,20 @@ mock.module('../../config/config-generator', () => ({
 }));
 
 mock.module('../../../utils/websearch-manager', () => ({
-  appendThirdPartyWebSearchToolArgs: (args: string[], enabled = true) =>
-    enabled
-      ? [...args, '--append-system-prompt', 'CCS WebSearch steering']
-      : [...args, '--disallowedTools', 'WebSearch'],
+  appendThirdPartyWebSearchToolArgs: (args: string[], enabled = true, native = false) =>
+    native
+      ? args
+      : enabled
+        ? [...args, '--append-system-prompt', 'CCS WebSearch steering']
+        : [...args, '--disallowedTools', 'WebSearch'],
   createWebSearchTraceContext: jest.fn().mockReturnValue({}),
   ensureWebSearchMcpOrThrow: jest.fn(),
   displayWebSearchStatus: jest.fn(),
   getWebSearchHookEnv: jest.fn().mockReturnValue({}),
 }));
 
-mock.module('../../../utils/image-analysis', () => ({
+mock.module('../../../utils/image-analysis/claude-tool-args', () => ({
   appendThirdPartyImageAnalysisToolArgs: (args: string[]) => [...args, '--mcp-image-analysis'],
-  syncImageAnalysisMcpToConfigDir: jest.fn(),
-  ensureImageAnalysisMcpOrThrow: jest.fn().mockReturnValue(true),
 }));
 
 mock.module('../../../utils/browser', () => ({
@@ -125,7 +127,7 @@ function makeCfg(overrides: Partial<ExecutorConfig> = {}): ExecutorConfig {
   } as ExecutorConfig;
 }
 
-function baseContext(overrides: object = {}) {
+function baseContext(overrides: Partial<ClaudeLaunchContext> = {}): ClaudeLaunchContext {
   return {
     claudeCli: '/usr/local/bin/claude',
     claudeArgs: ['chat', '--model', 'gemini-2.5-pro'],
@@ -139,8 +141,9 @@ function baseContext(overrides: object = {}) {
     webSearchLaunch: {
       config: { enabled: true },
       enabled: true,
+      native: false,
       hookEnv: { CCS_WEBSEARCH_ENABLED: '1' },
-    },
+    } as unknown as WebSearchLaunchState,
     browserRuntimeEnv: undefined,
     inheritedClaudeConfigDir: undefined,
     codexReasoningProxy: null,
@@ -216,13 +219,30 @@ describe('launchClaude', () => {
         webSearchLaunch: {
           config: { enabled: false },
           enabled: false,
+          native: false,
           hookEnv: { CCS_WEBSEARCH_ENABLED: '0', CCS_WEBSEARCH_SKIP: '1' },
-        },
+        } as unknown as WebSearchLaunchState,
       })
     );
     const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
     expect(spawnArgs).toContain('--disallowedTools');
     expect(spawnArgs).toContain('WebSearch');
+    expect(spawnArgs).not.toContain('CCS WebSearch steering');
+  });
+
+  it('keeps native WebSearch when the launch snapshot is native', async () => {
+    await launchClaude(
+      baseContext({
+        webSearchLaunch: {
+          config: { enabled: false },
+          enabled: false,
+          native: true,
+          hookEnv: { CCS_WEBSEARCH_ENABLED: '0', CCS_WEBSEARCH_SKIP: '1' },
+        } as unknown as WebSearchLaunchState,
+      })
+    );
+    const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
+    expect(spawnArgs).not.toContain('--disallowedTools');
     expect(spawnArgs).not.toContain('CCS WebSearch steering');
   });
 

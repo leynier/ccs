@@ -19,6 +19,11 @@ describe('appendThirdPartyWebSearchToolArgs', () => {
     ]);
   });
 
+  it('leaves args untouched for profiles that keep native WebSearch', () => {
+    expect(appendThirdPartyWebSearchToolArgs(['smoke'], true, true)).toEqual(['smoke']);
+    expect(appendThirdPartyWebSearchToolArgs(['smoke'], false, true)).toEqual(['smoke']);
+  });
+
   it('does not append duplicate suppression or steering prompt when both are already present', () => {
     expect(
       appendEnabledWebSearchArgs([
@@ -163,7 +168,7 @@ describe('appendThirdPartyWebSearchToolArgs', () => {
     ]);
 
     const filePaths = result.filter(
-      (arg, index) => result[index - 1] === '--append-system-prompt-file'
+      (_arg, index) => result[index - 1] === '--append-system-prompt-file'
     );
     expect(filePaths).toContain('/tmp/user-ccs-prompt-websearch-tool-notes.txt');
     expect(filePaths.some((filePath) => filePath.endsWith('/ccs-prompt-websearch-tool.txt'))).toBe(

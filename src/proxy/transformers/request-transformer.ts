@@ -1,3 +1,5 @@
+import { ValidationError } from '../../errors/error-types';
+
 interface AnthropicThinking {
   type?: 'enabled' | 'disabled' | 'adaptive' | string;
   budget_tokens?: number;
@@ -141,7 +143,7 @@ const TOOL_USE_ARGUMENTS_FALLBACK = '{}';
 
 function assertObject(value: unknown, label: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null) {
-    throw new Error(`${label} must be an object`);
+    throw new ValidationError(`${label} must be an object`);
   }
 
   return value as Record<string, unknown>;
@@ -182,38 +184,62 @@ function flattenTextContent(content: unknown, label: string): string {
     return content;
   }
   if (!Array.isArray(content)) {
-    throw new Error(`${label} must be a string or content block array`);
+    throw new ValidationError(`${label} must be a string or content block array`);
   }
 
   return content
     .map((block, index) => {
       const parsed = assertObject(block, `${label}[${index}]`);
       if (parsed.type !== 'text') {
-        throw new Error(`${label}[${index}].type "${String(parsed.type)}" is not supported`);
+        throw new ValidationError(
+          `${label}[${index}].type "${String(parsed.type)}" is not supported`
+        );
       }
       return typeof parsed.text === 'string' ? parsed.text : '';
     })
     .join('\n');
 }
 
+interface ConvertedToolResultContent {
+  /** Textual `tool` message content accepted by every OpenAI-compatible upstream. */
+  text: string;
+  /**
+   * Image blocks found inside `tool_result.content`, as OpenAI `image_url` parts.
+   *
+   * OpenAI tool messages are text-only, so these cannot live on the `role: "tool"`
+   * message itself. They are forwarded in a follow-up `role: "user"` message instead
+   * of being dropped — dropping them silently removes every `Read` image result from
+   * the model's context.
+   */
+  images: OpenAIContentPart[];
+}
+
 /**
  * Convert tool_result content to OpenAI-compatible format.
  * Handles strings, arrays with text/image blocks, and error prefixing.
+ * Image blocks are returned separately so the caller can reattach them to a user
+ * message; only the text portion is serialized into the tool message.
  * Ported from openclaude's convertToolResultContent.
  */
-function convertToolResultContent(content: unknown, isError: boolean, label: string): string {
+function convertToolResultContent(
+  content: unknown,
+  isError: boolean,
+  label: string
+): ConvertedToolResultContent {
+  const images: OpenAIContentPart[] = [];
+  const parts: string[] = [];
+
   if (content === undefined) {
-    return '';
+    return { text: '', images };
   }
   if (typeof content === 'string') {
-    return isError ? `Error: ${content}` : content;
+    return { text: isError ? `Error: ${content}` : content, images };
   }
   if (!Array.isArray(content)) {
     const text = safeJsonStringify(content, '[unserializable content]');
-    return isError ? `Error: ${text}` : text;
+    return { text: isError ? `Error: ${text}` : text, images };
   }
 
-  const parts: string[] = [];
   for (const [index, block] of content.entries()) {
     const parsed = assertObject(block, `${label}[${index}]`);
 
@@ -223,6 +249,18 @@ function convertToolResultContent(content: unknown, isError: boolean, label: str
     }
 
     if (parsed.type === 'image') {
+      // Only inline base64 payloads are forwarded. `source.type === 'url'` is
+      // intentionally left as a placeholder: tool results are untrusted, and
+      // forwarding their URLs to a third-party upstream would leak presigned
+      // credentials (e.g. `X-Amz-Signature`) and allow unvalidated schemes such
+      // as `file://` or internal hosts. See 83c16e21 / 2c0f9c41.
+      const imagePart = toToolResultImagePart(parsed as unknown as AnthropicImageBlock);
+      if (imagePart) {
+        images.push(imagePart);
+        continue;
+      }
+      // Malformed image payloads keep the explicit marker instead of failing the
+      // whole request; the model should know an image was attached but unusable.
       const source =
         typeof parsed.source === 'object' && parsed.source !== null
           ? (parsed.source as Record<string, unknown>)
@@ -242,14 +280,20 @@ function convertToolResultContent(content: unknown, isError: boolean, label: str
       continue;
     }
 
-    throw new Error(`${label}[${index}].type "${String(parsed.type)}" is not supported`);
+    throw new ValidationError(`${label}[${index}].type "${String(parsed.type)}" is not supported`);
   }
 
   const text = parts.join('\n');
   if (!text) {
-    return isError ? 'Error:' : '';
+    if (images.length > 0) {
+      // Keep the tool message non-empty: several OpenAI-compatible backends reject
+      // an empty `role: "tool"` content when the result carried only an image.
+      const marker = '[tool_result image attached to the following user message]';
+      return { text: isError ? `Error: ${marker}` : marker, images };
+    }
+    return { text: isError ? 'Error:' : '', images };
   }
-  return isError ? `Error: ${text}` : text;
+  return { text: isError ? `Error: ${text}` : text, images };
 }
 
 function createFallbackToolId(messageIndex: number, blockIndex: number): string {
@@ -257,28 +301,80 @@ function createFallbackToolId(messageIndex: number, blockIndex: number): string 
 }
 
 function toImagePart(block: AnthropicImageBlock, label: string): OpenAIImagePart {
+  if (!block.source) {
+    throw new ValidationError(`${label}.source is missing`);
+  }
+  const part = toOptionalImagePart(block);
+  if (!part) {
+    throw new ValidationError(`${label}.source must be a base64 or url image payload`);
+  }
+  return part;
+}
+
+/** True when a base64 payload carries a non-empty `image/*` media type and data. */
+function isForwardableBase64Image(
+  source: AnthropicImageBlock['source']
+): source is NonNullable<AnthropicImageBlock['source']> {
+  return (
+    source?.type === 'base64' &&
+    typeof source.media_type === 'string' &&
+    source.media_type.startsWith('image/') &&
+    typeof source.data === 'string' &&
+    source.data.length > 0
+  );
+}
+
+/**
+ * Build an OpenAI `image_url` part for an inline base64 image.
+ * Returns `null` when the block has no payload this proxy can forward.
+ */
+function toBase64ImagePart(block: AnthropicImageBlock): OpenAIImagePart | null {
+  const source = block.source;
+  if (!isForwardableBase64Image(source)) {
+    return null;
+  }
+  return {
+    type: 'image_url',
+    image_url: {
+      url: `data:${source.media_type};base64,${source.data}`,
+    },
+  };
+}
+
+/**
+ * Build an OpenAI `image_url` part without throwing on unsupported sources.
+ * Returns `null` when the block has no payload this proxy can forward.
+ */
+function toOptionalImagePart(block: AnthropicImageBlock): OpenAIImagePart | null {
   const source = block.source;
   if (!source) {
-    throw new Error(`${label}.source is missing`);
+    return null;
   }
 
-  if (source.type === 'url' && source.url) {
+  if (
+    source.type === 'url' &&
+    typeof source.url === 'string' &&
+    (/^https?:\/\//i.test(source.url) || source.url.startsWith('data:image/'))
+  ) {
     return {
       type: 'image_url',
       image_url: { url: source.url },
     };
   }
 
-  if (source.type === 'base64' && source.media_type && source.data) {
-    return {
-      type: 'image_url',
-      image_url: {
-        url: `data:${source.media_type};base64,${source.data}`,
-      },
-    };
-  }
+  return toBase64ImagePart(block);
+}
 
-  throw new Error(`${label}.source must be a base64 or url image payload`);
+/**
+ * Build an OpenAI `image_url` part for an image found inside a `tool_result`.
+ *
+ * Tool results are untrusted, so only inline base64 payloads are forwarded.
+ * URL sources stay omitted (see `convertToolResultContent`) to avoid leaking
+ * presigned credentials and passing unvalidated schemes or internal hosts to
+ * the upstream.
+ */
+function toToolResultImagePart(block: AnthropicImageBlock): OpenAIImagePart | null {
+  return toBase64ImagePart(block);
 }
 
 function isImageBlock(block: AnthropicContentBlock): block is AnthropicImageBlock {
@@ -344,7 +440,7 @@ function transformToolChoice(
   }
 
   if (!hasTools) {
-    throw new Error('tool_choice requires tools');
+    throw new ValidationError('tool_choice requires tools');
   }
 
   const parallelToolCalls =
@@ -360,7 +456,9 @@ function transformToolChoice(
       return { tool_choice: 'required', ...parallelToolCalls };
     case 'tool':
       if (typeof value.name !== 'string' || value.name.trim().length === 0) {
-        throw new Error('tool_choice.name must be a non-empty string when type is "tool"');
+        throw new ValidationError(
+          'tool_choice.name must be a non-empty string when type is "tool"'
+        );
       }
       return {
         tool_choice: {
@@ -370,7 +468,7 @@ function transformToolChoice(
         ...parallelToolCalls,
       };
     default:
-      throw new Error('tool_choice.type must be "auto", "any", "tool", or "none"');
+      throw new ValidationError('tool_choice.type must be "auto", "any", "tool", or "none"');
   }
 }
 
@@ -390,7 +488,7 @@ function mapThinkingToReasoning(
   }
 
   if (thinking.type !== 'enabled') {
-    throw new Error('thinking.type must be "enabled", "adaptive", or "disabled"');
+    throw new ValidationError('thinking.type must be "enabled", "adaptive", or "disabled"');
   }
 
   const effort =
@@ -428,7 +526,7 @@ function toOpenAIEffort(effort: string): string {
 
 function transformMessages(messagesValue: unknown): OpenAIMessage[] {
   if (!Array.isArray(messagesValue)) {
-    throw new Error('messages must be an array');
+    throw new ValidationError('messages must be an array');
   }
 
   const translatedMessages: OpenAIMessage[] = [];
@@ -439,11 +537,13 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
     const parsedMessage = assertObject(message, `messages[${messageIndex}]`) as AnthropicMessage;
     const role = parsedMessage.role;
     if (role !== 'system' && role !== 'user' && role !== 'assistant') {
-      throw new Error(`messages[${messageIndex}].role must be "system", "user", or "assistant"`);
+      throw new ValidationError(
+        `messages[${messageIndex}].role must be "system", "user", or "assistant"`
+      );
     }
 
     if (pendingToolUseIds && pendingToolUseIds.size > 0 && role !== 'user') {
-      throw new Error(
+      throw new ValidationError(
         `messages[${messageIndex}].role must be "user" with tool_result blocks after assistant tool_use`
       );
     }
@@ -459,7 +559,7 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
 
     if (typeof content === 'string') {
       if (pendingToolUseIds && pendingToolUseIds.size > 0) {
-        throw new Error(
+        throw new ValidationError(
           `messages[${messageIndex}].content must start with tool_result blocks for pending tool_use ids`
         );
       }
@@ -468,7 +568,7 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
     }
 
     if (!Array.isArray(content)) {
-      throw new Error(`messages[${messageIndex}].content must be a string or array`);
+      throw new ValidationError(`messages[${messageIndex}].content must be a string or array`);
     }
 
     if (role === 'user') {
@@ -487,13 +587,13 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
         }
 
         if (resolvedToolUseIds.size === 0) {
-          throw new Error(
+          throw new ValidationError(
             `messages[${messageIndex}].content[${blockIndex}] ${kind} is not allowed before tool_result blocks for pending tool_use ids`
           );
         }
 
         if (resolvedToolUseIds.size !== pendingToolUseIds.size) {
-          throw new Error(
+          throw new ValidationError(
             `messages[${messageIndex}].content[${blockIndex}] ${kind} is not allowed between tool_result blocks for pending tool_use ids`
           );
         }
@@ -528,52 +628,56 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
 
         if (isToolResultBlock(parsed)) {
           if (!pendingToolUseIds || pendingToolUseIds.size === 0) {
-            throw new Error(
+            throw new ValidationError(
               `messages[${messageIndex}].content[${blockIndex}] tool_result requires a preceding assistant tool_use`
             );
           }
           if (typeof parsed.tool_use_id !== 'string' || parsed.tool_use_id.trim().length === 0) {
-            throw new Error(
+            throw new ValidationError(
               `messages[${messageIndex}].content[${blockIndex}].tool_use_id must be a non-empty string`
             );
           }
           if (!pendingToolUseIds.has(parsed.tool_use_id)) {
-            throw new Error(
+            throw new ValidationError(
               `messages[${messageIndex}].content[${blockIndex}].tool_use_id "${parsed.tool_use_id}" does not match a pending tool_use`
             );
           }
           if (resolvedToolUseIds.has(parsed.tool_use_id)) {
-            throw new Error(
+            throw new ValidationError(
               `messages[${messageIndex}].content[${blockIndex}].tool_use_id "${parsed.tool_use_id}" is duplicated`
             );
           }
           resolvedToolUseIds.add(parsed.tool_use_id);
+          const toolResult = convertToolResultContent(
+            parsed.content,
+            parsed.is_error === true,
+            `messages[${messageIndex}].content[${blockIndex}].content`
+          );
           translatedMessages.push({
             role: 'tool',
             tool_call_id: parsed.tool_use_id,
-            content: convertToolResultContent(
-              parsed.content,
-              parsed.is_error === true,
-              `messages[${messageIndex}].content[${blockIndex}].content`
-            ),
+            content: toolResult.text,
           });
+          // OpenAI tool messages cannot carry image parts, so forward them in the
+          // follow-up user message once every tool_result has been resolved.
+          followUpParts.push(...toolResult.images);
           return;
         }
 
         if (isToolUseBlock(parsed)) {
-          throw new Error(
+          throw new ValidationError(
             `messages[${messageIndex}].content[${blockIndex}] tool_use requires assistant role`
           );
         }
 
-        throw new Error(
+        throw new ValidationError(
           `messages[${messageIndex}].content[${blockIndex}].type "${String(parsed.type)}" is not supported`
         );
       });
 
       if (resolvedToolUseIds.size > 0) {
         if (resolvedToolUseIds.size !== pendingToolUseIds?.size) {
-          throw new Error(
+          throw new ValidationError(
             `messages[${messageIndex}].content must provide tool_result blocks for all pending tool_use ids`
           );
         }
@@ -582,7 +686,7 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
       }
 
       if (pendingToolUseIds && pendingToolUseIds.size > 0) {
-        throw new Error(
+        throw new ValidationError(
           `messages[${messageIndex}].content must include tool_result blocks for pending tool_use ids`
         );
       }
@@ -633,18 +737,18 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
       }
 
       if (isImageBlock(parsed)) {
-        throw new Error(
+        throw new ValidationError(
           `messages[${messageIndex}].content[${blockIndex}] image requires user role`
         );
       }
 
       if (isToolResultBlock(parsed)) {
-        throw new Error(
+        throw new ValidationError(
           `messages[${messageIndex}].content[${blockIndex}] tool_result requires user role`
         );
       }
 
-      throw new Error(
+      throw new ValidationError(
         `messages[${messageIndex}].content[${blockIndex}].type "${String(parsed.type)}" is not supported`
       );
     });
@@ -665,7 +769,9 @@ function transformMessages(messagesValue: unknown): OpenAIMessage[] {
   });
 
   if (hasPendingToolUseIds) {
-    throw new Error('messages must provide tool_result blocks for the latest assistant tool_use');
+    throw new ValidationError(
+      'messages must provide tool_result blocks for the latest assistant tool_use'
+    );
   }
 
   return translatedMessages;

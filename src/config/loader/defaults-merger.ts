@@ -31,8 +31,11 @@ import type { UnifiedConfig } from '../unified-config-types';
 import { canonicalizeBrowserConfig, normalizeSessionAffinityTtl } from './normalizers';
 import { normalizeContinuityConfig, normalizeOfficialChannelsConfig } from './normalizers';
 import type { LegacyDiscordChannelsConfig } from './normalizers';
-import { canonicalizeImageAnalysisConfig } from '../../utils/hooks/image-analysis-backend-resolver';
-import { normalizeSearxngBaseUrl } from '../../utils/websearch/types';
+import { canonicalizeImageAnalysisConfig } from '../../shared/image-analysis-config';
+import {
+  normalizeNativeWebSearchProfiles,
+  normalizeSearxngBaseUrl,
+} from '../../utils/websearch/types';
 
 // ---------------------------------------------------------------------------
 // mergeWithDefaults
@@ -186,6 +189,7 @@ export function mergeWithDefaults(partial: Partial<UnifiedConfig>): UnifiedConfi
           timeout: partial.websearch?.providers?.grok?.timeout ?? 55,
         },
       },
+      native_profiles: normalizeNativeWebSearchProfiles(partial.websearch?.native_profiles),
       // Legacy fields (keep for backwards compatibility during read)
       gemini: partial.websearch?.gemini,
     },

@@ -7,6 +7,7 @@ import { saveUnifiedConfig } from '../../../src/config/unified-config-loader';
 import {
   clearRecentLogEntries,
   createLogger,
+  flushStructuredLogsSync,
   getRecentLogEntries,
   invalidateLoggingConfigCache,
 } from '../../../src/services/logging';
@@ -23,12 +24,18 @@ describe('request-logging-middleware requestId propagation', () => {
     clearRecentLogEntries();
     invalidateLoggingConfigCache();
     const config = createEmptyUnifiedConfig();
-    config.logging = { ...config.logging, enabled: true, level: 'debug', redact: false };
+    config.logging = {
+      ...config.logging,
+      enabled: true,
+      level: 'debug',
+      redact: false,
+    } as typeof config.logging;
     saveUnifiedConfig(config);
     invalidateLoggingConfigCache();
   });
 
   afterEach(() => {
+    flushStructuredLogsSync();
     if (originalCcsHome === undefined) delete process.env.CCS_HOME;
     else process.env.CCS_HOME = originalCcsHome;
     fs.rmSync(tempHome, { recursive: true, force: true });

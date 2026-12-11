@@ -12,11 +12,16 @@ import {
   WEBSEARCH_API_KEY_PROVIDERS,
   type WebSearchApiKeyProviderId,
 } from '../../utils/websearch/provider-secrets';
-import { normalizeSearxngBaseUrl } from '../../utils/websearch/types';
+import {
+  normalizeNativeWebSearchProfiles,
+  normalizeSearxngBaseUrl,
+} from '../../utils/websearch/types';
 import { requireLocalAccessWhenAuthDisabled } from '../middleware/auth-middleware';
 import { getWebSearchConfig, mutateConfig } from '../../config/config-loader-facade';
+import { createRouteErrorHelpers } from './route-helpers';
 
 const router = Router();
+const { respondInternalError } = createRouteErrorHelpers('websearch-routes');
 const WEBSEARCH_LOCAL_ACCESS_ERROR =
   'WebSearch endpoints require localhost access when dashboard auth is disabled.';
 const DEFAULT_WEBSEARCH_MAX_RESULTS = 5;
@@ -56,7 +61,7 @@ router.get('/', (_req: Request, res: Response): void => {
       apiKeys: getWebSearchApiKeyStates(),
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to load WebSearch configuration.');
   }
 });
 
@@ -75,11 +80,26 @@ router.put('/', (req: Request, res: Response): void => {
     return;
   }
 
-  const { enabled, providers, apiKeys } = req.body as WebSearchDashboardPayload;
+  const {
+    enabled,
+    providers,
+    apiKeys,
+    native_profiles: nativeProfiles,
+  } = req.body as WebSearchDashboardPayload;
 
   // Validate enabled
   if (enabled !== undefined && typeof enabled !== 'boolean') {
     res.status(400).json({ error: 'Invalid value for enabled. Must be a boolean.' });
+    return;
+  }
+
+  if (
+    nativeProfiles !== undefined &&
+    (!Array.isArray(nativeProfiles) || nativeProfiles.some((name) => typeof name !== 'string'))
+  ) {
+    res
+      .status(400)
+      .json({ error: 'Invalid value for native_profiles. Must be an array of profile names.' });
     return;
   }
 
@@ -240,6 +260,9 @@ router.put('/', (req: Request, res: Response): void => {
               },
             }
           : config.websearch?.providers,
+        native_profiles: normalizeNativeWebSearchProfiles(
+          nativeProfiles ?? config.websearch?.native_profiles
+        ),
       };
 
       if (apiKeys) {
@@ -258,7 +281,7 @@ router.put('/', (req: Request, res: Response): void => {
       },
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to update WebSearch configuration.');
   }
 });
 
@@ -279,7 +302,7 @@ router.get('/status', (_req: Request, res: Response): void => {
       },
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to load WebSearch status.');
   }
 });
 

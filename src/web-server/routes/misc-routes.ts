@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { expandPath } from '../../utils/helpers';
+import { withConfigWriteLock } from '../../config/loader/io-locks';
 
 import type { ThinkingConfig } from '../../config/unified-config-types';
 import {
@@ -16,7 +17,12 @@ import {
   VALID_THINKING_TIERS,
   THINKING_OFF_VALUES,
 } from '../../cliproxy';
-import { validateFilePath } from './route-helpers';
+import {
+  createRouteErrorHelpers,
+  validateFilePath,
+  withPathLock,
+  writeTextFileAtomically,
+} from './route-helpers';
 import { requireLocalAccessWhenAuthDisabled } from '../middleware/auth-middleware';
 import {
   getCcsDir,
@@ -27,6 +33,7 @@ import {
 } from '../../config/config-loader-facade';
 
 const router = Router();
+const { respondInternalError } = createRouteErrorHelpers('misc-routes');
 
 router.use((req: Request, res: Response, next) => {
   if (
@@ -93,7 +100,7 @@ router.get('/file', (req: Request, res: Response): void => {
       path: expandedPath,
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to read file.');
   }
 });
 
@@ -130,20 +137,19 @@ router.put('/file', (req: Request, res: Response): void => {
 
   const expandedPath = expandPath(filePath);
   const ccsDir = getCcsDir();
+  const isUnifiedConfigYaml = path.resolve(expandedPath) === path.resolve(getConfigYamlPath());
 
-  // Conflict detection (if file exists and expectedMtime provided)
-  if (fs.existsSync(expandedPath) && expectedMtime !== undefined) {
-    const stat = fs.statSync(expandedPath);
-    if (stat.mtime.getTime() !== expectedMtime) {
-      res.status(409).json({
-        error: 'File modified externally',
-        currentMtime: stat.mtime.getTime(),
-      });
-      return;
+  const runWrite = ():
+    | { conflict: true; currentMtime: number }
+    | { conflict: false; mtime: number; backupPath?: string } => {
+    // Conflict detection (if file exists and expectedMtime provided)
+    if (fs.existsSync(expandedPath) && expectedMtime !== undefined) {
+      const stat = fs.statSync(expandedPath);
+      if (stat.mtime.getTime() !== expectedMtime) {
+        return { conflict: true, currentMtime: stat.mtime.getTime() };
+      }
     }
-  }
 
-  try {
     // Create backup if file exists
     let backupPath: string | undefined;
     if (fs.existsSync(expandedPath)) {
@@ -157,25 +163,37 @@ router.put('/file', (req: Request, res: Response): void => {
       fs.copyFileSync(expandedPath, backupPath);
     }
 
-    // Ensure parent directory exists
-    const parentDir = path.dirname(expandedPath);
-    if (!fs.existsSync(parentDir)) {
-      fs.mkdirSync(parentDir, { recursive: true });
-    }
-
-    // Write atomically
-    const tempPath = expandedPath + '.tmp';
-    fs.writeFileSync(tempPath, content);
-    fs.renameSync(tempPath, expandedPath);
+    // Write atomically with unique temp suffix
+    writeTextFileAtomically(expandedPath, content);
 
     const newStat = fs.statSync(expandedPath);
-    res.json({
-      success: true,
+    return {
+      conflict: false,
       mtime: newStat.mtime.getTime(),
       backupPath,
+    };
+  };
+
+  try {
+    const result = isUnifiedConfigYaml
+      ? withConfigWriteLock(runWrite)
+      : withPathLock(expandedPath, 'file write lock', runWrite);
+
+    if (result.conflict) {
+      res.status(409).json({
+        error: 'File modified externally',
+        currentMtime: result.currentMtime,
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      mtime: result.mtime,
+      backupPath: result.backupPath,
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to write file.');
   }
 });
 
@@ -208,7 +226,7 @@ router.get('/files', (_req: Request, res: Response): void => {
 
     res.json({ files });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to list files.');
   }
 });
 
@@ -223,7 +241,7 @@ router.get('/global-env', (_req: Request, res: Response): void => {
     const config = getGlobalEnvConfig();
     res.json(config);
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to load global environment configuration.');
   }
 });
 
@@ -254,7 +272,7 @@ router.put('/global-env', (req: Request, res: Response): void => {
     });
     res.json({ success: true, config: updated.global_env });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to update global environment configuration.');
   }
 });
 
@@ -277,7 +295,7 @@ router.get('/thinking', (_req: Request, res: Response): void => {
     }
     res.json({ config, lastModified });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to load thinking configuration.');
   }
 });
 
@@ -485,7 +503,7 @@ router.put('/thinking', (req: Request, res: Response): void => {
 
     res.json({ success: true, config: config.thinking, lastModified: newMtime });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    respondInternalError(res, error, 'Failed to update thinking configuration.');
   }
 });
 
