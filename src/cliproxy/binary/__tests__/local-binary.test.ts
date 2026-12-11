@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as https from 'https';
+import type { Request, Response } from 'express';
 import { getLocalBinaryPath } from '../local-binary';
 import { ensureBinary } from '../lifecycle';
 import { deleteBinary, downloadAndInstall } from '../installer';
@@ -182,9 +183,9 @@ describe('CCS_CLIPROXY_BINARY', () => {
   it('reports explicitly supplied local version consistently without managed metadata', async () => {
     process.env.CCS_CLIPROXY_BINARY_VERSION = '8.0.48+custom.build';
     expect(getInstalledCliproxyVersion('original')).toBe('8.0.48+custom.build');
-    expect((await new BinaryManager({}, 'original').getBinaryInfo()).version).toBe(
-      '8.0.48+custom.build'
-    );
+    expect(await new BinaryManager({}, 'original').getBinaryInfo()).toMatchObject({
+      version: '8.0.48+custom.build',
+    });
     expect(getBinaryStatus('original').currentVersion).toBe('8.0.48+custom.build');
     expect((await checkCliproxyUpdate('original')).currentVersion).toBe('8.0.48+custom.build');
     expect((await resolveCliproxyVersionsPayload('original')).currentVersion).toBe(
@@ -270,15 +271,22 @@ describe('CCS_CLIPROXY_BINARY', () => {
   });
 
   it('returns an actionable HTTP 409 for dashboard installs, even with force=true', async () => {
-    const handler = statsRouter.stack.find((layer) => layer.route?.path === '/install').route
-      .stack[0].handle;
+    const handler = statsRouter.stack.find((layer) => layer.route?.path === '/install')?.route
+      ?.stack[0]?.handle;
+    if (!handler) throw new Error('Dashboard install route is missing');
     const response = {
       status: mock(function (this: unknown, _code: number) {
         return this;
       }),
       json: mock(),
     };
-    await handler({ body: { version: '6.9.45', force: true } }, response);
+    await handler(
+      { body: { version: '6.9.45', force: true } } as Request,
+      response as unknown as Response,
+      () => {
+        throw new Error('Dashboard install handler unexpectedly called next');
+      }
+    );
     expect(response.status).toHaveBeenCalledWith(409);
     expect(response.json).toHaveBeenCalledWith({
       success: false,
