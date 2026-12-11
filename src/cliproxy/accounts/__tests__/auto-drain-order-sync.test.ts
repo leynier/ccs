@@ -9,7 +9,11 @@ import {
   discoverExistingAccounts,
   loadAccountsRegistry,
 } from '../registry';
-import { readAuthFilePriority, reapplyAllManagedDrainOrders } from '../drain-order';
+import {
+  readAuthFilePriority,
+  reapplyAllManagedDrainOrders,
+  reapplyDrainOrderForProvider,
+} from '../drain-order';
 import { runWithScopedCcsHome } from '../../../utils/config-manager';
 
 function writeAuthFile(authDir: string, fileName: string, content: Record<string, unknown>): void {
