@@ -60,6 +60,8 @@ Use `ccs cliproxy accounts order claude --by-quota` or the dashboard routing con
 
 Before switching back to an image without this feature, disable the policy and complete owned-priority restoration with the capable image. If its API is unavailable, use a reviewed offline metadata-only recovery with all writers stopped; retain the journal and newest OAuth state. An image rollback alone does not restore the previous routing mode or priority metadata.
 
+The personal proxy lifts stale quota cooldowns. Codex `usage_limit_reached` cools a credential until the reset time the upstream reports, which can be days away; ChatGPT sometimes resets the window earlier. Every five minutes the proxy reads the read-only ChatGPT usage endpoint for each Codex OAuth credential whose quota cooldown lasts longer than that interval, and clears the cooldown when the main rate limit admits requests again. Without positive evidence the reported deadline stays in force, and no cap shortens it. No restart is needed after an early reset.
+
 ## Update the Proxy Submodule
 
 Use a separate worktree for proxy code changes; do not edit the main CLIProxyAPI checkout or the submodule's mirror branch.
