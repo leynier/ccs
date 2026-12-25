@@ -30,6 +30,31 @@ describe('LocalhostDisclaimer', () => {
     ).toBeVisible();
   });
 
+  it('appears once per browser, even when nobody closes it', () => {
+    useAuthMock.mockReturnValue({
+      authEnabled: false,
+      authConfigured: false,
+      isLocalAccess: true,
+      loading: false,
+    });
+
+    let stored: string | null = null;
+    vi.mocked(localStorage.getItem).mockImplementation(() => stored);
+    vi.mocked(localStorage.setItem).mockImplementation((_key, value) => {
+      stored = value;
+    });
+
+    const firstVisit = render(<LocalhostDisclaimer />);
+    expect(firstVisit.container).not.toBeEmptyDOMElement();
+    firstVisit.unmount();
+
+    const nextVisit = render(<LocalhostDisclaimer />);
+    expect(nextVisit.container).toBeEmptyDOMElement();
+
+    vi.mocked(localStorage.getItem).mockReset();
+    vi.mocked(localStorage.setItem).mockReset();
+  });
+
   it('does not claim the dashboard is local for authenticated remote sessions', () => {
     useAuthMock.mockReturnValue({
       authEnabled: true,

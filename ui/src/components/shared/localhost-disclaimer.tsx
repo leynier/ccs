@@ -1,15 +1,15 @@
 import { Shield, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
-const DISMISSED_KEY = 'ccs-dashboard:local-notice-dismissed';
+const SEEN_KEY = 'ccs-dashboard:local-notice-dismissed';
 
-function readDismissed(): boolean {
+function readSeen(): boolean {
   try {
-    return localStorage.getItem(DISMISSED_KEY) === 'true';
+    return localStorage.getItem(SEEN_KEY) === 'true';
   } catch {
     return false;
   }
@@ -17,25 +17,28 @@ function readDismissed(): boolean {
 
 /**
  * Data-locality notice. The "runs locally" copy is only true for loopback
- * sessions, so authenticated remote sessions see nothing.
+ * sessions, so authenticated remote sessions see nothing. It introduces the
+ * dashboard once per browser: showing it is enough to retire it, closed or not.
  */
 export function LocalhostDisclaimer() {
-  const [dismissed, setDismissed] = useState(readDismissed);
+  const [dismissed, setDismissed] = useState(readSeen);
   const { authEnabled, authConfigured, isLocalAccess, loading } = useAuth();
   const { t } = useTranslation();
 
   const isRemoteReadonly = !isLocalAccess && !authEnabled;
 
-  if (loading || (!isRemoteReadonly && (dismissed || !isLocalAccess))) return null;
+  const showLocalNotice = !loading && isLocalAccess && !dismissed;
 
-  const dismiss = () => {
-    setDismissed(true);
+  useEffect(() => {
+    if (!showLocalNotice) return;
     try {
-      localStorage.setItem(DISMISSED_KEY, 'true');
+      localStorage.setItem(SEEN_KEY, 'true');
     } catch {
       // Storage can be unavailable (private mode); the notice returns next visit.
     }
-  };
+  }, [showLocalNotice]);
+
+  if (loading || (!isRemoteReadonly && !showLocalNotice)) return null;
 
   const message = isRemoteReadonly ? (
     <>
@@ -80,8 +83,8 @@ export function LocalhostDisclaimer() {
         <Button
           variant="ghost"
           size="icon"
-          className="size-6"
-          onClick={dismiss}
+          className="size-7"
+          onClick={() => setDismissed(true)}
           aria-label={t('localhostDisclaimer.dismiss')}
         >
           <X />
