@@ -25,7 +25,7 @@ export function NativeReadingPanel({ nativeReadProfiles }: { nativeReadProfiles:
       {nativeReadProfiles.length === 0 ? (
         <div
           className={cn(
-            'rounded-[18px] border border-dashed px-3.5 py-3.5 text-sm text-muted-foreground',
+            'rounded-lg border border-dashed px-3.5 py-3.5 text-sm text-muted-foreground',
             getInsetPanelClass('emerald')
           )}
         >
@@ -39,7 +39,7 @@ export function NativeReadingPanel({ nativeReadProfiles }: { nativeReadProfiles:
             <div
               key={`native-${profile.kind}-${profile.name}`}
               className={cn(
-                'rounded-[18px] border px-3.5 py-3 shadow-sm',
+                'rounded-lg border px-3.5 py-3 shadow-sm',
                 getInsetPanelClass('emerald')
               )}
             >
@@ -49,12 +49,12 @@ export function NativeReadingPanel({ nativeReadProfiles }: { nativeReadProfiles:
                     <div className="truncate text-sm font-semibold text-foreground">
                       {profile.name}
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {profile.kind === 'variant'
                         ? t('cliproxyPage.variant')
                         : t('apiProfiles.title')}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {profile.nativeImageCapable
                         ? t('imageAnalysisStatus.capabilityVerified')
                         : t('imageAnalysisSection.review', {

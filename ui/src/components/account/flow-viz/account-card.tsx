@@ -89,9 +89,9 @@ function getBorderColorStyle(zone: Zone, color: string): React.CSSProperties {
 }
 
 function getCompactQuotaColor(percentage: number) {
-  if (percentage > 50) return 'bg-emerald-500';
-  if (percentage > 20) return 'bg-amber-500';
-  return 'bg-red-500';
+  if (percentage > 50) return 'bg-success';
+  if (percentage > 20) return 'bg-warning';
+  return 'bg-destructive';
 }
 
 function getCodexQuotaBadge(quota: unknown): CodexIdentityBadge {
@@ -332,7 +332,7 @@ export function AccountCard({
   const compactMetaBadges = hasGroupedVariants ? (
     <>
       <div
-        className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-border/60 bg-muted/60 shadow-sm shadow-black/5 dark:bg-zinc-900/80"
+        className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-border/60 bg-muted/60 shadow-sm shadow-black/5"
         title={groupedHeaderVariants
           .map(
             (variant, index) =>
@@ -342,7 +342,7 @@ export function AccountCard({
           .join(' • ')}
       >
         {groupedVariantSummaryLabel ? (
-          <span className="inline-flex min-w-[2.2rem] items-center justify-center px-1.5 py-1 text-[9px] font-semibold leading-none text-foreground/80">
+          <span className="inline-flex min-w-[2.2rem] items-center justify-center px-1.5 py-1 text-[11px] font-semibold leading-none text-foreground/80">
             {groupedVariantSummaryLabel}
           </span>
         ) : (
@@ -350,14 +350,14 @@ export function AccountCard({
             <span
               key={variant.id}
               className={cn(
-                'inline-flex min-w-[1.9rem] items-center justify-center px-1.5 py-1 text-[9px] font-semibold leading-none',
+                'inline-flex min-w-[1.9rem] items-center justify-center px-1.5 py-1 text-[11px] font-semibold leading-none',
                 index > 0 && 'border-l border-border/50',
                 variant.audience === 'business'
-                  ? 'bg-sky-500/12 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                  ? 'bg-muted text-muted-foreground'
                   : variant.audience === 'free'
-                    ? 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
+                    ? 'bg-muted text-muted-foreground'
                     : variant.audience === 'personal'
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                      ? 'bg-success/12 text-success'
                       : 'bg-muted text-muted-foreground'
               )}
             >
@@ -367,7 +367,7 @@ export function AccountCard({
         )}
       </div>
       {account.paused && (
-        <span className="text-[7px] font-bold uppercase tracking-wide px-1 py-px rounded shrink-0 bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300">
+        <span className="text-[11px] font-bold px-1 py-px rounded shrink-0 bg-warning/15 text-warning">
           {/* TODO i18n: missing key for compact "Paused" */}
           Paused
         </span>
@@ -391,8 +391,8 @@ export function AccountCard({
             <Tooltip key={variant.id}>
               <TooltipTrigger asChild>
                 <div className="space-y-0.5 cursor-help">
-                  <div className="flex items-center justify-between gap-2 text-[8px]">
-                    <span className="text-muted-foreground/80 truncate">{label}</span>
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-muted-foreground truncate">{label}</span>
                     <span className="font-mono text-foreground/80 shrink-0">
                       {quotaQuery?.isLoading
                         ? t('accountCard.quotaLoading')
@@ -402,7 +402,7 @@ export function AccountCard({
                     </span>
                   </div>
                   {quotaValue !== null && (
-                    <div className="w-full bg-muted dark:bg-zinc-800/50 h-1 rounded-full overflow-hidden">
+                    <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
                       <div
                         className={cn(
                           'h-full rounded-full transition-all',
@@ -433,7 +433,7 @@ export function AccountCard({
                 size="icon"
                 className={cn(
                   'h-4 w-4 shrink-0 transition-all rounded-full',
-                  account.paused ? 'bg-amber-500/20 hover:bg-amber-500/30' : 'hover:bg-muted'
+                  account.paused ? 'bg-warning/20 hover:bg-warning/30' : 'hover:bg-muted'
                 )}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -444,9 +444,9 @@ export function AccountCard({
                 {isPausingAccount ? (
                   <Loader2 className="w-2.5 h-2.5 animate-spin" />
                 ) : account.paused ? (
-                  <Play className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+                  <Play className="w-2.5 h-2.5 text-warning" />
                 ) : (
-                  <Pause className="w-2.5 h-2.5 text-muted-foreground/50 hover:text-foreground" />
+                  <Pause className="w-2.5 h-2.5 text-muted-foreground hover:text-foreground" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -472,11 +472,11 @@ export function AccountCard({
       onPointerCancel={onPointerUp}
       className={cn(
         'group/card relative rounded-lg p-3 w-44 cursor-grab transition-shadow duration-200',
-        'bg-muted/30 dark:bg-zinc-900/60 backdrop-blur-sm',
-        'border border-border/50 dark:border-white/[0.08]',
+        'bg-muted/30',
+        'border border-border/50',
         borderSide,
         'select-none touch-none',
-        isHovered && 'bg-muted/50 dark:bg-zinc-800/60',
+        isHovered && 'bg-muted/50',
         isDragging && 'cursor-grabbing shadow-xl scale-105 z-50',
         account.paused && 'opacity-60'
       )}
@@ -516,7 +516,7 @@ export function AccountCard({
                 return (
                   <div
                     key={variant.id}
-                    className={cn('text-[9px] min-w-0', privacyMode && PRIVACY_BLUR_CLASS)}
+                    className={cn('text-[11px] min-w-0', privacyMode && PRIVACY_BLUR_CLASS)}
                   >
                     <div className="font-semibold truncate">{labels.primary}</div>
                     {labels.secondary && (
@@ -543,7 +543,7 @@ export function AccountCard({
       <div
         className={cn(
           'absolute w-3 h-3 rounded-full transform z-20 transition-colors border',
-          'bg-muted dark:bg-zinc-800 border-border dark:border-zinc-600',
+          'bg-muted border-border',
           connectorPosition,
           isHovered && 'bg-foreground dark:bg-white border-transparent'
         )}

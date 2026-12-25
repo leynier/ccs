@@ -20,11 +20,13 @@ export function TabButton({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'px-2.5 py-1.5 text-xs font-medium rounded transition-colors flex items-center gap-1.5',
+        'flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-10 pointer-coarse:px-3',
         active
-          ? 'bg-primary/15 text-primary'
+          ? 'bg-muted text-foreground'
           : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
       )}
     >

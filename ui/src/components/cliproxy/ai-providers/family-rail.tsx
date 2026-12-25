@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { useTranslation } from 'react-i18next';
 import { ProviderLogo } from '@/components/cliproxy/provider-logo';
 import { getAiProviderFamilyVisual } from '@/lib/provider-config';
 import { cn } from '@/lib/utils';
@@ -6,7 +6,6 @@ import type {
   AiProviderFamilyId,
   AiProviderFamilyState,
 } from '../../../../../src/cliproxy/ai-providers';
-import { AlertCircle, Check, Circle } from 'lucide-react';
 
 interface FamilyRailProps {
   families: AiProviderFamilyState[];
@@ -14,71 +13,50 @@ interface FamilyRailProps {
   onSelect: (family: AiProviderFamilyId) => void;
 }
 
-function getStatusState(status: AiProviderFamilyState['status']) {
-  switch (status) {
-    case 'ready':
-      return {
-        icon: Check,
-        text: 'Ready', // TODO i18n: missing key
-        className: 'text-green-600',
-      };
-    case 'partial':
-      return {
-        icon: AlertCircle,
-        text: 'Needs attention', // TODO i18n: missing key
-        className: 'text-amber-600',
-      };
-    default:
-      return {
-        icon: Circle,
-        text: 'Not configured', // TODO i18n: missing key
-        className: 'text-muted-foreground',
-      };
-  }
+function getStatus(status: AiProviderFamilyState['status']) {
+  if (status === 'ready') return { labelKey: 'aiProvidersPage.ready', dot: 'bg-success' };
+  if (status === 'partial')
+    return { labelKey: 'aiProvidersPage.needsAttention', dot: 'bg-warning' };
+  return { labelKey: 'aiProvidersPage.notConfigured', dot: null };
 }
 
 export function FamilyRail({ families, selectedFamily, onSelect }: FamilyRailProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-0.5">
       {families.map((family) => {
         const isSelected = family.id === selectedFamily;
-        const statusState = getStatusState(family.status);
-        const StatusIcon = statusState.icon;
+        const status = getStatus(family.status);
 
         return (
           <button
             key={family.id}
             type="button"
+            aria-current={isSelected ? 'true' : undefined}
             onClick={() => onSelect(family.id)}
             className={cn(
-              'w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left transition-colors',
-              isSelected
-                ? 'border-primary/20 bg-primary/10'
-                : 'border-transparent hover:bg-muted/70'
+              'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+              isSelected ? 'bg-muted font-medium' : 'hover:bg-muted/60'
             )}
           >
-            <div className="flex items-center gap-3">
-              <ProviderLogo provider={getAiProviderFamilyVisual(family.id)} size="md" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium">{family.displayName}</span>
-                  {family.entries.length > 0 && (
-                    <Badge variant="secondary" className="h-4 px-1 text-[10px]">
-                      {family.entries.length}
-                    </Badge>
-                  )}
-                </div>
-                <div
-                  className={cn('mt-0.5 flex items-center gap-1.5 text-xs', statusState.className)}
-                >
-                  <StatusIcon className="h-3 w-3" />
-                  <span>{statusState.text}</span>
-                </div>
-              </div>
-              <Badge variant="outline" className="h-5 px-1.5 text-[9px] uppercase tracking-wide">
-                {family.authMode}
-              </Badge>
-            </div>
+            <ProviderLogo provider={getAiProviderFamilyVisual(family.id)} size="sm" />
+            <span className={cn('min-w-0 flex-1 truncate', !status.dot && 'text-muted-foreground')}>
+              {family.displayName}
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal tabular-nums text-muted-foreground">
+              {family.entries.length > 0 && family.entries.length}
+              {status.dot ? (
+                <span
+                  role="img"
+                  aria-label={t(status.labelKey)}
+                  title={t(status.labelKey)}
+                  className={cn('size-2 rounded-full', status.dot)}
+                />
+              ) : (
+                <span className="sr-only">{t(status.labelKey)}</span>
+              )}
+            </span>
           </button>
         );
       })}

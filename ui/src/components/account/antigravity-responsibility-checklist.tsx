@@ -39,16 +39,16 @@ export function AntigravityResponsibilityChecklist({
     <section
       role="alert"
       className={cn(
-        'relative overflow-hidden rounded-xl border border-rose-500/35 bg-gradient-to-br from-rose-50 via-background to-amber-50/70 p-4 shadow-sm dark:from-rose-950/20 dark:to-amber-950/20',
+        'bg-destructive/5 relative overflow-hidden rounded-lg border border-destructive/35 p-4 shadow-sm',
         className
       )}
     >
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500" />
+      <div className="bg-destructive/5 absolute inset-x-0 top-0 h-0.5" />
 
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <div className="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300">
+            <div className="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-md bg-destructive/15 text-destructive">
               <AlertTriangle className="h-4 w-4" />
             </div>
             <div className="space-y-1">
@@ -56,7 +56,7 @@ export function AntigravityResponsibilityChecklist({
               <p className="text-xs text-muted-foreground">{t('antigravityChecklist.subtitle')}</p>
             </div>
           </div>
-          <Badge variant="outline" className="border-rose-500/40 text-rose-700 dark:text-rose-300">
+          <Badge variant="outline" className="border-destructive/40 text-destructive">
             {t('antigravityChecklist.mandatory')}
           </Badge>
         </div>
@@ -69,7 +69,7 @@ export function AntigravityResponsibilityChecklist({
           <Progress value={progressValue} className="h-2" />
         </div>
 
-        <div className="space-y-3 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
+        <div className="space-y-3 rounded-lg border border-destructive/20 bg-destructive/5 p-3">
           <div className="flex items-start gap-2">
             <Checkbox
               id="agy-step-reviewed-issue"
@@ -115,8 +115,8 @@ export function AntigravityResponsibilityChecklist({
           </div>
         </div>
 
-        <div className="space-y-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-200">
+        <div className="space-y-2 rounded-lg border border-warning/25 bg-warning/5 p-3">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-warning">
             <ShieldAlert className="h-3.5 w-3.5" />
             {/* TODO i18n: missing key for step 4 */}
             Step 4: Type exact phrase to continue
@@ -135,7 +135,7 @@ export function AntigravityResponsibilityChecklist({
             href="https://github.com/kaitranntt/ccs/issues/509"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-medium text-rose-800 transition-colors hover:bg-rose-500/15 dark:text-rose-200"
+            className="inline-flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-medium text-destructive transition-colors hover:bg-destructive/15"
           >
             {/* TODO i18n: missing key */}Read issue #509
             <ExternalLink className="h-3.5 w-3.5" />

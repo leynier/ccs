@@ -40,15 +40,11 @@ function LoginButton({
 
   if (isAuthenticated) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-2 border-green-500/30 text-green-600 dark:text-green-400"
-      >
-        <span className="w-2 h-2 rounded-full bg-green-500" />
+      <Button variant="outline" size="sm" className="gap-2 border-success/30 text-success">
+        <span className="w-2 h-2 rounded-full bg-success" />
         {displayName}
         {accountCount > 1 && (
-          <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+          <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[11px]">
             {accountCount}
           </Badge>
         )}
@@ -166,7 +162,7 @@ export function CliproxyHeader({
           <span
             className={cn(
               'w-2 h-2 rounded-full',
-              isRunning ? 'bg-green-500 animate-pulse' : 'bg-muted-foreground'
+              isRunning ? 'bg-success animate-pulse' : 'bg-muted-foreground'
             )}
           />
           {isRunning ? t('cliproxyStatsOverview.running') : t('cliproxyStatsOverview.offline')}
@@ -177,8 +173,7 @@ export function CliproxyHeader({
             variant={updateCheck.isStable ? 'secondary' : 'destructive'}
             className={cn(
               'gap-1.5',
-              !updateCheck.isStable &&
-                'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
+              !updateCheck.isStable && 'bg-warning/20 text-warning border-warning/30'
             )}
             title={updateCheck.stabilityMessage}
           >

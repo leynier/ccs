@@ -37,15 +37,13 @@ export function getSharedItemSourceMeta(
   if (source === 'ccs-shared') {
     return {
       label: t('sharedPage.sourceCcsShared'),
-      className:
-        'border-emerald-300/60 bg-emerald-50/50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+      className: 'border-success/35 bg-success/10 text-success',
     };
   }
   if (source === 'claude-default') {
     return {
       label: t('sharedPage.sourceClaudeDefault'),
-      className:
-        'border-amber-300/60 bg-amber-50/50 text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300',
+      className: 'border-warning/35 bg-warning/10 text-foreground',
     };
   }
   return null;

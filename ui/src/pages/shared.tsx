@@ -1,10 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  HeaderMetricCard,
   ResourcePoliciesPanel,
   SharedItemsSidebar,
   SharedMarkdownDetailPanel,
@@ -20,7 +18,17 @@ import { useAccounts } from '@/hooks/use-accounts';
 import { useSharedItemContent, useSharedItems, useSharedSummary } from '@/hooks/use-shared';
 import '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Bot, Box, FileJson, FileText, RefreshCw, Sparkles } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Bot,
+  Box,
+  FileJson,
+  FileText,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
 
 export function SharedPage() {
   const { t } = useTranslation();
@@ -36,6 +44,19 @@ export function SharedPage() {
 
   const [query, setQuery] = useState('');
   const [selectedItemPath, setSelectedItemPath] = useState<string | null>(null);
+  // Below lg the list and the item are two steps that share one page scroll.
+  const detailOpen = selectedItemPath !== null;
+  const pageRef = useRef<HTMLDivElement>(null);
+  const listScrollRef = useRef(0);
+
+  useLayoutEffect(() => {
+    if (pageRef.current) pageRef.current.scrollTop = detailOpen ? 0 : listScrollRef.current;
+  }, [detailOpen]);
+
+  const openItem = (path: string) => {
+    listScrollRef.current = detailOpen ? listScrollRef.current : (pageRef.current?.scrollTop ?? 0);
+    setSelectedItemPath(path);
+  };
 
   const {
     data: summary,
@@ -104,17 +125,10 @@ export function SharedPage() {
       count: summary?.settings ? 1 : 0,
     },
   ];
-  const totalSharedItems = summary?.total ?? 0;
   const settingsCount = summary?.settings ? 1 : 0;
   const currentItemCount = activeTab === 'settings' ? settingsCount : allItems.length;
   const currentVisibleCount = activeTab === 'settings' ? settingsCount : filteredItems.length;
   const showListStatus = activeTab === 'settings' || (!isLoading && !isError);
-  const detailModeLabel =
-    activeTab === 'plugins'
-      ? t('sharedPage.registryDetail')
-      : activeTab === 'settings'
-        ? t('sharedPage.maskedSettingsDetail')
-        : t('sharedPage.markdownDetail');
   const emptyStateMessage =
     activeTab === 'plugins'
       ? t('sharedPage.noPluginsFound')
@@ -145,15 +159,10 @@ export function SharedPage() {
   );
 
   return (
-    <div className="h-full overflow-auto lg:overflow-hidden flex flex-col">
-      <div className="p-6 pb-4 space-y-3">
+    <div ref={pageRef} className="flex h-full flex-col overflow-auto lg:overflow-hidden">
+      <div className={cn('space-y-3 p-4 sm:p-6 sm:pb-4', detailOpen && 'max-lg:hidden')}>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <div>
-              <h1 className="text-2xl font-bold">{t('sharedPage.title')}</h1>
-              <p className="text-muted-foreground">{t('sharedPage.subtitle')}</p>
-            </div>
-
+          <div className="min-w-0 space-y-3">
             <Tabs
               value={activeTab}
               onValueChange={(nextTab) => {
@@ -163,9 +172,13 @@ export function SharedPage() {
                 setSelectedItemPath(null);
               }}
             >
-              <TabsList className="h-auto flex-wrap justify-start">
+              <TabsList className="scroll-strip max-w-full justify-start">
                 {tabs.map((item) => (
-                  <TabsTrigger key={item.id} value={item.id} className="flex items-center gap-2">
+                  <TabsTrigger
+                    key={item.id}
+                    value={item.id}
+                    className="flex shrink-0 items-center gap-2"
+                  >
                     <item.icon className="w-4 h-4" />
                     <span>{item.label}</span>
                     <span className="text-xs text-muted-foreground">({item.count})</span>
@@ -174,23 +187,6 @@ export function SharedPage() {
               </TabsList>
             </Tabs>
           </div>
-
-          <div className="flex flex-col gap-2 lg:items-end">
-            <div className="grid w-full gap-2 sm:w-auto sm:min-w-[340px] sm:grid-cols-3">
-              <HeaderMetricCard label={t('sharedPage.totalShared')} value={totalSharedItems} />
-              <HeaderMetricCard label={tabLabels[activeTab]} value={currentItemCount} />
-              <HeaderMetricCard label={t('sharedPage.visible')} value={currentVisibleCount} />
-            </div>
-
-            <div className="flex items-center gap-2 text-xs">
-              <Badge variant="secondary">{detailModeLabel}</Badge>
-              {activeQuery ? (
-                <Badge variant="outline">
-                  {t('sharedPage.filterPrefix')} {activeQuery}
-                </Badge>
-              ) : null}
-            </div>
-          </div>
         </div>
 
         {summary && !summary.symlinkStatus.valid && (
@@ -198,8 +194,7 @@ export function SharedPage() {
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>{t('sharedPage.configurationRequired')}</AlertTitle>
             <AlertDescription>
-              {/* TODO i18n: missing key for "Run `ccs sync` to configure." */}
-              {summary.symlinkStatus.message}. Run `ccs sync` to configure.
+              {summary.symlinkStatus.message}. {t('sharedPage.runSync')}
             </AlertDescription>
           </Alert>
         )}
@@ -235,10 +230,21 @@ export function SharedPage() {
         ) : null}
       </div>
 
-      <div className="px-6 pb-6 lg:flex-1 lg:min-h-0">
-        <div className="rounded-lg border overflow-hidden bg-background lg:h-full">
-          <div className="grid lg:h-full lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div
+        className={cn(
+          'px-4 pb-4 sm:px-6 sm:pb-6 lg:min-h-0 lg:flex-1',
+          detailOpen && 'max-lg:px-0 max-lg:pb-0'
+        )}
+      >
+        <div
+          className={cn(
+            'overflow-hidden rounded-lg border bg-card lg:h-full',
+            detailOpen && 'max-lg:overflow-visible max-lg:rounded-none max-lg:border-0'
+          )}
+        >
+          <div className="grid grid-cols-1 lg:h-full lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
             <SharedItemsSidebar
+              className={cn(detailOpen && 'max-lg:hidden')}
               activeTab={activeTab}
               tabLabel={tabLabels[activeTab]}
               query={query}
@@ -257,13 +263,24 @@ export function SharedPage() {
               emptyStateMessage={emptyStateMessage}
               filteredItems={filteredItems}
               selectedItem={selectedItem}
-              onSelectItem={setSelectedItemPath}
+              onSelectItem={openItem}
               onRetry={() => {
                 void refetch();
               }}
             />
 
-            <div className="min-w-0 min-h-[360px] flex flex-col bg-muted/20 lg:min-h-0">
+            <div
+              className={cn(
+                'flex min-w-0 flex-col bg-muted/20 lg:min-h-0',
+                !detailOpen && 'max-lg:hidden'
+              )}
+            >
+              <div className="sticky top-0 z-10 shrink-0 border-b bg-card px-2 py-1 lg:hidden">
+                <Button variant="ghost" size="sm" onClick={() => setSelectedItemPath(null)}>
+                  <ArrowLeft />
+                  {t('sharedPage.backToList')}
+                </Button>
+              </div>
               {!selectedItem && activeTab !== 'settings' ? (
                 <div className="min-h-[320px] flex items-center justify-center p-6 text-center text-muted-foreground">
                   {t('sharedPage.selectOne', { tab: activeTab.slice(0, -1) })}

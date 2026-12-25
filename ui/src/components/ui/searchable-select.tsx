@@ -332,10 +332,10 @@ export function SearchableSelect({
                         }}
                         onClick={() => selectOption(option.value)}
                         className={cn(
-                          'hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none',
+                          'hover:bg-muted hover:text-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none',
                           'focus-visible:ring-ring focus-visible:ring-1',
-                          isActive && 'bg-accent text-accent-foreground',
-                          isSelected && 'bg-accent text-accent-foreground',
+                          isActive && 'bg-muted text-foreground',
+                          isSelected && 'bg-accent/10 text-foreground font-medium',
                           option.disabled && 'pointer-events-none opacity-50'
                         )}
                       >

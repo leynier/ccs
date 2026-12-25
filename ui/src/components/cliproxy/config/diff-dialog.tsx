@@ -46,13 +46,13 @@ export function DiffDialog({
       const isChanged = origLine !== modLine;
 
       rows.push(
-        <div key={i} className={`flex text-xs font-mono ${isChanged ? 'bg-amber-500/10' : ''}`}>
-          <div className="w-8 text-right pr-2 text-muted-foreground/50 border-r">{i + 1}</div>
+        <div key={i} className={`flex text-xs font-mono ${isChanged ? 'bg-warning/10' : ''}`}>
+          <div className="w-8 text-right pr-2 text-muted-foreground border-r">{i + 1}</div>
           <div className="flex-1 grid grid-cols-2">
-            <div className={`px-2 ${isChanged ? 'bg-red-500/10 line-through' : ''}`}>
+            <div className={`px-2 ${isChanged ? 'bg-destructive/10 line-through' : ''}`}>
               {origLine}
             </div>
-            <div className={`px-2 border-l ${isChanged ? 'bg-green-500/10' : ''}`}>{modLine}</div>
+            <div className={`px-2 border-l ${isChanged ? 'bg-success/10' : ''}`}>{modLine}</div>
           </div>
         </div>
       );
@@ -63,15 +63,15 @@ export function DiffDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh]">
+      <DialogContent className="max-w-4xl max-h-[80dvh]">
         <DialogHeader>
           <DialogTitle>{t('cliproxyConfig.reviewChanges')}</DialogTitle>
         </DialogHeader>
 
         <div className="border rounded-lg overflow-hidden">
           <div className="grid grid-cols-2 text-xs font-medium bg-muted p-2 border-b">
-            <div className="text-red-600">{t('cliproxyConfig.original')}</div>
-            <div className="text-green-600 border-l pl-2">{t('cliproxyConfig.modified')}</div>
+            <div className="text-destructive">{t('cliproxyConfig.original')}</div>
+            <div className="text-success border-l pl-2">{t('cliproxyConfig.modified')}</div>
           </div>
           <ScrollArea className="h-[400px]">
             <div className="divide-y">{renderDiff()}</div>

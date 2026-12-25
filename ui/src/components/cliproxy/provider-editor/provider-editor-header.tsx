@@ -52,19 +52,16 @@ export function ProviderEditorHeader({
 }: ProviderEditorHeaderProps) {
   const { t } = useTranslation();
   return (
-    <div className="px-6 py-4 border-b bg-background flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-5">
+      <div className="flex min-w-0 items-center gap-3">
         <ProviderLogo provider={logoProvider || provider} size="lg" />
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{displayName}</h2>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 className="text-base font-semibold">{displayName}</h2>
             {isRemoteMode && (
-              <Badge
-                variant="secondary"
-                className="text-xs gap-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-              >
+              <Badge variant="secondary" className="text-xs gap-1 bg-muted text-muted-foreground">
                 <Globe className="w-3 h-3" />
-                Remote
+                {t('providerEditor.remote')}
               </Badge>
             )}
             {port && (
@@ -73,39 +70,45 @@ export function ProviderEditorHeader({
               </Badge>
             )}
             {!isRemoteMode && data?.path && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs max-sm:hidden">
                 {formatSettingsPathBadgeLabel(data.path)}
               </Badge>
             )}
           </div>
           {isRemoteMode ? (
-            <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
-              {/* TODO i18n: missing key for remote traffic text */}
-              Traffic auto-routed to remote server
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {t('providerEditor.remoteRouted')}
             </p>
           ) : (
             data && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-muted-foreground max-sm:hidden">
                 {t('providerEditor.lastModified')}: {new Date(data.mtime).toLocaleString()}
               </p>
             )
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onRefetch} disabled={isLoading}>
+      <div className="flex shrink-0 items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onRefetch}
+          disabled={isLoading}
+          aria-label={t('providerEditor.reload')}
+          title={t('providerEditor.reload')}
+        >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
         </Button>
         <Button size="sm" onClick={onSave} disabled={isSaving || !hasChanges || !isRawJsonValid}>
           {isSaving ? (
             <>
-              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-              Saving...
+              <Loader2 className="w-4 h-4 animate-spin" />
+              {t('providerEditor.saving')}
             </>
           ) : (
             <>
-              <Save className="w-4 h-4 mr-1" />
-              Save
+              <Save className="w-4 h-4" />
+              {t('providerEditor.save')}
             </>
           )}
         </Button>

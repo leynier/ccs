@@ -477,10 +477,10 @@ export function formatBytes(bytes: number): string {
  * Get status code badge color class
  */
 export function getStatusColor(code: number): string {
-  if (code >= 500) return 'text-red-500';
-  if (code === 429) return 'text-orange-500';
-  if (code >= 400) return 'text-yellow-500';
-  return 'text-gray-500';
+  if (code >= 500) return 'text-destructive';
+  if (code === 429) return 'text-warning';
+  if (code >= 400) return 'text-warning';
+  return 'text-muted-foreground';
 }
 
 /**

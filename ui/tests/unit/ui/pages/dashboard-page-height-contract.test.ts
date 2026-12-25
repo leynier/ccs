@@ -43,11 +43,11 @@ describe('dashboard route height contract', () => {
 
   it('keeps the Codex dashboard registered in router and sidebar navigation', () => {
     const appSource = readSource('src/App.tsx');
-    const sidebarSource = readSource('src/components/layout/app-sidebar.tsx');
+    const navigationSource = readSource('src/lib/navigation.ts');
 
     expect(appSource).toContain('path="/codex"');
     expect(appSource).toContain('<CodexPage />');
-    expect(sidebarSource).toContain("path: '/codex'");
-    expect(sidebarSource).toContain("label: 'Codex CLI'");
+    expect(navigationSource).toContain("path: '/codex'");
+    expect(navigationSource).toContain("label: 'Codex CLI'");
   });
 });

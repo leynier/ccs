@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertTriangle, Code2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SplitView } from '@/components/layout/split-view';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 
 import { HeaderSection } from './header-section';
@@ -102,83 +103,80 @@ export function CopilotConfigForm() {
         </div>
       )}
 
-      {/* Split Layout */}
-      <div className="flex-1 flex divide-x overflow-hidden">
-        {/* Left Column: Friendly UI */}
-        <div className="w-[540px] shrink-0 flex flex-col overflow-hidden bg-muted/5">
-          <div className="h-full flex flex-col">
-            <Tabs defaultValue="config" className="h-full flex flex-col">
-              <div className="px-4 pt-4 shrink-0">
-                <TabsList className="w-full">
-                  <TabsTrigger value="config" className="flex-1">
-                    {/* TODO i18n: missing key copilotConfigForm.modelConfig */}
-                    Model Config
-                  </TabsTrigger>
-                  <TabsTrigger value="settings" className="flex-1">
-                    {/* TODO i18n: missing key copilotConfigForm.settings */}
-                    Settings
-                  </TabsTrigger>
-                  <TabsTrigger value="info" className="flex-1">
-                    {/* TODO i18n: missing key copilotConfigForm.info */}
-                    Info
-                  </TabsTrigger>
-                </TabsList>
-              </div>
+      <SplitView
+        narrowQuery="(max-width: 1279px)"
+        primary={
+          <Tabs defaultValue="config" className="h-full flex flex-col">
+            <div className="px-4 pt-4 shrink-0">
+              <TabsList className="w-full">
+                <TabsTrigger value="config" className="flex-1">
+                  {/* TODO i18n: missing key copilotConfigForm.modelConfig */}
+                  Model Config
+                </TabsTrigger>
+                <TabsTrigger value="settings" className="flex-1">
+                  {/* TODO i18n: missing key copilotConfigForm.settings */}
+                  Settings
+                </TabsTrigger>
+                <TabsTrigger value="info" className="flex-1">
+                  {/* TODO i18n: missing key copilotConfigForm.info */}
+                  Info
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
-              <div className="flex-1 overflow-hidden flex flex-col">
-                <ModelConfigTab
-                  currentModel={currentModel}
-                  opusModel={opusModel}
-                  sonnetModel={sonnetModel}
-                  haikuModel={haikuModel}
-                  models={models}
-                  modelsLoading={modelsLoading}
-                  onApplyPreset={applyPreset}
-                  onUpdateModel={(model) => updateField('model', model)}
-                  onUpdateOpusModel={(model) => updateField('opusModel', model)}
-                  onUpdateSonnetModel={(model) => updateField('sonnetModel', model)}
-                  onUpdateHaikuModel={(model) => updateField('haikuModel', model)}
-                />
+            <div className="flex-1 overflow-hidden flex flex-col">
+              <ModelConfigTab
+                currentModel={currentModel}
+                opusModel={opusModel}
+                sonnetModel={sonnetModel}
+                haikuModel={haikuModel}
+                models={models}
+                modelsLoading={modelsLoading}
+                onApplyPreset={applyPreset}
+                onUpdateModel={(model) => updateField('model', model)}
+                onUpdateOpusModel={(model) => updateField('opusModel', model)}
+                onUpdateSonnetModel={(model) => updateField('sonnetModel', model)}
+                onUpdateHaikuModel={(model) => updateField('haikuModel', model)}
+              />
 
-                <SettingsTab
-                  enabled={enabled}
-                  autoStart={autoStart}
-                  port={port}
-                  accountType={accountType}
-                  rateLimit={rateLimit}
-                  waitOnLimit={waitOnLimit}
-                  onUpdateEnabled={(v) => updateField('enabled', v)}
-                  onUpdateAutoStart={(v) => updateField('autoStart', v)}
-                  onUpdatePort={(v) => updateField('port', v)}
-                  onUpdateAccountType={(v) => updateField('accountType', v)}
-                  onUpdateRateLimit={(v) => updateField('rateLimit', v)}
-                  onUpdateWaitOnLimit={(v) => updateField('waitOnLimit', v)}
-                />
+              <SettingsTab
+                enabled={enabled}
+                autoStart={autoStart}
+                port={port}
+                accountType={accountType}
+                rateLimit={rateLimit}
+                waitOnLimit={waitOnLimit}
+                onUpdateEnabled={(v) => updateField('enabled', v)}
+                onUpdateAutoStart={(v) => updateField('autoStart', v)}
+                onUpdatePort={(v) => updateField('port', v)}
+                onUpdateAccountType={(v) => updateField('accountType', v)}
+                onUpdateRateLimit={(v) => updateField('rateLimit', v)}
+                onUpdateWaitOnLimit={(v) => updateField('waitOnLimit', v)}
+              />
 
-                <InfoTab rawSettings={rawSettings} />
-              </div>
-            </Tabs>
-          </div>
-        </div>
-
-        {/* Right Column: Raw Editor */}
-        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
-            <Code2 className="w-4 h-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-muted-foreground">
-              Raw Configuration (JSON)
-            </span>
-          </div>
-          <RawEditorSection
-            rawJsonContent={rawJsonContent}
-            isRawJsonValid={isRawJsonValid}
-            rawJsonEdits={rawJsonEdits}
-            rawSettingsEnv={rawSettings?.settings?.env as Record<string, string> | undefined}
-            onChange={handleRawJsonChange}
-            missingRequiredFields={missingRequiredFields}
-          />
-        </div>
-      </div>
+              <InfoTab rawSettings={rawSettings} />
+            </div>
+          </Tabs>
+        }
+        secondary={
+          <>
+            <div className="flex h-10 shrink-0 items-center gap-2 border-b px-4 max-xl:hidden">
+              <Code2 className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-muted-foreground">
+                Raw Configuration (JSON)
+              </span>
+            </div>
+            <RawEditorSection
+              rawJsonContent={rawJsonContent}
+              isRawJsonValid={isRawJsonValid}
+              rawJsonEdits={rawJsonEdits}
+              rawSettingsEnv={rawSettings?.settings?.env as Record<string, string> | undefined}
+              onChange={handleRawJsonChange}
+              missingRequiredFields={missingRequiredFields}
+            />
+          </>
+        }
+      />
 
       <ConfirmDialog
         open={conflictDialog}

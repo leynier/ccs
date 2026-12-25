@@ -48,89 +48,89 @@ export function AnalyticsHeader({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col gap-3 shrink-0 xl:flex-row xl:items-center xl:justify-between">
-      <div>
-        <h1 className="text-xl font-semibold">{t('analytics.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('analytics.subtitle')}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 xl:justify-end">
-        <div className="inline-flex items-center gap-1 shrink-0">
-          <Select value={selectedProfile} onValueChange={onProfileChange}>
-            <SelectTrigger className="h-8 w-[170px]" aria-label="Analytics profile">
-              <SelectValue placeholder="All profiles">
-                {profileOptions.find((o) => o.value === selectedProfile)?.label ?? 'All profiles'}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {profileOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value} disabled={!option.supported}>
-                  <span className="flex flex-col">
-                    <span>{option.label}</span>
-                    <span className="text-xs text-muted-foreground">{option.description}</span>
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {selectedProfile !== 'all' && (
-            <TooltipProvider delayDuration={150}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Selected-profile analytics scope"
-                    className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-                  >
-                    <Info className="size-4" aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" align="start" className="max-w-xs text-xs">
-                  Selected-profile analytics include only default/account data with stable profile
-                  attribution. CLIProxy and native runtime snapshots remain in All profiles.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
-        </div>
-        <Button
-          variant={viewMode === 'hourly' ? 'default' : 'outline'}
-          size="sm"
-          className="h-8"
-          onClick={onTodayClick}
-        >
-          24H
-        </Button>
-        <DateRangeFilter
-          className="flex-wrap"
-          value={dateRange}
-          onChange={onDateRangeChange}
-          presets={[
-            { label: '7D', range: { from: subDays(new Date(), 7), to: new Date() } },
-            { label: '30D', range: { from: subDays(new Date(), 30), to: new Date() } },
-            {
-              label: t('analytics.month'),
-              range: { from: startOfMonth(new Date()), to: new Date() },
-            },
-            { label: t('analytics.allTime'), range: { from: undefined, to: new Date() } },
-          ]}
-        />
-
-        {lastUpdatedText && (
-          <span
-            className="text-xs text-muted-foreground whitespace-nowrap font-mono"
-            title={t('analytics.updated', { value: lastUpdatedText })}
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="inline-flex shrink-0 items-center gap-1 max-sm:min-w-0 max-sm:flex-1">
+        <Select value={selectedProfile} onValueChange={onProfileChange}>
+          <SelectTrigger
+            className="h-8 w-[170px] max-sm:w-full"
+            aria-label={t('analytics.profileFilter')}
           >
-            {lastUpdatedText}
+            <SelectValue placeholder={t('analytics.allProfiles')}>
+              {profileOptions.find((o) => o.value === selectedProfile)?.label ??
+                t('analytics.allProfiles')}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {profileOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value} disabled={!option.supported}>
+                <span className="flex flex-col">
+                  <span>{option.label}</span>
+                  <span className="text-xs text-muted-foreground">{option.description}</span>
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {selectedProfile !== 'all' && (
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Selected-profile analytics scope"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <Info className="size-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="start" className="max-w-xs text-xs">
+                Selected-profile analytics include only default/account data with stable profile
+                attribution. CLIProxy and native runtime snapshots remain in All profiles.
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
+      </div>
+      <DateRangeFilter
+        className="max-sm:order-last max-sm:w-full"
+        leading={
+          <Button
+            variant={viewMode === 'hourly' ? 'default' : 'outline'}
+            size="sm"
+            className="max-sm:flex-1 max-sm:px-2"
+            onClick={onTodayClick}
+          >
+            24H
+          </Button>
+        }
+        value={dateRange}
+        onChange={onDateRangeChange}
+        presets={[
+          { label: '7D', range: { from: subDays(new Date(), 7), to: new Date() } },
+          { label: '30D', range: { from: subDays(new Date(), 30), to: new Date() } },
+          {
+            label: t('analytics.month'),
+            range: { from: startOfMonth(new Date()), to: new Date() },
+          },
+          { label: t('analytics.allTime'), range: { from: undefined, to: new Date() } },
+        ]}
+      />
+
+      <div className="ml-auto flex items-center gap-2">
+        {lastUpdatedText && (
+          <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground max-sm:hidden">
+            {t('analytics.updated', { value: lastUpdatedText })}
           </span>
         )}
         <Button
           variant="outline"
-          size="sm"
-          className="gap-2 h-8"
+          size="icon-sm"
           onClick={onRefresh}
           disabled={isRefreshing}
+          aria-label={t('analytics.refresh')}
+          title={t('analytics.refresh')}
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={isRefreshing ? 'animate-spin' : undefined} />
         </Button>
       </div>
     </div>

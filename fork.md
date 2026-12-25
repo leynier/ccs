@@ -50,6 +50,12 @@ The local-binary feature is maintained on `feat/local-cliproxy-binary` and merge
 
 Compact monitor nicknames wrap independently of controls and badges, with workspace hashes kept secondary. General 5-hour, general weekly and model-specific weekly windows are independently optional. Modern `session`/`weekly_all` aliases are canonicalized against legacy windows; dollar-denominated credit grants are excluded from time-quota bars. Normalization version 4 invalidates only old normalized results and preserves cooldown state. Only general account windows determine CCS account health, rotation and automatic pause. Model-only results retain their visible rows with unknown general capacity; CLIProxyAPI continues handling model-specific request rejections. The [quota contract](./docs/claude-scoped-quotas.md) describes normalization, nullable resets, explicit units and cooldown-preserving cache upgrades. These changes require no credential, account or volume deletion.
 
+## Dashboard Interface
+
+`next` carries a personal redesign of `ui/`; it is not proposed upstream. The [design system](./ui/docs/design-system.md) describes the current rules and the [v2 decision](./ui/docs/design-decisions.md) records why it diverged. Upstream dashboard changes will conflict in `ui/src/components/layout`, `ui/src/pages` and `ui/src/index.css`: keep the fork's structure and port the upstream behavior. The sponsor, ClaudeKit and CCS Bar links remain available in the topbar's More menu.
+
+The redesign changes no API, stored setting or CLI behavior. Copy actions work over the private plain-HTTP address, and the local-data notice appears once per browser, only on loopback sessions. Below 1024px the navigation becomes a drawer and paired panes become steps; the design system lists the phone rules.
+
 ## Claude Pool Priority
 
 The opt-in [Claude quota policy (#1796)](https://github.com/kaitranntt/ccs/pull/1796) and [proxy priority/affinity support (#7195)](https://github.com/router-for-me/CLIProxyAPI/pull/7195) prefer five-hour-only accounts, then five-hour plus general weekly, then general-weekly-only, then unknown. Fable and all other model-specific windows are excluded. The quota contract preserves present, absent and unknown general windows independently of numeric usage; failed or stale queries retain the last reliable class for no more than six hours from the original observation.

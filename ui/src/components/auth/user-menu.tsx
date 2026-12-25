@@ -12,8 +12,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { User, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export function UserMenu() {
+  const { t } = useTranslation();
   const { authRequired, isAuthenticated, username, logout } = useAuth();
 
   // Only show when auth is enabled and user is logged in
@@ -28,7 +30,7 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button variant="ghost" size="sm" className="gap-2" aria-label={t('shell.accountMenu')}>
           <User className="h-4 w-4" />
           <span className="hidden sm:inline">{username}</span>
         </Button>
@@ -36,7 +38,7 @@ export function UserMenu() {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={handleLogout} className="gap-2 text-destructive">
           <LogOut className="h-4 w-4" />
-          {/* TODO i18n: missing key for "Sign Out" */}Sign Out
+          {t('shell.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

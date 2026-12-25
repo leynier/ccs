@@ -45,7 +45,7 @@ export function CursorConfigTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="w-[540px] shrink-0 flex flex-col min-h-0 overflow-hidden bg-muted/5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <Tabs defaultValue="config" className="h-full flex flex-col">
         <div className="px-4 pt-4 shrink-0">
           <TabsList className="w-full">
@@ -207,7 +207,7 @@ export function CursorConfigTabs({
                       <Label htmlFor="cursor-auto-start" className="text-xs">
                         {t('cursorPage.autoStartDaemon')}
                       </Label>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[11px] text-muted-foreground">
                         {t('cursorPage.autoStartDesc')}
                       </p>
                     </div>
@@ -225,7 +225,7 @@ export function CursorConfigTabs({
                       <Label htmlFor="cursor-ghost-mode" className="text-xs">
                         {t('cursorPage.ghostMode')}
                       </Label>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[11px] text-muted-foreground">
                         {t('cursorPage.ghostModeDesc')}
                       </p>
                     </div>

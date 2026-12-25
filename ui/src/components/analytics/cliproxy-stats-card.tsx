@@ -1,26 +1,22 @@
 /**
  * CLIProxy Stats Card Component
  *
- * Displays CLIProxyAPI usage statistics with:
- * - Status indicator (running/offline)
- * - Total requests with success rate ring
- * - Total tokens usage
- * - Model breakdown with usage bars
+ * Requests that went through the proxy, their success rate and the models used.
  */
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Server, Zap, Cpu, Coins } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useCliproxyStats, useCliproxyStatus } from '@/hooks/use-cliproxy-stats';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useCliproxyStats, useCliproxyStatus } from '@/hooks/use-cliproxy-stats';
+import { formatCompactNumber } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 interface CliproxyStatsCardProps {
   className?: string;
   isLoading?: boolean; // External loading state from parent (for synchronized loading UI)
 }
+
+const MAX_MODELS = 5;
 
 export function CliproxyStatsCard({
   className,
@@ -31,246 +27,80 @@ export function CliproxyStatsCard({
   const { t } = useTranslation();
 
   const isLoading = externalLoading || statusLoading || (status?.running && statsLoading);
-
-  if (isLoading) {
-    return (
-      <Card className={cn('flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0', className)}>
-        <CardHeader className="px-3 py-2">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Server className="h-4 w-4" />
-            {/* TODO i18n: missing key for "CLIProxy Stats" */}
-            CLIProxy Stats
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-3 pb-3 pt-0 flex-1">
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-[100px]" />
-            <Skeleton className="h-16 w-full" />
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Proxy not running
-  if (!status?.running) {
-    return (
-      <Card
-        className={cn(
-          'flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0 border-dashed',
-          className
-        )}
-      >
-        <CardHeader className="px-3 py-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <Server className="h-4 w-4 text-muted-foreground" />
-              {/* TODO i18n: missing key for "CLIProxy Stats" */}
-              CLIProxy Stats
-            </CardTitle>
-            <Badge variant="secondary" className="text-[10px] h-5">
-              {t('cliproxyStatsOverview.offline')}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="px-3 pb-3 pt-0 flex-1 flex items-center justify-center">
-          <p className="text-xs text-muted-foreground text-center">
-            {t('cliproxyStatsOverview.noActiveSessionHint')}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Error fetching stats
-  if (error) {
-    return (
-      <Card
-        className={cn(
-          'flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0 border-destructive/50',
-          className
-        )}
-      >
-        <CardHeader className="px-3 py-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <Server className="h-4 w-4" />
-              {/* TODO i18n: missing key for "CLIProxy Stats" */}
-              CLIProxy Stats
-            </CardTitle>
-            <Badge variant="destructive" className="text-[10px] h-5">
-              {/* TODO i18n: missing key for "Error" */}
-              Error
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="px-3 pb-3 pt-0 flex-1">
-          <p className="text-xs text-destructive">{error.message}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Calculate stats
-  const totalRequests = stats?.totalRequests ?? 0;
-  const failedRequests = stats?.quotaExceededCount ?? 0;
-  const successRequests = totalRequests - failedRequests;
-  const successRate = totalRequests > 0 ? Math.round((successRequests / totalRequests) * 100) : 100;
-  const totalTokens = stats?.tokens?.total ?? 0;
-
-  // Get model breakdown sorted by usage
+  const total = stats?.totalRequests ?? 0;
+  const failed = stats?.failureCount ?? 0;
+  const successRate = total > 0 ? Math.round(((total - failed) / total) * 1000) / 10 : null;
   const models = Object.entries(stats?.requestsByModel ?? {})
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 4); // Top 4 models
+    .slice(0, MAX_MODELS);
+  const maxRequests = models[0]?.[1] ?? 1;
 
-  const maxModelRequests = models.length > 0 ? models[0][1] : 1;
-
-  return (
-    <Card className={cn('flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0', className)}>
-      <CardHeader className="px-3 py-2 border-b bg-muted/5">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Server className="h-4 w-4" />
-            {/* TODO i18n: missing key for "CLIProxy Stats" */}
-            CLIProxy Stats
-          </CardTitle>
-          <Badge
-            variant="outline"
-            className="text-[10px] h-5 text-green-600 border-green-200 bg-green-50 dark:bg-green-900/10 dark:border-green-800"
-          >
-            <Zap className="h-3 w-3 mr-0.5" />
-            {t('cliproxyStatsOverview.running')}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0 flex-1 min-h-0">
-        <ScrollArea className="h-full">
-          <div className="p-3 space-y-3">
-            {/* Key metrics row */}
-            <div className="grid grid-cols-2 gap-2">
-              {/* Requests with success ring */}
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                <div className="relative">
-                  <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="14"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      className="text-muted/30"
-                    />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="14"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      strokeDasharray={`${successRate * 0.88} 88`}
-                      strokeLinecap="round"
-                      className={successRate >= 90 ? 'text-green-500' : 'text-amber-500'}
-                    />
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-[8px] font-bold">
-                    {successRate}%
+  let body: ReactNode;
+  if (isLoading) {
+    body = (
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-40" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  } else if (!status?.running) {
+    body = (
+      <p className="text-sm text-muted-foreground">
+        {t('cliproxyStatsOverview.noActiveSessionHint')}
+      </p>
+    );
+  } else if (error) {
+    body = <p className="text-sm text-destructive">{error.message}</p>;
+  } else {
+    body = (
+      <>
+        <p className="text-2xl font-semibold leading-tight">{formatCompactNumber(total)}</p>
+        <p className="text-xs tabular-nums text-muted-foreground">
+          {successRate !== null && `${t('analytics.succeeded', { percent: successRate })}, `}
+          <span className={cn(failed > 0 && 'text-destructive')}>
+            {failed > 0
+              ? t('analytics.requestsFailed', { count: failed })
+              : t('analytics.requestsAllOk')}
+          </span>
+        </p>
+        {models.length > 0 && (
+          <ul className="mt-4 space-y-2.5">
+            {models.map(([model, count]) => (
+              <li key={model}>
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="truncate" title={model}>
+                    {model}
+                  </span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {count.toLocaleString()}
                   </span>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-lg font-bold leading-none">
-                    {formatNumber(totalRequests)}
-                  </div>
-                  <div className="text-[9px] text-muted-foreground mt-0.5">
-                    {failedRequests > 0 ? `${failedRequests} failed` : 'All success'}
-                    {/* TODO i18n: missing keys for "failed" / "All success" */}
-                  </div>
+                <div className="mt-1 h-1.5">
+                  <div
+                    className="h-full rounded-r-sm"
+                    style={{
+                      width: `${(count / maxRequests) * 100}%`,
+                      backgroundColor: 'var(--chart-1)',
+                    }}
+                  />
                 </div>
-              </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    );
+  }
 
-              {/* Tokens */}
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                <div className="p-1.5 rounded-md bg-purple-100 dark:bg-purple-900/20">
-                  <Coins className="h-4 w-4 text-purple-600" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-lg font-bold leading-none">{formatNumber(totalTokens)}</div>
-                  <div className="text-[9px] text-muted-foreground mt-0.5">
-                    {t('cliproxyStatsOverview.totalTokens')}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Model breakdown */}
-            {models.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
-                  <Cpu className="h-3 w-3" />
-                  {t('cliproxyStatsOverview.modelsUsed')}
-                </div>
-                <div className="space-y-1">
-                  {models.map(([model, count]) => {
-                    const percentage = Math.round((count / maxModelRequests) * 100);
-                    const displayName = formatModelName(model);
-                    return (
-                      <div key={model} className="group">
-                        <div className="flex items-center justify-between text-[10px] mb-0.5">
-                          <span className="truncate font-medium" title={model}>
-                            {displayName}
-                          </span>
-                          <span className="text-muted-foreground shrink-0 ml-2">{count}</span>
-                        </div>
-                        <div className="h-1 bg-muted/50 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-accent/70 rounded-full transition-all"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </ScrollArea>
-      </CardContent>
-    </Card>
+  return (
+    <section
+      aria-labelledby="proxy-requests"
+      className={cn('rounded-lg border bg-card', className)}
+    >
+      <h2 id="proxy-requests" className="border-b px-4 py-3 text-base font-semibold">
+        {t('analytics.proxyRequests')}
+      </h2>
+      <div className="px-4 py-3">{body}</div>
+    </section>
   );
-}
-
-/** Format large numbers with K/M suffix */
-function formatNumber(num: number): string {
-  if (num >= 1000000) {
-    return `${(num / 1000000).toFixed(1)}M`;
-  }
-  if (num >= 1000) {
-    return `${(num / 1000).toFixed(1)}K`;
-  }
-  return num.toLocaleString();
-}
-
-/** Format model names for display (remove prefixes, shorten) */
-function formatModelName(model: string): string {
-  // Remove common prefixes
-  let name = model
-    .replace(/^gemini-claude-/, '')
-    .replace(/^gemini-/, '')
-    .replace(/^claude-/, '')
-    .replace(/^anthropic\./, '')
-    .replace(/-thinking$/, ' Thinking');
-
-  // Capitalize first letter of each word
-  name = name
-    .split(/[-_]/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
-  // Shorten long names
-  if (name.length > 20) {
-    name = name.slice(0, 18) + '...';
-  }
-
-  return name;
 }

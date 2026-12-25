@@ -22,7 +22,7 @@ export function UpdatesInboxItem({
       className={cn(
         'w-full rounded-lg border px-3 py-3 text-left transition-colors',
         selected
-          ? 'border-primary/30 bg-primary/10'
+          ? 'border-transparent bg-muted'
           : 'border-transparent bg-background/40 hover:border-border hover:bg-muted/70'
       )}
     >

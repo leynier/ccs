@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,7 +9,6 @@ import {
   ChevronDown,
   Clipboard,
   Info,
-  Monitor,
   RefreshCw,
   Settings,
   Terminal,
@@ -85,38 +85,25 @@ function DoubleBezelCard({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-muted/20 p-1.5 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] dark:border-white/[0.08] dark:bg-zinc-900/35',
-        className
-      )}
-    >
-      <div className="relative overflow-hidden rounded-[calc(2.5rem-0.375rem)] border border-border/70 bg-card/90 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] dark:border-white/[0.08] dark:bg-zinc-900/70 dark:shadow-[0_18px_44px_-24px_rgba(0,0,0,0.55)]">
-        {/* Subtle highlight inner shadow */}
-        <div className="pointer-events-none absolute inset-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]" />
-
-        {(title || action) && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 px-8 py-6 dark:border-white/[0.06]">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-                {badge}
-              </div>
-              {description && <p className="text-sm text-muted-foreground">{description}</p>}
+    <section className={cn('rounded-lg border bg-card', className)}>
+      {(title || action) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-semibold">{title}</h3>
+              {badge}
             </div>
-            {action && <div className="flex items-center gap-2">{action}</div>}
+            {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
-        )}
-        <div className="px-8 py-8">{children}</div>
-      </div>
-    </div>
+          {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
+        </div>
+      )}
+      <div className="p-4">{children}</div>
+    </section>
   );
 }
 
-/**
- * Animated Status Strip
- * Highlights readiness with cinematic dynamics
- */
+/** Current readiness and the next step to reach it. */
 function StatusStrip({
   state,
   title,
@@ -135,23 +122,23 @@ function StatusStrip({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-2xl border p-4 transition-all duration-500',
+        'relative overflow-hidden rounded-lg border p-4 ',
         isReady
-          ? 'border-emerald-500/20 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.02]'
+          ? 'border-success/20 bg-success/[0.03]'
           : isError
-            ? 'border-amber-500/20 bg-amber-500/[0.03] dark:bg-amber-500/[0.02]'
-            : 'border-border/60 bg-muted/30 dark:border-white/[0.06] dark:bg-zinc-900/45'
+            ? 'border-warning/20 bg-warning/[0.03]'
+            : 'border-border/60 bg-muted/30'
       )}
     >
       <div className="flex items-start gap-4">
         <div
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-500 group-hover:scale-110',
+            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ',
             isReady
-              ? 'bg-emerald-500/10 text-emerald-600'
+              ? 'bg-success/10 text-success'
               : isError
-                ? 'bg-amber-500/10 text-amber-600'
-                : 'bg-slate-500/10 text-slate-500'
+                ? 'bg-warning/10 text-warning'
+                : 'bg-muted text-muted-foreground'
           )}
         >
           {isReady ? (
@@ -164,21 +151,14 @@ function StatusStrip({
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground/60">
+            <span className="text-sm font-semibold text-muted-foreground">
               {t('settingsPage.browserSection.readiness')}
             </span>
-            {isReady && (
-              <motion.span
-                animate={{ opacity: [0.4, 1, 0.4] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-              />
-            )}
           </div>
           <h4 className="font-medium text-foreground">{title}</h4>
           <p className="text-sm leading-relaxed text-muted-foreground">{detail}</p>
           {nextStep && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/35 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/35 p-3">
               <ArrowRight size={14} className="mt-0.5 shrink-0 text-primary" />
               <p className="text-xs leading-normal">
                 <span className="font-semibold text-primary">
@@ -213,10 +193,10 @@ function DiagnosticsSection({
     <Collapsible
       open={isOpen}
       onOpenChange={setIsOpen}
-      className="overflow-hidden rounded-2xl border border-border/60 bg-muted/20 dark:border-white/[0.06] dark:bg-zinc-900/30"
+      className="overflow-hidden rounded-lg border border-border/60 bg-muted/20"
     >
       <CollapsibleTrigger asChild>
-        <button className="flex w-full items-center justify-between px-6 py-4 text-sm font-medium transition-colors hover:bg-muted/40 dark:hover:bg-zinc-900/50">
+        <button className="flex w-full items-center justify-between px-6 py-4 text-sm font-medium transition-colors hover:bg-muted/40">
           <div className="flex items-center gap-2">
             <Settings size={16} className="text-muted-foreground" />
             {title}
@@ -228,9 +208,7 @@ function DiagnosticsSection({
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="border-t border-border/60 px-6 py-6 dark:border-white/[0.06]">
-          {children}
-        </div>
+        <div className="border-t border-border/60 px-6 py-6">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   );
@@ -346,7 +324,7 @@ export default function BrowserSection() {
 
   const copyLaunchCommand = useCallback(async () => {
     if (!preferredLaunchCommand) return;
-    await navigator.clipboard.writeText(preferredLaunchCommand);
+    if (!(await copyToClipboard(preferredLaunchCommand))) return;
     setActionMessage(t('settingsPage.browserSection.messages.launchCommandCopied'));
   }, [preferredLaunchCommand, t]);
 
@@ -362,9 +340,7 @@ export default function BrowserSection() {
           >
             <RefreshCw size={32} />
           </motion.div>
-          <span className="text-sm font-medium uppercase tracking-widest opacity-60">
-            {t('settings.loading')}
-          </span>
+          <span className="text-sm font-medium opacity-60">{t('settings.loading')}</span>
         </div>
       </div>
     );
@@ -373,17 +349,13 @@ export default function BrowserSection() {
   if (!config || !status || !effectiveConfig) {
     return (
       <div className="p-8">
-        <Alert variant="destructive" className="rounded-[2rem] p-8 shadow-xl">
+        <Alert variant="destructive" className="rounded-lg p-8 shadow-xl">
           <XCircle size={24} />
           <AlertDescription className="mt-2 text-md leading-relaxed">
             {error ?? t('settingsPage.browserSection.description')}
           </AlertDescription>
           <div className="mt-6">
-            <Button
-              variant="outline"
-              className="rounded-full px-6 transition-transform active:scale-95"
-              onClick={refreshAll}
-            >
+            <Button variant="outline" onClick={refreshAll}>
               <RefreshCw className="mr-2 h-4 w-4" />
               {t('sharedPage.retry')}
             </Button>
@@ -405,12 +377,12 @@ export default function BrowserSection() {
             className="absolute left-1/2 top-6 z-50 -translate-x-1/2"
           >
             {error ? (
-              <div className="flex items-center gap-3 rounded-full border border-rose-500/20 bg-card/95 px-6 py-2.5 text-sm font-medium text-rose-600 shadow-2xl dark:bg-zinc-900/85">
+              <div className="flex items-center gap-3 rounded-full border border-destructive/20 bg-card/95 px-6 py-2.5 text-sm font-medium text-destructive shadow-2xl">
                 <XCircle size={18} />
                 {error}
               </div>
             ) : (
-              <div className="flex items-center gap-3 rounded-full border border-emerald-500/20 bg-card/95 px-6 py-2.5 text-sm font-medium text-emerald-600 shadow-2xl dark:bg-zinc-900/85">
+              <div className="flex items-center gap-3 rounded-full border border-success/20 bg-card/95 px-6 py-2.5 text-sm font-medium text-success shadow-2xl">
                 <CheckCircle2 size={18} />
                 {actionMessage ?? t('commonToast.settingsSaved')}
               </div>
@@ -419,46 +391,28 @@ export default function BrowserSection() {
         )}
       </AnimatePresence>
 
-      <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-[1240px] space-y-12 p-8 py-16">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-5 p-4 sm:p-5">
           {/* Header Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap items-end justify-between gap-6"
-          >
+          <motion.div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <Monitor size={28} />
-                </div>
                 <div>
-                  <h1 className="text-3xl font-bold tracking-tight">
-                    {t('settingsPage.browserSection.title')}
-                  </h1>
-                  <p className="mt-1 text-muted-foreground">
+                  <h3 className="sr-only">{t('settingsPage.browserSection.title')}</h3>
+                  <p className="text-sm text-muted-foreground">
                     {t('settingsPage.browserSection.description')}
                   </p>
                 </div>
               </div>
             </div>
-            <Button
-              variant="outline"
-              className="rounded-full border-border/70 bg-background/85 shadow-sm transition-all hover:bg-muted/50 active:scale-95 dark:border-white/[0.08] dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
-              onClick={refreshAll}
-              disabled={saving || loading}
-            >
+            <Button variant="outline" onClick={refreshAll} disabled={saving || loading}>
               <RefreshCw className={cn('mr-2 h-4 w-4', statusLoading && 'animate-spin')} />
               {t('settings.refresh')}
             </Button>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Alert className="items-center rounded-3xl border-primary/10 bg-primary/[0.04] p-6 py-4 dark:border-primary/15 dark:bg-primary/[0.05]">
+          <motion.div>
+            <Alert className="items-center">
               <Info className="h-5 w-5 text-primary" />
               <AlertDescription className="ml-2 text-sm">
                 <span className="font-semibold text-primary/80">
@@ -470,22 +424,18 @@ export default function BrowserSection() {
           </motion.div>
 
           {/* Claude Lane Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
+          <motion.div>
             <DoubleBezelCard
               title={t('settingsPage.browserSection.claude.title')}
               description={t('settingsPage.browserSection.claude.description')}
               action={
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-4 py-2 dark:border-white/[0.06] dark:bg-zinc-900/45">
+                <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+                  <div className="flex items-center gap-2 pr-2 max-sm:w-full max-sm:justify-between">
                     <Label
                       htmlFor="browser-claude-enabled"
                       className="cursor-pointer text-xs font-semibold leading-none"
                     >
-                      {effectiveConfig.claude.enabled ? 'ENABLED' : 'DISABLED'}
+                      {effectiveConfig.claude.enabled ? 'Enabled' : 'Disabled'}
                     </Label>
                     <Switch
                       id="browser-claude-enabled"
@@ -500,7 +450,6 @@ export default function BrowserSection() {
                   <Button
                     onClick={saveClaudeSettings}
                     disabled={saving || claudePortInvalid || !hasClaudeChanges}
-                    className="rounded-full px-6 shadow-md transition-transform active:scale-95"
                   >
                     {saving ? (
                       <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -511,7 +460,6 @@ export default function BrowserSection() {
                   </Button>
                   <Button
                     variant="outline"
-                    className="rounded-full border-border/70 bg-background/85 shadow-sm transition-all hover:bg-muted/50 active:scale-95 dark:border-white/[0.08] dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
                     onClick={refreshStatus}
                     disabled={saving || statusLoading || hasClaudeChanges || claudePortInvalid}
                   >
@@ -521,7 +469,7 @@ export default function BrowserSection() {
                 </div>
               }
             >
-              <div className="grid gap-12">
+              <div className="grid gap-5">
                 <StatusStrip
                   state={status.claude.state}
                   title={status.claude.title}
@@ -529,12 +477,12 @@ export default function BrowserSection() {
                   nextStep={status.claude.nextStep}
                 />
 
-                <div className="grid gap-8 lg:grid-cols-2">
+                <div className="grid gap-5 lg:grid-cols-2">
                   <div className="space-y-6">
                     <div className="space-y-3">
                       <Label
                         htmlFor="browser-claude-user-data-dir"
-                        className="text-sm font-semibold tracking-wide text-muted-foreground/80"
+                        className="text-sm font-semibold text-muted-foreground"
                       >
                         {t('settingsPage.browserSection.claude.userDataDir')}
                       </Label>
@@ -548,10 +496,10 @@ export default function BrowserSection() {
                             })
                           )
                         }
-                        className="rounded-xl border-border/70 bg-background/85 dark:border-white/[0.08] dark:bg-zinc-900/70"
+                        className="rounded-lg border-border/70 bg-background/85"
                         placeholder={status.claude.recommendedUserDataDir}
                       />
-                      <p className="text-[11px] leading-relaxed text-muted-foreground/70">
+                      <p className="text-xs text-muted-foreground">
                         {t('settingsPage.browserSection.claude.userDataDirHint')}
                       </p>
                     </div>
@@ -559,7 +507,7 @@ export default function BrowserSection() {
                     <div className="space-y-3">
                       <Label
                         htmlFor="browser-claude-devtools-port"
-                        className="text-sm font-semibold tracking-wide text-muted-foreground/80"
+                        className="text-sm font-semibold text-muted-foreground"
                       >
                         {t('settingsPage.browserSection.claude.devtoolsPort')}
                       </Label>
@@ -568,12 +516,12 @@ export default function BrowserSection() {
                         value={displayedClaudePort}
                         onChange={(event) => setClaudePortDraft(event.target.value)}
                         inputMode="numeric"
-                        className="max-w-[120px] rounded-xl border-border/70 bg-background/85 dark:border-white/[0.08] dark:bg-zinc-900/70"
+                        className="max-w-[120px] rounded-lg border-border/70 bg-background/85"
                       />
                       <p
                         className={cn(
-                          'text-[11px] leading-relaxed text-muted-foreground/70',
-                          claudePortInvalid && 'text-rose-500'
+                          'text-xs text-muted-foreground',
+                          claudePortInvalid && 'text-destructive'
                         )}
                       >
                         {claudePortInvalid
@@ -583,7 +531,7 @@ export default function BrowserSection() {
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-sm font-semibold tracking-wide text-muted-foreground/80">
+                      <Label className="text-sm font-semibold text-muted-foreground">
                         {t('settingsPage.browserSection.evalMode.label')}
                       </Label>
                       <Select
@@ -596,7 +544,7 @@ export default function BrowserSection() {
                           )
                         }
                       >
-                        <SelectTrigger className="rounded-xl border-border/70 bg-background/85 dark:border-white/[0.08] dark:bg-zinc-900/70">
+                        <SelectTrigger className="rounded-lg border-border/70 bg-background/85">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -607,17 +555,17 @@ export default function BrowserSection() {
                           ))}
                         </SelectContent>
                       </Select>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground/70">
+                      <p className="text-xs text-muted-foreground">
                         {t('settingsPage.browserSection.claude.evalModeHint')}
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-6">
-                    <div className="group/launch relative overflow-hidden rounded-2xl border border-border/60 bg-muted/20 p-5 transition-all hover:bg-muted/35 dark:border-white/[0.06] dark:bg-zinc-900/35 dark:hover:bg-zinc-900/50">
+                    <div className="group/launch relative overflow-hidden rounded-lg border border-border/60 bg-muted/20 p-5 transition-all hover:bg-muted/35">
                       <div className="flex items-start justify-between gap-4">
                         <div className="space-y-1">
-                          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-primary/70">
+                          <p className="text-[11px] font-bold text-primary/70">
                             {t('settingsPage.browserSection.claude.launchGuidance')}
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -629,18 +577,20 @@ export default function BrowserSection() {
                           size="sm"
                           className="h-8 w-8 rounded-full p-0 transition-transform active:scale-90"
                           onClick={copyLaunchCommand}
+                          aria-label={t('health.copy')}
+                          title={t('health.copy')}
                           disabled={!preferredLaunchCommand}
                         >
                           <Clipboard size={18} />
                         </Button>
                       </div>
-                      <code className="mt-4 block break-all rounded-lg border border-border/50 bg-background/80 p-3 font-mono text-[10px] leading-relaxed dark:border-white/[0.05] dark:bg-zinc-900/60">
+                      <code className="mt-4 block break-all rounded-lg border border-border/50 bg-background/80 p-3 font-mono text-xs">
                         {preferredLaunchCommand}
                       </code>
                     </div>
 
                     {status.claude.overrideActive && (
-                      <div className="flex items-center gap-3 rounded-2xl border border-amber-500/10 bg-amber-500/[0.05] p-4 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      <div className="flex items-center gap-3 rounded-lg border border-warning/10 bg-warning/[0.05] p-4 text-xs font-medium text-warning">
                         <AlertCircle size={18} />
                         {t('settingsPage.browserSection.claude.overrideMessage', {
                           source: status.claude.source,
@@ -656,15 +606,15 @@ export default function BrowserSection() {
                 >
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.claude.effectivePath')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
-                        <p className="break-all font-mono text-[11px] leading-relaxed">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
+                        <p className="break-all font-mono text-xs">
                           {status.claude.effectiveUserDataDir}
                         </p>
                       </div>
-                      <p className="text-[10px] font-medium text-muted-foreground/60">
+                      <p className="text-[11px] font-medium text-muted-foreground">
                         <span className="font-bold">
                           {t('settingsPage.browserSection.claude.recommendedPath')}:
                         </span>{' '}
@@ -672,23 +622,23 @@ export default function BrowserSection() {
                       </p>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.claude.managedRuntime')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
                         <p className="font-semibold text-primary/80">
                           {status.claude.managedMcpServerName}
                         </p>
-                        <p className="mt-1 break-all font-mono text-[11px] leading-relaxed text-muted-foreground/80">
+                        <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
                           {status.claude.managedMcpServerPath}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.evalMode.label')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
                         <p className="font-mono text-[11px] font-semibold">
                           {getBrowserEvalModeLabel(t, status.claude.evalMode)}
                         </p>
@@ -701,22 +651,18 @@ export default function BrowserSection() {
           </motion.div>
 
           {/* Codex Lane Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
+          <motion.div>
             <DoubleBezelCard
               title={t('settingsPage.browserSection.codex.title')}
               description={t('settingsPage.browserSection.codex.description')}
               action={
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-4 py-2 dark:border-white/[0.06] dark:bg-zinc-900/45">
+                <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+                  <div className="flex items-center gap-2 pr-2 max-sm:w-full max-sm:justify-between">
                     <Label
                       htmlFor="browser-codex-enabled"
                       className="cursor-pointer text-xs font-semibold leading-none"
                     >
-                      {effectiveConfig.codex.enabled ? 'ENABLED' : 'DISABLED'}
+                      {effectiveConfig.codex.enabled ? 'Enabled' : 'Disabled'}
                     </Label>
                     <Switch
                       id="browser-codex-enabled"
@@ -728,11 +674,7 @@ export default function BrowserSection() {
                       }
                     />
                   </div>
-                  <Button
-                    onClick={saveCodexSettings}
-                    disabled={saving || !hasCodexChanges}
-                    className="rounded-full px-6 shadow-md transition-transform active:scale-95"
-                  >
+                  <Button onClick={saveCodexSettings} disabled={saving || !hasCodexChanges}>
                     {saving ? (
                       <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -743,7 +685,7 @@ export default function BrowserSection() {
                 </div>
               }
             >
-              <div className="grid gap-12">
+              <div className="grid gap-5">
                 <StatusStrip
                   state={status.codex.state}
                   title={status.codex.title}
@@ -752,7 +694,7 @@ export default function BrowserSection() {
                 />
 
                 <div className="max-w-md space-y-3">
-                  <Label className="text-sm font-semibold tracking-wide text-muted-foreground/80">
+                  <Label className="text-sm font-semibold text-muted-foreground">
                     {t('settingsPage.browserSection.evalMode.label')}
                   </Label>
                   <Select
@@ -765,7 +707,7 @@ export default function BrowserSection() {
                       )
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-border/70 bg-background/85 dark:border-white/[0.08] dark:bg-zinc-900/70">
+                    <SelectTrigger className="rounded-lg border-border/70 bg-background/85">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -776,7 +718,7 @@ export default function BrowserSection() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-[11px] leading-relaxed text-muted-foreground/70">
+                  <p className="text-xs text-muted-foreground">
                     {t('settingsPage.browserSection.codex.evalModeHint')}
                   </p>
                 </div>
@@ -787,24 +729,24 @@ export default function BrowserSection() {
                 >
                   <div className="grid gap-6 sm:grid-cols-3">
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.codex.serverName')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
                         <p className="font-mono text-[11px] font-semibold">
                           {status.codex.serverName}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.codex.overrideSupport')}
                       </p>
-                      <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/25 p-3 font-medium text-xs dark:border-white/[0.05] dark:bg-zinc-900/45">
+                      <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/25 p-3 font-medium text-xs">
                         {status.codex.supportsConfigOverrides ? (
-                          <CheckCircle2 className="text-emerald-500" size={16} />
+                          <CheckCircle2 className="text-success" size={16} />
                         ) : (
-                          <XCircle className="text-rose-500" size={16} />
+                          <XCircle className="text-destructive" size={16} />
                         )}
                         {status.codex.supportsConfigOverrides
                           ? t('settingsPage.browserSection.codex.overrideSupported')
@@ -812,26 +754,26 @@ export default function BrowserSection() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.codex.binary')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
-                        <p className="break-all font-mono text-[11px] leading-relaxed">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
+                        <p className="break-all font-mono text-xs">
                           {status.codex.binaryPath ??
                             t('settingsPage.browserSection.codex.notDetected')}
                         </p>
                         {status.codex.version && (
-                          <div className="mt-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                          <div className="mt-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                             {status.codex.version}
                           </div>
                         )}
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {t('settingsPage.browserSection.evalMode.label')}
                       </p>
-                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3 dark:border-white/[0.05] dark:bg-zinc-900/45">
+                      <div className="rounded-lg border border-border/50 bg-muted/25 p-3">
                         <p className="font-mono text-[11px] font-semibold">
                           {getBrowserEvalModeLabel(t, status.codex.evalMode)}
                         </p>

@@ -3,6 +3,7 @@
  * Settings section for CLIProxy auth tokens (API key and management secret)
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useEffect, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -187,14 +188,14 @@ export default function AuthSection() {
   // Copy to clipboard helpers
   const copyApiKey = async () => {
     if (!tokens) return;
-    await navigator.clipboard.writeText(tokens.apiKey.value);
+    if (!(await copyToClipboard(tokens.apiKey.value))) return;
     setCopiedApiKey(true);
     setTimeout(() => setCopiedApiKey(false), 2000);
   };
 
   const copySecret = async () => {
     if (!tokens) return;
-    await navigator.clipboard.writeText(tokens.managementSecret.value);
+    if (!(await copyToClipboard(tokens.managementSecret.value))) return;
     setCopiedSecret(true);
     setTimeout(() => setCopiedSecret(false), 2000);
   };
@@ -230,7 +231,7 @@ export default function AuthSection() {
     <>
       {/* Toast-style alerts */}
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -243,7 +244,7 @@ export default function AuthSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-green-200 bg-green-50 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-success/35 bg-success/10 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{success}</span>
           </div>
@@ -251,8 +252,8 @@ export default function AuthSection() {
       </div>
 
       {/* Scrollable Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-5 space-y-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">{t('settingsAuth.description')}</p>
 
           {/* API Key Section */}
@@ -261,7 +262,7 @@ export default function AuthSection() {
               <KeyRound className="w-4 h-4 text-primary" />
               <h3 className="text-base font-medium">{t('settingsAuth.apiKey')}</h3>
               {tokens.apiKey.isCustom && (
-                <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+                <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning">
                   {t('settingsAuth.custom')}
                 </span>
               )}
@@ -270,6 +271,7 @@ export default function AuthSection() {
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Input
+                  aria-label={t('settingsAuth.apiKey')}
                   type={showApiKey ? 'text' : 'password'}
                   value={displayApiKey}
                   onChange={(e) => setEditedApiKey(e.target.value)}
@@ -282,6 +284,8 @@ export default function AuthSection() {
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label={showApiKey ? t('settings.hideValue') : t('settings.showValue')}
+                    aria-pressed={showApiKey}
                     onClick={() => setShowApiKey(!showApiKey)}
                   >
                     {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -290,11 +294,12 @@ export default function AuthSection() {
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label={t('settings.copyValue')}
                     onClick={copyApiKey}
                     disabled={!tokens.apiKey.value}
                   >
                     {copiedApiKey ? (
-                      <Check className="w-4 h-4 text-green-600" />
+                      <Check className="w-4 h-4 text-success" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -310,7 +315,7 @@ export default function AuthSection() {
               <ShieldCheck className="w-4 h-4 text-primary" />
               <h3 className="text-base font-medium">{t('settingsAuth.managementSecret')}</h3>
               {tokens.managementSecret.isCustom && (
-                <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+                <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning">
                   {t('settingsAuth.custom')}
                 </span>
               )}
@@ -321,6 +326,7 @@ export default function AuthSection() {
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Input
+                  aria-label={t('settingsAuth.managementSecret')}
                   type={showSecret ? 'text' : 'password'}
                   value={displaySecret}
                   onChange={(e) => setEditedSecret(e.target.value)}
@@ -333,6 +339,8 @@ export default function AuthSection() {
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label={showSecret ? t('settings.hideValue') : t('settings.showValue')}
+                    aria-pressed={showSecret}
                     onClick={() => setShowSecret(!showSecret)}
                   >
                     {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -341,11 +349,12 @@ export default function AuthSection() {
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label={t('settings.copyValue')}
                     onClick={copySecret}
                     disabled={!tokens.managementSecret.value}
                   >
                     {copiedSecret ? (
-                      <Check className="w-4 h-4 text-green-600" />
+                      <Check className="w-4 h-4 text-success" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -358,6 +367,7 @@ export default function AuthSection() {
                 onClick={regenerateSecret}
                 disabled={saving}
                 title={t('settingsAuth.generateSecret')}
+                aria-label={t('settingsAuth.generateSecret')}
               >
                 <Sparkles className="w-4 h-4" />
               </Button>
@@ -381,7 +391,7 @@ export default function AuthSection() {
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t bg-background flex gap-2">
+      <div className="shrink-0 border-t bg-card px-4 py-2.5 sm:px-5 flex gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -389,7 +399,7 @@ export default function AuthSection() {
           disabled={loading || saving}
           className="flex-1"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
         <Button

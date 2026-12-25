@@ -74,8 +74,11 @@ export function RemoteProxyCard({
 
       {/* Host */}
       <div className="space-y-1">
-        <label className="text-sm text-muted-foreground">{t('settingsProxy.host')}</label>
+        <label htmlFor="remote-proxy-host" className="text-sm text-muted-foreground">
+          {t('settingsProxy.host')}
+        </label>
         <Input
+          id="remote-proxy-host"
           value={displayHost}
           onChange={(e) => setEditedHost(e.target.value)}
           onBlur={onSaveHost}
@@ -86,9 +89,9 @@ export function RemoteProxyCard({
       </div>
 
       {/* Port and Protocol */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label className="text-sm text-muted-foreground">
+          <label htmlFor="remote-proxy-port" className="text-sm text-muted-foreground">
             {t('settingsProxy.port')}{' '}
             <span className="text-xs opacity-70">
               (
@@ -99,6 +102,7 @@ export function RemoteProxyCard({
             </span>
           </label>
           <Input
+            id="remote-proxy-port"
             type="text"
             inputMode="numeric"
             value={displayPort}
@@ -120,7 +124,7 @@ export function RemoteProxyCard({
             }
             disabled={saving}
           >
-            <SelectTrigger>
+            <SelectTrigger aria-label={t('settingsProxy.protocol')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -133,8 +137,11 @@ export function RemoteProxyCard({
 
       {/* Auth Token (API Key) */}
       <div className="space-y-1">
-        <label className="text-sm text-muted-foreground">{t('settingsProxy.apiKeyOptional')}</label>
+        <label htmlFor="remote-proxy-api-key" className="text-sm text-muted-foreground">
+          {t('settingsProxy.apiKeyOptional')}
+        </label>
         <Input
+          id="remote-proxy-api-key"
           type="password"
           value={displayAuthToken}
           onChange={(e) => setEditedAuthToken(e.target.value)}
@@ -148,10 +155,11 @@ export function RemoteProxyCard({
 
       {/* Management Key */}
       <div className="space-y-1">
-        <label className="text-sm text-muted-foreground">
+        <label htmlFor="remote-proxy-management-key" className="text-sm text-muted-foreground">
           {t('settingsProxy.managementKeyOptional')}
         </label>
         <Input
+          id="remote-proxy-management-key"
           type="password"
           value={displayManagementKey}
           onChange={(e) => setEditedManagementKey(e.target.value)}
@@ -189,22 +197,22 @@ export function RemoteProxyCard({
           <div
             className={`p-3 rounded-md ${
               testResult.reachable
-                ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-900/50'
-                : 'bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-900/50'
+                ? 'bg-success/10 border border-success/35'
+                : 'bg-destructive/10 border border-destructive/35'
             }`}
           >
             <div className="flex items-center gap-2">
               {testResult.reachable ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
-                  <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                  <CheckCircle2 className="w-4 h-4 text-success" />
+                  <span className="text-sm font-medium text-success">
                     {t('settingsProxy.connectedLatency', { value: testResult.latencyMs })}
                   </span>
                 </>
               ) : (
                 <>
-                  <WifiOff className="w-4 h-4 text-red-600 dark:text-red-400" />
-                  <span className="text-sm font-medium text-red-700 dark:text-red-300">
+                  <WifiOff className="w-4 h-4 text-destructive" />
+                  <span className="text-sm font-medium text-destructive">
                     {testResult.error || t('settingsProxy.connectionFailed')}
                   </span>
                 </>

@@ -26,7 +26,7 @@ export function CodexConfigCardShell({
           {icon}
           {title}
           {badge ? (
-            <Badge variant="outline" className="text-[10px] font-normal">
+            <Badge variant="outline" className="text-[11px] font-normal">
               {badge}
             </Badge>
           ) : null}
@@ -34,7 +34,7 @@ export function CodexConfigCardShell({
         {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
       </CardHeader>
       <CardContent className="space-y-3">
-        {disabledReason ? <p className="text-xs text-amber-600">{disabledReason}</p> : null}
+        {disabledReason ? <p className="text-xs text-warning">{disabledReason}</p> : null}
         {children}
       </CardContent>
     </Card>

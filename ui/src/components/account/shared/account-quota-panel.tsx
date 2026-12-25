@@ -8,6 +8,9 @@ import {
   isClaudeQuotaResult,
   isCodexQuotaResult,
 } from '@/lib/utils';
+import { QuotaMeter } from '@/components/shared/quota-meter';
+import { useNow } from '@/hooks/use-now';
+import { LOW_CAPACITY_PERCENT } from '@/lib/account-capacity';
 import { QuotaTooltipContent } from '@/components/shared/quota-tooltip-content';
 import type { UnifiedQuotaResult } from '@/hooks/use-cliproxy-stats';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +34,7 @@ interface QuotaRow {
   label: string;
   compactLabel: string;
   value: number;
+  resetAt: string | null | undefined;
 }
 
 interface AccountQuotaPanelProps {
@@ -44,16 +48,16 @@ interface AccountQuotaPanelProps {
 
 function getQuotaColor(percentage: number): string {
   const clamped = Math.max(0, Math.min(100, percentage));
-  if (clamped <= 20) return 'bg-destructive';
-  if (clamped <= 50) return 'bg-yellow-500';
-  return 'bg-green-500';
+  if (Math.round(clamped) <= 0) return 'bg-destructive';
+  if (clamped <= LOW_CAPACITY_PERCENT) return 'bg-warning';
+  return 'bg-foreground/65';
 }
 
 function getQuotaTextColor(percentage: number): string {
   const clamped = Math.max(0, Math.min(100, percentage));
-  if (clamped <= 20) return 'text-red-600 dark:text-red-400';
-  if (clamped <= 50) return 'text-amber-600 dark:text-amber-400';
-  return 'text-emerald-600 dark:text-emerald-400';
+  if (Math.round(clamped) <= 0) return 'text-destructive';
+  if (clamped <= LOW_CAPACITY_PERCENT) return 'text-warning';
+  return 'text-foreground';
 }
 
 function getDisplayQuotaValue(value: number): number {
@@ -100,6 +104,7 @@ export function AccountQuotaPanel({
   className,
 }: AccountQuotaPanelProps) {
   const { t } = useTranslation();
+  const now = useNow();
   const normalizedProvider = provider.toLowerCase();
   const isCodexProvider = normalizedProvider === 'codex';
   const isClaudeProvider = normalizedProvider === 'claude' || normalizedProvider === 'anthropic';
@@ -126,12 +131,14 @@ export function AccountQuotaPanel({
           label: t('quotaTooltip.fiveHourLimit'),
           compactLabel: '5h',
           value: codexBreakdown?.fiveHourWindow?.remainingPercent ?? null,
+          resetAt: codexBreakdown?.fiveHourWindow?.resetAt,
         },
         {
           id: 'weekly',
           label: t('quotaTooltip.weeklyLimit'),
           compactLabel: 'Week',
           value: codexBreakdown?.weeklyWindow?.remainingPercent ?? null,
+          resetAt: codexBreakdown?.weeklyWindow?.resetAt,
         },
       ].filter((row): row is QuotaRow => row.value !== null)
     : isClaudeProvider && quota && isClaudeQuotaResult(quota)
@@ -151,6 +158,7 @@ export function AccountQuotaPanel({
                   ? 'Week'
                   : (window.modelLabel ?? window.label),
             value: window.remainingPercent,
+            resetAt: window.resetAt,
           }))
         : []
       : [];
@@ -180,9 +188,9 @@ export function AccountQuotaPanel({
                       {quotaRows.map((row) => (
                         <div
                           key={row.id}
-                          className="grid grid-cols-[minmax(2rem,auto)_minmax(0,1fr)_2rem] items-center gap-x-1 text-[7px]"
+                          className="grid grid-cols-[minmax(2rem,auto)_minmax(0,1fr)_2rem] items-center gap-x-1 text-[11px]"
                         >
-                          <span className="font-semibold uppercase leading-none text-muted-foreground/75">
+                          <span className="font-semibold leading-none text-muted-foreground">
                             {row.compactLabel}
                           </span>
                           <Progress
@@ -193,7 +201,7 @@ export function AccountQuotaPanel({
                           />
                           <span
                             className={cn(
-                              'text-right font-mono text-[10px] font-bold leading-none',
+                              'text-right font-mono text-[11px] font-bold leading-none',
                               getQuotaTextColor(row.value)
                             )}
                           >
@@ -205,17 +213,17 @@ export function AccountQuotaPanel({
                   ) : (
                     <div className="space-y-0.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[8px] text-muted-foreground/70 uppercase font-bold tracking-tight">
+                        <span className="text-[11px] text-muted-foreground font-bold tracking-tight">
                           {t('accountCard.quota')}
                         </span>
                         <span
                           className={cn(
-                            'text-[10px] font-mono font-bold',
+                            'text-[11px] font-mono font-bold',
                             (minQuotaValue ?? 0) > 50
-                              ? 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-foreground'
                               : (minQuotaValue ?? 0) > 20
-                                ? 'text-amber-500'
-                                : 'text-red-500'
+                                ? 'text-warning'
+                                : 'text-destructive'
                           )}
                         >
                           {minQuotaLabel}%
@@ -227,10 +235,10 @@ export function AccountQuotaPanel({
                         className="h-1"
                         indicatorClassName={
                           (minQuotaValue ?? 0) > 50
-                            ? 'bg-emerald-500'
+                            ? 'bg-foreground/65'
                             : (minQuotaValue ?? 0) > 20
-                              ? 'bg-amber-500'
-                              : 'bg-red-500'
+                              ? 'bg-warning'
+                              : 'bg-destructive'
                         }
                       />
                     </div>
@@ -241,8 +249,8 @@ export function AccountQuotaPanel({
                   <div className="flex items-center gap-1.5 text-xs">
                     {isRecentlyUsed(runtimeLastUsed) ? (
                       <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                        <span className="text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3 h-3 text-success" />
+                        <span className="text-success">
                           {/* TODO i18n: missing key for "Active" */}Active ·{' '}
                           {formatRelativeTime(runtimeLastUsed)}
                         </span>
@@ -265,29 +273,16 @@ export function AccountQuotaPanel({
                     )}
                   </div>
                   {quotaRows.length > 0 ? (
-                    <div className="space-y-2">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-5 gap-y-1">
                       {quotaRows.map((row) => (
-                        <div key={row.id} className="space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-[10px]">
-                            <span className="min-w-0 truncate text-muted-foreground">
-                              {row.label}
-                            </span>
-                            <span
-                              className={cn(
-                                'shrink-0 font-mono font-semibold',
-                                getQuotaTextColor(row.value)
-                              )}
-                            >
-                              {formatQuotaPercent(row.value)}%
-                            </span>
-                          </div>
-                          <Progress
-                            value={getDisplayQuotaValue(row.value)}
-                            aria-label={`${row.label} quota`}
-                            className="h-2"
-                            indicatorClassName={getQuotaColor(row.value)}
-                          />
-                        </div>
+                        <QuotaMeter
+                          key={row.id}
+                          name={row.label}
+                          label={`${row.label} quota`}
+                          remainingPercent={row.value}
+                          resetAt={row.resetAt}
+                          now={now}
+                        />
                       ))}
                     </div>
                   ) : (
@@ -315,14 +310,14 @@ export function AccountQuotaPanel({
 
   if (quota?.success) {
     return mode === 'compact' ? (
-      <div className={cn('text-[8px] text-muted-foreground/60', className)}>
+      <div className={cn('text-[11px] text-muted-foreground', className)}>
         {t('accountCard.quotaUnavailable')}
       </div>
     ) : (
       <div className={className}>
         <Badge
           variant="outline"
-          className="text-[10px] h-5 px-2 gap-1 border-muted-foreground/50 text-muted-foreground"
+          className="text-[11px] h-5 px-2 gap-1 border-muted-foreground/50 text-muted-foreground"
         >
           <HelpCircle className="w-3 h-3" />
           {t('accountCard.quotaUnavailable')}
@@ -337,23 +332,23 @@ export function AccountQuotaPanel({
 
   const failureClass =
     failureInfo.tone === 'warning'
-      ? 'text-amber-600 dark:text-amber-400 border-amber-500/50'
+      ? 'text-warning border-warning/50'
       : failureInfo.tone === 'destructive'
         ? 'text-destructive border-destructive/50'
-        : 'text-muted-foreground/70 border-muted-foreground/50';
+        : 'text-muted-foreground border-muted-foreground/50';
 
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           {mode === 'compact' ? (
-            <div className={cn('flex items-center gap-1 text-[8px]', failureClass, className)}>
+            <div className={cn('flex items-center gap-1 text-[11px]', failureClass, className)}>
               <FailureIcon className="w-2.5 h-2.5" />
               <span>{failureInfo.label}</span>
             </div>
           ) : (
             <div className={className}>
-              <Badge variant="outline" className={cn('text-[10px] h-5 px-2 gap-1', failureClass)}>
+              <Badge variant="outline" className={cn('text-[11px] h-5 px-2 gap-1', failureClass)}>
                 <FailureIcon className="w-3 h-3" />
                 {failureInfo.label}
               </Badge>

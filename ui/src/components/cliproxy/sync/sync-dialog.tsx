@@ -43,7 +43,7 @@ export function SyncDialog({ open, onOpenChange }: SyncDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh]">
+      <DialogContent className="max-w-2xl max-h-[80dvh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Upload className="w-5 h-5" />
@@ -103,7 +103,7 @@ export function SyncDialog({ open, onOpenChange }: SyncDialogProps) {
               <Button
                 onClick={handleSync}
                 disabled={isSyncing || (preview?.count ?? 0) === 0}
-                className={cn('gap-2', isSuccess && 'bg-green-600 hover:bg-green-700')}
+                className={cn('gap-2', isSuccess && 'bg-success hover:bg-success')}
               >
                 {isSyncing ? (
                   <>

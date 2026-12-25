@@ -132,13 +132,13 @@ export function DroidSettingsQuickControlsCard({
         <CardTitle className="text-base flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4" />
           {t('droidSettings.quickControls')}
-          <Badge variant="outline" className="text-[10px] font-normal">
+          <Badge variant="outline" className="text-[11px] font-normal">
             settings.json
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {disabledReason && <p className="text-xs text-amber-600">{disabledReason}</p>}
+        {disabledReason && <p className="text-xs text-warning">{disabledReason}</p>}
 
         <div className="grid gap-3 sm:grid-cols-2">
           {enumFieldConfig.map((field) => (
@@ -174,6 +174,7 @@ export function DroidSettingsQuickControlsCard({
               <p className="text-xs font-medium">{field.label}</p>
               <Input
                 type="number"
+                aria-label={field.label}
                 min={field.min}
                 step={field.step}
                 value={values[field.key] ?? ''}

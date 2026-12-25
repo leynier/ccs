@@ -25,7 +25,7 @@ export function FormPane({ header, children, footer, className }: FormPaneProps)
         // page's primary action (Save) which lives at the bottom — same accent.
         // The bottom edge has a soft inset shadow so when the body scrolls
         // under, the header reads as "elevated" rather than flat.
-        <div className="relative flex shrink-0 items-center gap-2 border-b bg-gradient-to-b from-card to-card/70 px-5 py-3 shadow-[0_1px_0_oklch(0_0_0/0.04),0_4px_8px_-4px_oklch(0_0_0/0.06)]">
+        <div className="relative flex shrink-0 items-center gap-2 border-b px-5 py-3 ">
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-accent/40" />
           {header}
         </div>
@@ -38,7 +38,7 @@ export function FormPane({ header, children, footer, className }: FormPaneProps)
       {footer && (
         // Footer anchors the primary save action; muted/40 shadow pulls focus
         // downward and keeps the action button visible while the body scrolls.
-        <div className="flex shrink-0 items-center gap-2 border-t bg-muted/40 px-5 py-3 backdrop-blur">
+        <div className="flex shrink-0 items-center gap-2 border-t bg-muted/40 px-5 py-3">
           {footer}
         </div>
       )}

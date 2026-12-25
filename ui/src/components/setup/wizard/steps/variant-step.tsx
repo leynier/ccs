@@ -110,13 +110,13 @@ export function VariantStep({
                   <Badge
                     variant="outline"
                     className={cn(
-                      'text-[10px] h-4 px-1.5 border-transparent',
+                      'text-[11px] h-4 px-1.5 border-transparent',
                       privacyMode && PRIVACY_BLUR_CLASS,
                       selectedCodexBadge.audience === 'business'
-                        ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                        ? 'bg-muted text-muted-foreground'
                         : selectedCodexBadge.audience === 'free'
-                          ? 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                          : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-muted text-muted-foreground'
+                          : 'bg-success/12 text-success'
                     )}
                   >
                     {selectedCodexBadge.label}
@@ -125,13 +125,13 @@ export function VariantStep({
                   <Badge
                     variant="outline"
                     className={cn(
-                      'text-[10px] h-4 px-1.5 border-transparent',
+                      'text-[11px] h-4 px-1.5 border-transparent',
                       privacyMode && PRIVACY_BLUR_CLASS,
                       selectedAccountIdentity.audience === 'business'
-                        ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                        ? 'bg-muted text-muted-foreground'
                         : selectedAccountIdentity.audience === 'free'
-                          ? 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                          : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-muted text-muted-foreground'
+                          : 'bg-success/12 text-success'
                     )}
                   >
                     {selectedAccountIdentity.audienceLabel}
@@ -140,7 +140,7 @@ export function VariantStep({
                 {!selectedCodexBadge?.label && selectedAccountIdentity?.detailLabel && (
                   <Badge
                     variant="outline"
-                    className={cn('text-[10px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
+                    className={cn('text-[11px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
                   >
                     {selectedAccountIdentity.detailLabel}
                   </Badge>

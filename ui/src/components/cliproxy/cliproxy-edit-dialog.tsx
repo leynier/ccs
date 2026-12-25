@@ -296,7 +296,7 @@ export function CliproxyEditDialog({ variant, open, onOpenChange }: CliproxyEdit
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[80dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {isComposite
@@ -355,7 +355,7 @@ export function CliproxyEditDialog({ variant, open, onOpenChange }: CliproxyEdit
                         placeholder={t('cliproxyDialog.placeholderModelId')}
                       />
                       {compositeForm.formState.errors.tiers?.[tier]?.model && (
-                        <span className="text-xs text-red-500">
+                        <span className="text-xs text-destructive">
                           {compositeForm.formState.errors.tiers[tier]?.model?.message}
                         </span>
                       )}

@@ -54,11 +54,11 @@ const PROVIDER_COLORS: Record<string, string> = {
   copilot: '#43aa8b', // Seaweed (GitHub-inspired)
 };
 
-// Status colors (from Analytics Cost breakdown) - darker for light theme contrast
+// Status colors as theme tokens, readable on both light and dark surfaces.
 export const STATUS_COLORS = {
-  success: '#15803d', // Green-700 (was Seaweed #43aa8b)
-  degraded: '#b45309', // Amber-700 (was Ochre #e09f3e)
-  failed: '#b91c1c', // Red-700 (was Merlot #9e2a2b)
+  success: 'var(--success)',
+  degraded: 'var(--warning)',
+  failed: 'var(--destructive)',
 } as const;
 
 export function getModelColor(model: string): string {

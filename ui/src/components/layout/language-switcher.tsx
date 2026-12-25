@@ -1,4 +1,3 @@
-import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Select,
@@ -19,20 +18,17 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <Globe className="h-4 w-4 text-muted-foreground" />
-      <Select value={currentLocale} onValueChange={handleLocaleChange}>
-        <SelectTrigger className="h-8 w-[150px]">
-          <SelectValue placeholder={t('layout.languageSwitcher')} />
-        </SelectTrigger>
-        <SelectContent>
-          {SUPPORTED_LOCALES.map((locale) => (
-            <SelectItem key={locale} value={locale}>
-              {t(`locale.${locale}`)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Select value={currentLocale} onValueChange={handleLocaleChange}>
+      <SelectTrigger className="h-8 w-full" aria-label={t('layout.languageSwitcher')}>
+        <SelectValue placeholder={t('layout.languageSwitcher')} />
+      </SelectTrigger>
+      <SelectContent>
+        {SUPPORTED_LOCALES.map((locale) => (
+          <SelectItem key={locale} value={locale}>
+            {t(`locale.${locale}`)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

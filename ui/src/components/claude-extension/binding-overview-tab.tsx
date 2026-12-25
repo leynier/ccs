@@ -164,7 +164,7 @@ export function BindingOverviewTab({
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               {envPreview.map((entry) => (
-                <Badge key={entry.name} variant="secondary" className="font-mono text-[10px]">
+                <Badge key={entry.name} variant="secondary" className="font-mono text-[11px]">
                   {entry.name}
                 </Badge>
               ))}
@@ -247,9 +247,9 @@ export function BindingOverviewTab({
                 setup.warnings.map((warning) => (
                   <div
                     key={warning}
-                    className="flex items-start gap-3 rounded-lg border border-amber-400/40 bg-amber-50/60 p-3 text-sm dark:bg-amber-950/10"
+                    className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm"
                   >
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                     <span>{warning}</span>
                   </div>
                 ))

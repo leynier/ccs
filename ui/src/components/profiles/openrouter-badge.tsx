@@ -25,7 +25,7 @@ export function OpenRouterBadge({ className, showTooltip = true }: OpenRouterBad
         className
       )}
     >
-      <img src="/icons/openrouter.svg" alt="OpenRouter" className="mr-1 h-3 w-3" />
+      <img src="/icons/openrouter.svg" alt="OpenRouter" className="dark:invert mr-1 h-3 w-3" />
       OpenRouter
     </Badge>
   );

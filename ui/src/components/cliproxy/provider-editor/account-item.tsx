@@ -68,14 +68,14 @@ function renderProjectId(
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-500">
+          <div className="flex items-center gap-1 text-xs text-warning">
             <AlertTriangle className="w-3 h-3" aria-label="Warning" />
             <span>{t('providerEditor.projectIdNA')}</span>
           </div>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[250px]">
           <div className="text-xs space-y-1">
-            <p className="font-medium text-amber-600">{t('providerEditor.missingProjectId')}</p>
+            <p className="font-medium text-warning">{t('providerEditor.missingProjectId')}</p>
             <p>{t('providerEditor.missingProjectIdHint')}</p>
           </div>
         </TooltipContent>
@@ -116,7 +116,7 @@ export function AccountItem({
             type="button"
             onClick={() => onSelectChange?.(!selected)}
             className={cn(
-              'flex items-center justify-center w-5 h-5 rounded border-2 transition-colors shrink-0',
+              'relative flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors after:absolute after:-inset-3 after:content-[""]',
               selected
                 ? 'bg-primary border-primary text-primary-foreground'
                 : 'border-muted-foreground/30 hover:border-primary/50'
@@ -135,19 +135,26 @@ export function AccountItem({
                   size="icon"
                   className="h-7 w-7 shrink-0"
                   onClick={() => onPauseToggle(!account.paused)}
+                  aria-label={
+                    account.paused
+                      ? t('providerEditor.resumeAccount')
+                      : t('providerEditor.pauseAccount')
+                  }
                   disabled={isPausingAccount}
                 >
                   {isPausingAccount ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : account.paused ? (
-                    <Play className="w-4 h-4 text-emerald-500" />
+                    <Play className="w-4 h-4 text-success" />
                   ) : (
                     <Pause className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                   )}
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top">
-                {account.paused ? 'Resume account' : 'Pause account'}
+                {account.paused
+                  ? t('providerEditor.resumeAccount')
+                  : t('providerEditor.pauseAccount')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -158,7 +165,12 @@ export function AccountItem({
   const headerEnd = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 shrink-0"
+          aria-label={t('providerEditor.accountActions')}
+        >
           <MoreHorizontal className="w-4 h-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -166,13 +178,13 @@ export function AccountItem({
         {!account.isDefault && (
           <DropdownMenuItem onClick={onSetDefault}>
             <Star className="w-4 h-4 mr-2" />
-            Set as default
+            {t('providerEditor.setDefault')}
           </DropdownMenuItem>
         )}
         {onReauth && (
           <DropdownMenuItem onClick={onReauth}>
             <RefreshCw className="w-4 h-4 mr-2" />
-            Reauthenticate
+            {t('providerEditor.reauthenticate')}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -181,7 +193,7 @@ export function AccountItem({
           disabled={isRemoving}
         >
           <Trash2 className="w-4 h-4 mr-2" />
-          {isRemoving ? 'Removing...' : 'Remove account'}
+          {isRemoving ? t('providerEditor.removing') : t('providerEditor.removeAccount')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -191,9 +203,9 @@ export function AccountItem({
     <div
       className={cn(
         'rounded-lg border p-3 transition-colors overflow-hidden',
-        account.isDefault ? 'border-primary/30 bg-primary/5' : 'border-border hover:bg-muted/30',
+        'bg-card',
         account.paused && 'opacity-75',
-        selected && 'ring-2 ring-primary/50 bg-primary/5'
+        selected && 'border-ring ring-1 ring-ring'
       )}
     >
       <AccountSurfaceCard
@@ -216,7 +228,7 @@ export function AccountItem({
         bodySlot={
           account.provider === 'agy' ? renderProjectId(account.projectId, privacyMode, t) : null
         }
-        quotaInsetClassName="pl-11"
+        quotaInsetClassName="sm:pl-11"
       />
     </div>
   );

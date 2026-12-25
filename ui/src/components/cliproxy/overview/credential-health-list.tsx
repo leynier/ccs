@@ -42,18 +42,18 @@ function CredentialRow({
   const statusConfig = {
     ready: {
       icon: CheckCircle2,
-      color: 'text-green-600 dark:text-green-400',
-      bg: 'bg-green-500/10',
+      color: 'text-success',
+      bg: 'bg-success/10',
     },
     warning: {
       icon: AlertCircle,
-      color: 'text-amber-600 dark:text-amber-400',
-      bg: 'bg-amber-500/10',
+      color: 'text-warning',
+      bg: 'bg-warning/10',
     },
     error: {
       icon: XCircle,
-      color: 'text-red-600 dark:text-red-400',
-      bg: 'bg-red-500/10',
+      color: 'text-destructive',
+      bg: 'bg-destructive/10',
     },
     disabled: {
       icon: MinusCircle,

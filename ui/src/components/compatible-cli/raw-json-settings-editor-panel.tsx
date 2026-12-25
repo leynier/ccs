@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { type ReactNode, lazy, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { Copy, FileCode2, Loader2, RefreshCw, Save } from 'lucide-react';
@@ -57,21 +58,21 @@ export function RawConfigEditorPanel({
 
   const handleCopy = async () => {
     if (!value) return;
-    await navigator.clipboard.writeText(value);
+    if (!(await copyToClipboard(value))) return;
     setCopied(true);
     toast.success(i18n.t('commonToast.settingsCopied'));
     window.setTimeout(() => setCopied(false), 1500);
   };
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="p-4 border-b bg-background flex items-center justify-between gap-2">
+    <div className="flex h-full flex-col bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <div className="min-w-0">
-          <h2 className="font-semibold flex items-center gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
             <FileCode2 className="h-4 w-4 text-primary" />
             {title}
             {dirty && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {/* TODO i18n: missing key rawJsonSettingsEditor.unsaved */}
                 Unsaved
               </Badge>
@@ -81,11 +82,7 @@ export function RawConfigEditorPanel({
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={onSave} disabled={saveDisabled}>
-            {saving ? (
-              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4 mr-1" />
-            )}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {/* TODO i18n: missing key rawJsonSettingsEditor.save */}
             Save
           </Button>
@@ -96,7 +93,7 @@ export function RawConfigEditorPanel({
             </Button>
           ) : null}
           <Button variant="outline" size="sm" onClick={handleCopy} disabled={!value}>
-            <Copy className="h-4 w-4 mr-1" />
+            <Copy className="h-4 w-4" />
             {/* TODO i18n: missing keys rawJsonSettingsEditor.copied / rawJsonSettingsEditor.copy */}
             {copied ? 'Copied' : 'Copy'}
           </Button>
@@ -116,7 +113,7 @@ export function RawConfigEditorPanel({
           <div className="flex h-full min-h-0 flex-col">
             {ownershipNotice && <div className="mx-4 mt-4">{ownershipNotice}</div>}
             {parseWarning && (
-              <div className="mx-4 mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+              <div className="mx-4 mt-4 rounded-md border border-warning/35 bg-warning/10 px-3 py-2 text-sm text-foreground">
                 {parseWarningLabel}: {parseWarning}
               </div>
             )}

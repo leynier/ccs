@@ -121,7 +121,7 @@ function ProfileRow({
       <TableCell>{formatLastUsed(entry.lastUsed)}</TableCell>
       <TableCell>
         {entry.authValid ? (
-          <Badge variant="secondary" className="text-xs text-green-700 dark:text-green-400">
+          <Badge variant="secondary" className="text-xs text-success">
             {t('codex.auth.statusOk')}
           </Badge>
         ) : (

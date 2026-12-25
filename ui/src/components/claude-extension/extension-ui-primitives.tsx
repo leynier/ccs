@@ -15,9 +15,9 @@ import { formatPathForDisplay } from './binding-utils';
 export function StatusBadge({ state }: { state: ClaudeExtensionFileState }) {
   const classes =
     state === 'applied'
-      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+      ? 'border-success/30 bg-success/10 text-success'
       : state === 'drifted'
-        ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+        ? 'border-warning/30 bg-warning/10 text-warning'
         : state === 'missing'
           ? 'border-destructive/30 bg-destructive/10 text-destructive'
           : 'border-border bg-muted text-muted-foreground';

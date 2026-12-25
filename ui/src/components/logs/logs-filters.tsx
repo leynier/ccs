@@ -156,10 +156,7 @@ export function LogsFilters({
     <div className="flex flex-col gap-4">
       {/* Primary row */}
       <div className="space-y-2">
-        <Label
-          htmlFor="logs-search"
-          className="text-[11px] uppercase tracking-wide text-muted-foreground"
-        >
+        <Label htmlFor="logs-search" className="text-[11px] text-muted-foreground">
           Search
         </Label>
         <div className="relative">
@@ -179,10 +176,7 @@ export function LogsFilters({
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-2">
-          <Label
-            htmlFor="logs-level"
-            className="text-[11px] uppercase tracking-wide text-muted-foreground"
-          >
+          <Label htmlFor="logs-level" className="text-[11px] text-muted-foreground">
             Level
           </Label>
           <Select value={selectedLevel} onValueChange={(v) => onLevelChange(v as LogsLevelFilter)}>
@@ -199,10 +193,7 @@ export function LogsFilters({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label
-            htmlFor="logs-source"
-            className="text-[11px] uppercase tracking-wide text-muted-foreground"
-          >
+          <Label htmlFor="logs-source" className="text-[11px] text-muted-foreground">
             Source
           </Label>
           <Select
@@ -243,10 +234,7 @@ export function LogsFilters({
         <CollapsibleContent className="mt-2 space-y-2">
           {onModuleChange ? (
             <div className="space-y-1">
-              <Label
-                htmlFor="logs-module"
-                className="text-[11px] uppercase tracking-wide text-muted-foreground"
-              >
+              <Label htmlFor="logs-module" className="text-[11px] text-muted-foreground">
                 Module
               </Label>
               <Input
@@ -260,10 +248,7 @@ export function LogsFilters({
           ) : null}
           {onStageChange ? (
             <div className="space-y-1">
-              <Label
-                htmlFor="logs-stage"
-                className="text-[11px] uppercase tracking-wide text-muted-foreground"
-              >
+              <Label htmlFor="logs-stage" className="text-[11px] text-muted-foreground">
                 Stage
               </Label>
               <Input
@@ -277,10 +262,7 @@ export function LogsFilters({
           ) : null}
           {onRequestIdChange ? (
             <div className="space-y-1">
-              <Label
-                htmlFor="logs-request-id"
-                className="text-[11px] uppercase tracking-wide text-muted-foreground"
-              >
+              <Label htmlFor="logs-request-id" className="text-[11px] text-muted-foreground">
                 Request ID
               </Label>
               <Input
@@ -294,10 +276,7 @@ export function LogsFilters({
           ) : null}
           {onTimeWindowChange ? (
             <div className="space-y-1">
-              <Label
-                htmlFor="logs-time-window"
-                className="text-[11px] uppercase tracking-wide text-muted-foreground"
-              >
+              <Label htmlFor="logs-time-window" className="text-[11px] text-muted-foreground">
                 Time window
               </Label>
               <Select
@@ -345,9 +324,7 @@ export function LogsFilters({
       </Collapsible>
 
       <div className="space-y-2">
-        <Label className="text-[11px] uppercase tracking-wide text-muted-foreground">
-          Visible entries
-        </Label>
+        <Label className="text-[11px] text-muted-foreground">Visible entries</Label>
         <div className="grid grid-cols-4 gap-1">
           {limits.map((option) => (
             <Button
@@ -366,7 +343,7 @@ export function LogsFilters({
 
       {activeChips.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Active:</span>
+          <span className="text-[11px] text-muted-foreground">Active:</span>
           {activeChips.map((c) => (
             <Chip key={c.key} label={c.label} onRemove={c.clear} />
           ))}

@@ -13,8 +13,8 @@ export function SuccessStep({ variantName, onClose }: SuccessStepProps) {
   return (
     <div className="space-y-4 text-center">
       <div className="flex justify-center">
-        <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
-          <Check className="w-8 h-8 text-green-600 dark:text-green-400" />
+        <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
+          <Check className="w-8 h-8 text-success" />
         </div>
       </div>
       <div>

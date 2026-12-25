@@ -1,16 +1,17 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from 'sonner';
 import { queryClient } from '@/lib/query-client';
 import '@/lib/i18n';
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { AppToaster } from '@/components/layout/app-toaster';
 import { PrivacyProvider } from '@/contexts/privacy-context';
 import { AuthProvider } from '@/contexts/auth-context';
 import { RequireAuth } from '@/components/auth/require-auth';
 import { Layout } from '@/components/layout/layout';
 import { ErrorBoundary } from '@/components/shared/error-boundary';
-import { Loader2 } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
+import { NotFoundPage } from '@/pages/not-found';
 
 // Eager load: HomePage (initial route) + LoginPage (auth flow)
 import { HomePage } from '@/pages/home';
@@ -53,181 +54,62 @@ const StyleguidePage = import.meta.env.DEV
   ? lazy(() => import('@/pages/_styleguide').then((m) => ({ default: m.StyleguidePage })))
   : null;
 
-// Loading fallback for lazy components
-function PageLoader() {
-  return (
-    <div className="flex h-64 items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-        <ErrorBoundary>
-          <PrivacyProvider>
-            <AuthProvider>
-              <BrowserRouter>
-                <Routes>
-                  {/* Public route: Login page */}
-                  <Route path="/login" element={<LoginPage />} />
+        <MotionConfig reducedMotion="user">
+          <ErrorBoundary>
+            <PrivacyProvider>
+              <AuthProvider>
+                <BrowserRouter>
+                  <Routes>
+                    {/* Public route: Login page */}
+                    <Route path="/login" element={<LoginPage />} />
 
-                  {/* Protected routes: wrapped with RequireAuth */}
-                  <Route element={<RequireAuth />}>
-                    <Route element={<Layout />}>
-                      <Route path="/" element={<HomePage />} />
-                      <Route
-                        path="/analytics"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <AnalyticsPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/updates"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <UpdatesPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/providers"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <ApiPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/cliproxy"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CliproxyPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/cliproxy/ai-providers"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CliproxyAiProvidersPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/cliproxy/control-panel"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CliproxyControlPanelPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/copilot"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CopilotPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/cursor"
-                        element={<Navigate to="/cliproxy?provider=cursor" replace />}
-                      />
-                      <Route
-                        path="/legacy/cursor"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CursorPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/claude-extension"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <ClaudeExtensionPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/codex"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <CodexPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/droid"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <DroidPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/accounts"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <AccountsPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/settings"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <SettingsPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/health"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <HealthPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/logs"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <LogsPage />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/shared"
-                        element={
-                          <Suspense fallback={<PageLoader />}>
-                            <SharedPage />
-                          </Suspense>
-                        }
-                      />
-                      {StyleguidePage && (
+                    {/* Protected routes: wrapped with RequireAuth */}
+                    <Route element={<RequireAuth />}>
+                      <Route element={<Layout />}>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/analytics" element={<AnalyticsPage />} />
+                        <Route path="/updates" element={<UpdatesPage />} />
+                        <Route path="/providers" element={<ApiPage />} />
+                        <Route path="/cliproxy" element={<CliproxyPage />} />
                         <Route
-                          path="/_styleguide"
-                          element={
-                            <Suspense fallback={<PageLoader />}>
-                              <StyleguidePage />
-                            </Suspense>
-                          }
+                          path="/cliproxy/ai-providers"
+                          element={<CliproxyAiProvidersPage />}
                         />
-                      )}
+                        <Route
+                          path="/cliproxy/control-panel"
+                          element={<CliproxyControlPanelPage />}
+                        />
+                        <Route path="/copilot" element={<CopilotPage />} />
+                        <Route
+                          path="/cursor"
+                          element={<Navigate to="/cliproxy?provider=cursor" replace />}
+                        />
+                        <Route path="/legacy/cursor" element={<CursorPage />} />
+                        <Route path="/claude-extension" element={<ClaudeExtensionPage />} />
+                        <Route path="/codex" element={<CodexPage />} />
+                        <Route path="/droid" element={<DroidPage />} />
+                        <Route path="/accounts" element={<AccountsPage />} />
+                        <Route path="/settings" element={<SettingsPage />} />
+                        <Route path="/health" element={<HealthPage />} />
+                        <Route path="/logs" element={<LogsPage />} />
+                        <Route path="/shared" element={<SharedPage />} />
+                        {StyleguidePage && (
+                          <Route path="/_styleguide" element={<StyleguidePage />} />
+                        )}
+                        <Route path="*" element={<NotFoundPage />} />
+                      </Route>
                     </Route>
-                  </Route>
-                </Routes>
-                <Toaster position="top-right" />
-              </BrowserRouter>
-            </AuthProvider>
-          </PrivacyProvider>
-        </ErrorBoundary>
+                  </Routes>
+                  <AppToaster />
+                </BrowserRouter>
+              </AuthProvider>
+            </PrivacyProvider>
+          </ErrorBoundary>
+        </MotionConfig>
       </ThemeProvider>
     </QueryClientProvider>
   );

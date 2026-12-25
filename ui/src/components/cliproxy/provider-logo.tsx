@@ -36,7 +36,7 @@ export function ProviderLogo({ provider, className, size = 'md' }: ProviderLogoP
         'flex items-center justify-center rounded-md',
         imageSrc &&
           !usesSelfContainedLogo &&
-          (providerNeedsDarkLogoBackground(provider) ? 'bg-gray-900 p-1' : 'bg-white p-1'),
+          (providerNeedsDarkLogoBackground(provider) ? 'bg-neutral-900 p-1' : 'bg-white p-1'),
         sizeConfig.container,
         className
       )}

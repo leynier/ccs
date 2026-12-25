@@ -74,7 +74,7 @@ const SPAN_TABLET: Record<Span, string> = {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   default: 'bg-card text-card-foreground',
-  terminal: 'bg-zinc-950 text-emerald-400 border-emerald-900/40 font-mono',
+  terminal: 'bg-muted text-success border-success/40 font-mono',
 };
 
 /**
@@ -98,7 +98,7 @@ export function MonitorCard({
     <article
       data-variant={variant}
       className={cn(
-        'col-span-1 flex flex-col gap-3 rounded-xl border p-4 shadow-sm',
+        'col-span-1 flex flex-col gap-3 rounded-lg border p-4 shadow-sm',
         SPAN_TABLET[span],
         SPAN_DESKTOP[span],
         VARIANT_CLASSES[variant],
@@ -112,7 +112,7 @@ export function MonitorCard({
               <h3
                 className={cn(
                   'truncate text-sm font-semibold',
-                  variant === 'terminal' && 'text-emerald-300'
+                  variant === 'terminal' && 'text-success'
                 )}
               >
                 {title}
@@ -122,7 +122,7 @@ export function MonitorCard({
               <p
                 className={cn(
                   'mt-0.5 text-xs',
-                  variant === 'terminal' ? 'text-emerald-500/70' : 'text-muted-foreground'
+                  variant === 'terminal' ? 'text-success/70' : 'text-muted-foreground'
                 )}
               >
                 {description}
@@ -134,7 +134,7 @@ export function MonitorCard({
               <span
                 className={cn(
                   'text-xs',
-                  variant === 'terminal' ? 'text-emerald-500/70' : 'text-muted-foreground'
+                  variant === 'terminal' ? 'text-success/70' : 'text-muted-foreground'
                 )}
               >
                 {meta}

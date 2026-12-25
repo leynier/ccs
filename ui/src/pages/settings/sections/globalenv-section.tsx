@@ -58,7 +58,7 @@ export default function GlobalEnvSection() {
     <>
       {/* Toast-style alerts */}
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -71,7 +71,7 @@ export default function GlobalEnvSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-green-200 bg-green-50 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-success/35 bg-success/10 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{t('settings.saved')}</span>
           </div>
@@ -79,12 +79,12 @@ export default function GlobalEnvSection() {
       </div>
 
       {/* Scrollable Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-5 space-y-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">{t('settingsGlobalEnv.description')}</p>
 
           {/* Enable/Disable Toggle */}
-          <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+          <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 p-4">
             <div>
               <p className="font-medium">
                 {config?.enabled ? t('settingsGlobalEnv.enabled') : t('settingsGlobalEnv.disabled')}
@@ -95,7 +95,11 @@ export default function GlobalEnvSection() {
                   : t('settingsGlobalEnv.disabledDesc')}
               </p>
             </div>
-            <Switch checked={config?.enabled ?? true} onCheckedChange={toggleGlobalEnv} />
+            <Switch
+              aria-label={t('settingsGlobalEnv.envVars')}
+              checked={config?.enabled ?? true}
+              onCheckedChange={toggleGlobalEnv}
+            />
           </div>
 
           {/* Current Environment Variables */}
@@ -109,12 +113,19 @@ export default function GlobalEnvSection() {
                     key={key}
                     className="flex items-center gap-2 p-3 rounded-lg border bg-background"
                   >
-                    <code className="flex-1 font-mono text-sm truncate">{key}</code>
-                    <span className="text-muted-foreground">=</span>
-                    <code className="font-mono text-sm px-2 py-1 bg-muted rounded">{value}</code>
+                    <div className="min-w-0 flex-1 font-mono text-sm sm:flex sm:items-center sm:gap-2">
+                      <code className="block min-w-0 wrap-anywhere sm:flex-1">{key}</code>
+                      <span aria-hidden className="text-muted-foreground max-sm:hidden">
+                        =
+                      </span>
+                      <code className="mt-1 block min-w-0 text-muted-foreground wrap-anywhere sm:mt-0 sm:max-w-1/2 sm:rounded sm:bg-muted sm:px-2 sm:py-1 sm:text-foreground">
+                        {value}
+                      </code>
+                    </div>
                     <Button
                       variant="ghost"
                       size="sm"
+                      aria-label={t('settings.removeItem', { name: key })}
                       onClick={() => removeEnvVar(key)}
                       disabled={saving}
                       className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
@@ -133,20 +144,24 @@ export default function GlobalEnvSection() {
             {/* Add New Variable */}
             <div className="p-4 rounded-lg border bg-muted/30">
               <h4 className="text-sm font-medium mb-3">{t('settingsGlobalEnv.addNew')}</h4>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
+                  aria-label={t('settingsGlobalEnv.keyName')}
                   value={newEnvKey}
                   onChange={(e) => setNewEnvKey(e.target.value.toUpperCase())}
                   placeholder={t('settingsGlobalEnv.keyName')}
-                  className="flex-1 font-mono text-sm h-9"
+                  className="h-9 font-mono text-sm sm:flex-1"
                   disabled={saving}
                 />
-                <span className="flex items-center text-muted-foreground">=</span>
+                <span aria-hidden className="flex items-center text-muted-foreground max-sm:hidden">
+                  =
+                </span>
                 <Input
+                  aria-label={t('settingsGlobalEnv.value')}
                   value={newEnvValue}
                   onChange={(e) => setNewEnvValue(e.target.value)}
                   placeholder={t('settingsGlobalEnv.value')}
-                  className="flex-1 font-mono text-sm h-9"
+                  className="h-9 font-mono text-sm sm:flex-1"
                   disabled={saving}
                 />
                 <Button
@@ -201,7 +216,7 @@ export default function GlobalEnvSection() {
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t bg-background">
+      <div className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-2 sm:px-5">
         <Button
           variant="outline"
           size="sm"
@@ -210,9 +225,8 @@ export default function GlobalEnvSection() {
             fetchRawConfig();
           }}
           disabled={loading || saving}
-          className="w-full"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
       </div>

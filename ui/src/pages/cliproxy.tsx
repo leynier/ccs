@@ -5,12 +5,15 @@
  */
 
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Check, X, RefreshCw, Plus, Zap, GitBranch, Trash2 } from 'lucide-react';
+import { Check, X, RefreshCw, Plus, GitBranch, Trash2 } from 'lucide-react';
+import { MasterDetail } from '@/components/layout/master-detail';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { QuickSetupWizard } from '@/components/quick-setup-wizard';
 import { AddAccountDialog } from '@/components/account/add-account-dialog';
 import { AccountSafetyWarningCard } from '@/components/account/account-safety-warning-card';
@@ -21,7 +24,6 @@ import {
   useCliproxy,
   useCliproxyAuth,
   useCliproxyCatalog,
-  useCliproxyUpdateCheck,
   useSetDefaultAccount,
   useRemoveAccount,
   usePauseAccount,
@@ -56,40 +58,31 @@ function ProviderSidebarItem({
 
   return (
     <button
+      type="button"
+      aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors cursor-pointer text-left',
-        isSelected
-          ? 'bg-primary/10 border border-primary/20'
-          : 'hover:bg-muted border border-transparent'
+        'flex h-9 pointer-coarse:h-11 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        isSelected ? 'bg-muted font-medium' : 'hover:bg-muted/60'
       )}
       onClick={onSelect}
     >
-      <ProviderLogo provider={status.provider} size="md" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm truncate">{status.displayName}</span>
-          {accountCount > 0 && (
-            <Badge variant="secondary" className="text-[10px] h-4 px-1">
-              {accountCount}
-            </Badge>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          {status.authenticated ? (
-            <>
-              <Check className="w-3 h-3 text-green-600" />
-              <span className="text-xs text-green-600">{t('cliproxyPage.connected')}</span>
-            </>
-          ) : (
-            <>
-              <X className="w-3 h-3 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">
-                {t('cliproxyPage.notConnected')}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
+      <ProviderLogo provider={status.provider} size="sm" />
+      <span
+        className={cn('min-w-0 flex-1 truncate', !status.authenticated && 'text-muted-foreground')}
+      >
+        {status.displayName}
+      </span>
+      {status.authenticated && (
+        <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal tabular-nums text-muted-foreground">
+          {accountCount > 0 && accountCount}
+          <span
+            role="img"
+            aria-label={t('cliproxyPage.connected')}
+            title={t('cliproxyPage.connected')}
+            className="size-2 rounded-full bg-success"
+          />
+        </span>
+      )}
     </button>
   );
 }
@@ -121,13 +114,12 @@ function VariantSidebarItem({
       role="button"
       tabIndex={0}
       className={cn(
-        'group w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors cursor-pointer text-left pl-6',
-        isSelected
-          ? 'bg-primary/10 border border-primary/20'
-          : 'hover:bg-muted border border-transparent'
+        'group flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        isSelected ? 'bg-muted' : 'hover:bg-muted/60'
       )}
       onClick={handleActivate}
       onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           handleActivate();
@@ -141,17 +133,17 @@ function VariantSidebarItem({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-medium text-sm truncate">{variant.name}</span>
-          <Badge variant="outline" className="text-[9px] h-4 px-1">
+          <Badge variant="outline" className="text-[11px] h-4 px-1">
             {t('cliproxyPage.variant')}
           </Badge>
-          <Badge variant="outline" className="text-[9px] h-4 px-1 uppercase">
+          <Badge variant="outline" className="text-[11px] h-4 px-1">
             {variant.target || 'claude'}
           </Badge>
         </div>
         <div className="flex items-center gap-1.5 mt-0.5">
           {parentAuth?.authenticated ? (
             <>
-              <Check className="w-3 h-3 text-green-600" />
+              <Check className="w-3 h-3 text-success" />
               <span className="text-xs text-muted-foreground truncate">
                 {t('cliproxyPage.viaProvider', { provider: variant.provider })}
               </span>
@@ -169,14 +161,16 @@ function VariantSidebarItem({
       <Button
         variant="ghost"
         size="icon"
-        className="h-6 w-6 opacity-0 group-hover:opacity-100 hover:text-destructive"
+        className="size-7 text-muted-foreground hover:text-destructive lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100"
+        aria-label={`${t('cliproxyPage.deleteVariant')}: ${variant.name}`}
+        title={t('cliproxyPage.deleteVariant')}
         onClick={(e) => {
           e.stopPropagation();
           onDelete();
         }}
         disabled={isDeleting}
       >
-        <Trash2 className="w-3 h-3" />
+        <Trash2 />
       </Button>
     </div>
   );
@@ -192,18 +186,15 @@ function EmptyProviderState({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex-1 flex items-center justify-center bg-muted/20">
-      <div className="text-center max-w-md px-8">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-6">
-          <Zap className="w-8 h-8 text-muted-foreground" />
-        </div>
+    <div className="flex flex-1 items-center justify-center">
+      <div className="max-w-md px-6 text-center">
         <h2 className="text-xl font-semibold mb-2">{t('cliproxyPage.emptyTitle')}</h2>
         <p className="text-muted-foreground mb-4">{t('cliproxyPage.emptyDesc')}</p>
         <p className="text-xs text-muted-foreground mb-6">
           {t('cliproxyPage.emptyControlPanelPrefix')}{' '}
-          <a href="/cliproxy/control-panel" className="text-primary hover:underline">
+          <Link to="/cliproxy/control-panel" className="text-foreground underline">
             {t('cliproxyPage.controlPanel')}
-          </a>
+          </Link>
           .
         </p>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
@@ -227,7 +218,6 @@ export function CliproxyPage() {
   const { data: authData, isLoading: authLoading } = useCliproxyAuth();
   const { data: variantsData, isFetching } = useCliproxy();
   const { data: catalogData } = useCliproxyCatalog();
-  const { data: updateCheck } = useCliproxyUpdateCheck();
   const setDefaultMutation = useSetDefaultAccount();
   const removeMutation = useRemoveAccount();
   const pauseMutation = usePauseAccount();
@@ -252,6 +242,12 @@ export function CliproxyPage() {
   });
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [variantToDelete, setVariantToDelete] = useState<string | null>(null);
+  // Deep links name a provider, so narrow screens open straight on it.
+  const [detailOpen, setDetailOpen] = useState(
+    () =>
+      typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('provider')
+  );
   const [addAccountProvider, setAddAccountProvider] = useState<{
     provider: string;
     displayName: string;
@@ -279,7 +275,12 @@ export function CliproxyPage() {
 
   const providers = useMemo(() => authData?.authStatus || [], [authData?.authStatus]);
   const providerSections = useMemo(
-    () => groupProvidersBySection(providers, (status) => status.provider),
+    () =>
+      groupProvidersBySection(providers, (status) => status.provider).map((section) => ({
+        ...section,
+        // Connected providers first; the sort is stable, so catalog order holds within each half.
+        items: [...section.items].sort((a, b) => Number(b.authenticated) - Number(a.authenticated)),
+      })),
     [providers]
   );
   const isRemoteMode = authData?.source === 'remote';
@@ -390,11 +391,13 @@ export function CliproxyPage() {
   const handleSelectProvider = (provider: string) => {
     setSelectedProvider(provider);
     setSelectedVariant(null);
+    setDetailOpen(true);
   };
 
   const handleSelectVariant = (variantName: string) => {
     setSelectedVariant(variantName);
     setSelectedProvider(null);
+    setDetailOpen(true);
   };
 
   const handleAddAccountForSelectedProvider = () => {
@@ -422,141 +425,103 @@ export function CliproxyPage() {
     });
   };
 
-  return (
-    <div className="flex h-full min-h-0 overflow-hidden">
-      {/* Left Sidebar */}
-      <div className="w-80 border-r flex flex-col bg-muted/30">
-        {/* Header */}
-        <div className="p-4 border-b bg-background">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-2">
-              <Zap className="w-5 h-5 text-primary" />
-              <h1 className="font-semibold">{updateCheck?.backendLabel ?? 'CLIProxy'}</h1>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={handleRefresh}
-              disabled={isFetching}
-            >
-              <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} />
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            {t('cliproxyPage.accountManagement')}
-          </p>
-
-          <div className="space-y-2">
-            <Button
-              variant="default"
-              size="sm"
-              className="w-full gap-2"
-              onClick={handleAddAccountForSelectedProvider}
-            >
-              <Plus className="w-4 h-4" />
-              {t('cliproxyPage.addAccount')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full gap-2"
-              onClick={() => setWizardOpen(true)}
-            >
-              <GitBranch className="w-4 h-4" />
-              {t('cliproxyPage.advancedVariant')}
-            </Button>
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
-              {t('cliproxyPage.setupActionsHint')}
-            </p>
-          </div>
+  const list = (
+    <>
+      <div className="space-y-2 border-b p-3">
+        <div className="flex gap-2">
+          <Button size="sm" className="flex-1" onClick={handleAddAccountForSelectedProvider}>
+            <Plus />
+            {t('cliproxyPage.addAccount')}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={handleRefresh}
+            disabled={isFetching}
+            aria-label={t('cliproxyPage.refresh')}
+            title={t('cliproxyPage.refresh')}
+          >
+            <RefreshCw className={cn(isFetching && 'animate-spin')} />
+          </Button>
         </div>
-
-        {/* Providers List */}
-        <ScrollArea className="flex-1">
-          <div className="p-2">
-            <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-3 py-2">
-              {t('cliproxyPage.providers')}
-            </div>
-            {authLoading ? (
-              <div className="space-y-2 px-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-14 w-full rounded-lg" />
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {providerSections.map((section) => (
-                  <div key={section.id} className="space-y-1">
-                    <div className="px-3">
-                      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                        {t(section.labelKey)}
-                      </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                        {t(section.hintKey)}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      {section.items.map((status) => (
-                        <ProviderSidebarItem
-                          key={status.provider}
-                          status={status}
-                          isSelected={effectiveProvider === status.provider}
-                          onSelect={() => handleSelectProvider(status.provider)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Variants Section */}
-            {variants.length > 0 && (
-              <>
-                <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-3 py-2 mt-4 flex items-center gap-1.5">
-                  <GitBranch className="w-3 h-3" />
-                  {t('cliproxyPage.variants')}
-                </div>
-                <div className="space-y-1">
-                  {variants.map((variant) => (
-                    <VariantSidebarItem
-                      key={variant.name}
-                      variant={variant}
-                      parentAuth={providers.find((p) => p.provider === variant.provider)}
-                      isSelected={selectedVariant === variant.name}
-                      onSelect={() => handleSelectVariant(variant.name)}
-                      onDelete={() => deleteMutation.mutate(variant.name)}
-                      isDeleting={deleteMutation.isPending}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </ScrollArea>
-
-        {/* Proxy Status Widget */}
-        <div className="p-3 border-t">
-          <ProxyStatusWidget />
-        </div>
-
-        {/* Footer Stats */}
-        <div className="p-3 border-t bg-background text-xs text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span>{t('cliproxyPage.providerCount', { count: providers.length })}</span>
-            <span className="flex items-center gap-1">
-              <Check className="w-3 h-3 text-green-600" />
-              {t('cliproxyPage.connectedCount', {
-                count: providers.filter((p) => p.authenticated).length,
-              })}
-            </span>
-          </div>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
+          onClick={() => setWizardOpen(true)}
+          title={t('cliproxyPage.setupActionsHint')}
+        >
+          <GitBranch />
+          {t('cliproxyPage.advancedVariant')}
+        </Button>
       </div>
 
-      {/* Right Panel */}
-      <div className="flex-1 flex min-w-0 flex-col overflow-hidden bg-background">
+      {/* Providers List */}
+      {/* The list is why this rail exists, so it always keeps room above the status widget. */}
+      <ScrollArea className="min-h-40 flex-1">
+        <div className="p-2">
+          {authLoading ? (
+            <div className="space-y-1.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-9 w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {providerSections.map((section) => (
+                <div key={section.id}>
+                  <div className="px-2 pb-1 pt-1">
+                    <h2 className="text-xs font-medium">{t(section.labelKey)}</h2>
+                    <p className="text-[11px] leading-snug text-muted-foreground">
+                      {t(section.hintKey)}
+                    </p>
+                  </div>
+                  <div className="space-y-0.5">
+                    {section.items.map((status) => (
+                      <ProviderSidebarItem
+                        key={status.provider}
+                        status={status}
+                        isSelected={effectiveProvider === status.provider}
+                        onSelect={() => handleSelectProvider(status.provider)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Variants Section */}
+          {variants.length > 0 && (
+            <>
+              <h2 className="mt-4 px-2 pb-1 text-xs font-medium">{t('cliproxyPage.variants')}</h2>
+              <div className="space-y-1">
+                {variants.map((variant) => (
+                  <VariantSidebarItem
+                    key={variant.name}
+                    variant={variant}
+                    parentAuth={providers.find((p) => p.provider === variant.provider)}
+                    isSelected={selectedVariant === variant.name}
+                    onSelect={() => handleSelectVariant(variant.name)}
+                    onDelete={() => setVariantToDelete(variant.name)}
+                    isDeleting={deleteMutation.isPending}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </ScrollArea>
+
+      <div className="max-h-[60%] shrink-0 overflow-y-auto border-t p-2">
+        <ProxyStatusWidget defaultCollapsed />
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      <MasterDetail list={list} detailOpen={detailOpen} onBack={() => setDetailOpen(false)}>
         {selectedVariantData && parentAuthForVariant ? (
           <>
             <ProviderEditor
@@ -682,9 +647,22 @@ export function CliproxyPage() {
             onCreateVariant={() => setWizardOpen(true)}
           />
         )}
-      </div>
+      </MasterDetail>
 
       {/* Dialogs */}
+      <ConfirmDialog
+        open={variantToDelete !== null}
+        title={t('cliproxyPage.deleteVariantTitle', { name: variantToDelete ?? '' })}
+        description={t('cliproxyPage.deleteVariantDesc')}
+        confirmText={t('cliproxyPage.deleteVariant')}
+        variant="destructive"
+        onCancel={() => setVariantToDelete(null)}
+        onConfirm={() => {
+          if (variantToDelete) deleteMutation.mutate(variantToDelete);
+          if (variantToDelete === selectedVariant) setSelectedVariant(null);
+          setVariantToDelete(null);
+        }}
+      />
       <QuickSetupWizard open={wizardOpen} onClose={() => setWizardOpen(false)} />
       <AddAccountDialog
         open={addAccountProvider !== null}
@@ -699,6 +677,6 @@ export function CliproxyPage() {
         isFirstAccount={addAccountProvider?.isFirstAccount || false}
         account={addAccountProvider?.account}
       />
-    </div>
+    </>
   );
 }

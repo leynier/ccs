@@ -5,7 +5,6 @@
 export { CacheEfficiencyCard } from './cache-efficiency-card';
 export { CliproxyStatsCard } from './cliproxy-stats-card';
 export { DateRangeFilter } from './date-range-filter';
-export { ModelBreakdownChart } from './model-breakdown-chart';
 export { ModelDetailsContent } from './model-details-content';
 export { SessionStatsCard } from './session-stats-card';
 export { TokenBreakdownChart } from './token-breakdown-chart';

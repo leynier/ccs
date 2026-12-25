@@ -27,9 +27,9 @@ function renderSecretBadge(entry: AiProviderEntryView) {
     <Badge
       variant="secondary"
       className={cn(
-        'border-transparent text-[10px]',
+        'border-transparent text-[11px]',
         entry.secretConfigured
-          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50'
+          ? 'bg-success/10 text-success hover:bg-success/10'
           : 'bg-muted text-muted-foreground hover:bg-muted'
       )}
     >
@@ -57,11 +57,9 @@ export function ProviderEntryCard({
         role={onSelect ? 'button' : undefined}
         tabIndex={onSelect ? 0 : undefined}
         className={cn(
-          'group rounded-xl border bg-background px-3 py-3 transition-colors',
+          'group rounded-lg border bg-background px-3 py-3 transition-colors',
           onSelect && 'cursor-pointer',
-          isSelected
-            ? 'border-primary/20 bg-primary/5 shadow-sm'
-            : 'border-border/60 hover:bg-muted/40'
+          isSelected ? 'border-transparent bg-muted' : 'border-border/60 hover:bg-muted/40'
         )}
         onClick={onSelect}
         onKeyDown={(event) => {
@@ -77,7 +75,7 @@ export function ProviderEntryCard({
             className={cn(
               'mt-0.5 flex h-8 w-8 items-center justify-center rounded-md border',
               entry.secretConfigured
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
+                ? 'border-success/35 bg-success/10 text-success'
                 : 'border-border bg-muted/60 text-muted-foreground'
             )}
           >
@@ -93,19 +91,19 @@ export function ProviderEntryCard({
               {entry.baseUrl || family.routePath}
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+              <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                 {renderCountLabel(entry.models.length, 'alias')}
               </Badge>
-              <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+              <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                 {renderCountLabel(entry.headers.length, 'header')}
               </Badge>
               {entry.excludedModels.length > 0 && (
-                <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                   {renderCountLabel(entry.excludedModels.length, 'rule')}
                 </Badge>
               )}
               {(entry.proxyUrl || entry.prefix) && (
-                <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                   Routed
                 </Badge>
               )}
@@ -176,24 +174,24 @@ export function ProviderEntryCard({
 
       <div className="grid gap-3 p-5 md:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-md border bg-muted/20 p-3">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Secret</div>
+          <div className="text-[11px] text-muted-foreground">Secret</div>
           <div className="mt-1 flex items-center gap-2 text-sm">
             <KeyRound className="h-4 w-4 text-muted-foreground" />
             <span>{entry.apiKeyMasked || entry.apiKeysMasked?.join(', ') || 'Not stored'}</span>
           </div>
         </div>
         <div className="rounded-md border bg-muted/20 p-3">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Base URL</div>
+          <div className="text-[11px] text-muted-foreground">Base URL</div>
           <div className="mt-1 break-all text-sm">
             {entry.baseUrl || 'Default runtime endpoint'}
           </div>
         </div>
         <div className="rounded-md border bg-muted/20 p-3">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Aliases</div>
+          <div className="text-[11px] text-muted-foreground">Aliases</div>
           <div className="mt-1 text-sm">{renderCountLabel(entry.models.length, 'mapping')}</div>
         </div>
         <div className="rounded-md border bg-muted/20 p-3">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Headers</div>
+          <div className="text-[11px] text-muted-foreground">Headers</div>
           <div className="mt-1 text-sm">{renderCountLabel(entry.headers.length, 'header')}</div>
         </div>
       </div>
@@ -213,13 +211,11 @@ export function ProviderEntryCard({
       {(entry.models.length > 0 || entry.headers.length > 0 || entry.excludedModels.length > 0) && (
         <div className="grid gap-4 border-t px-5 py-4 md:grid-cols-2">
           <div className="space-y-2">
-            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Route metadata
-            </div>
+            <div className="text-xs font-medium text-muted-foreground">Route metadata</div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 {entry.secretConfigured ? (
-                  <Check className="h-4 w-4 text-emerald-600" />
+                  <Check className="h-4 w-4 text-success" />
                 ) : (
                   <Circle className="h-4 w-4 text-muted-foreground" />
                 )}
@@ -235,9 +231,7 @@ export function ProviderEntryCard({
 
           {entry.models.length > 0 ? (
             <div className="space-y-2">
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Model aliases
-              </div>
+              <div className="text-xs font-medium text-muted-foreground">Model aliases</div>
               <div className="space-y-1 text-sm">
                 {entry.models.map((model) => (
                   <div
@@ -259,9 +253,7 @@ export function ProviderEntryCard({
 
           {entry.headers.length > 0 ? (
             <div className="space-y-2">
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Headers
-              </div>
+              <div className="text-xs font-medium text-muted-foreground">Headers</div>
               <div className="space-y-1 text-sm">
                 {entry.headers.map((header) => (
                   <div
@@ -279,9 +271,7 @@ export function ProviderEntryCard({
 
           {entry.excludedModels.length > 0 ? (
             <div className="space-y-2">
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Excluded models
-              </div>
+              <div className="text-xs font-medium text-muted-foreground">Excluded models</div>
               <div className="flex flex-wrap gap-2">
                 {entry.excludedModels.map((model) => (
                   <Badge key={model} variant="secondary">

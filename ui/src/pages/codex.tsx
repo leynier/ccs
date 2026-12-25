@@ -1,7 +1,7 @@
+import { SplitView } from '@/components/layout/split-view';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
-import { GripVertical, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CodexAuthProfilesCard } from '@/components/compatible-cli/codex-auth-profiles-card';
 import { CodexControlCenterTab } from '@/components/compatible-cli/codex-control-center-tab';
@@ -199,7 +199,7 @@ export function CodexPage() {
     return (
       <Tabs defaultValue="overview" className="flex h-full flex-col">
         <div className="shrink-0 px-4 pt-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="scrollbar-thin w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview">{t('codexPage.overview')}</TabsTrigger>
             <TabsTrigger value="controls">{t('codexPage.controlCenter')}</TabsTrigger>
             <TabsTrigger value="docs">{t('codexPage.docs')}</TabsTrigger>
@@ -245,15 +245,12 @@ export function CodexPage() {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-hidden">
-      <PanelGroup direction="horizontal" className="h-full">
-        <Panel defaultSize={45} minSize={35}>
-          <div className="h-full border-r bg-muted/20">{renderSidebar()}</div>
-        </Panel>
-        <PanelResizeHandle className="group flex w-2 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary/20">
-          <GripVertical className="h-3 w-3 text-muted-foreground group-hover:text-primary" />
-        </PanelResizeHandle>
-        <Panel defaultSize={55} minSize={35}>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <SplitView
+        resizeId="codex-config"
+        secondaryLabel="config.toml"
+        primary={<div className="h-full min-h-0">{renderSidebar()}</div>}
+        secondary={
           <RawConfigEditorPanel
             /* TODO i18n: missing key for "Codex config.toml" title */
             title="Codex config.toml"
@@ -291,7 +288,7 @@ export function CodexPage() {
                 {rawBaseRepairProposal ? (
                   <div
                     role="alert"
-                    className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-300"
+                    className="rounded-md border border-warning/35 bg-warning/10 px-3 py-2 text-sm text-foreground"
                   >
                     <p className="font-medium">Safe repair available</p>
                     <p className="mt-1">
@@ -310,7 +307,7 @@ export function CodexPage() {
                     </Button>
                   </div>
                 ) : null}
-                <div className="rounded-md border border-amber-200 bg-amber-50/60 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-300">
+                <div className="rounded-md border border-warning/35 bg-warning/10 px-3 py-2 text-sm text-foreground">
                   {/* TODO i18n: missing keys for ownership notice paragraphs */}
                   <p className="font-medium">This file is upstream-owned by Codex CLI.</p>
                   <p>
@@ -324,8 +321,8 @@ export function CodexPage() {
               </div>
             }
           />
-        </Panel>
-      </PanelGroup>
+        }
+      />
     </div>
   );
 }

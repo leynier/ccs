@@ -27,7 +27,7 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
     <ScrollArea className="h-full">
       <div className="p-4 space-y-4">
         {/* Status row */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <StatusBadge code={parsed.statusCode} />
           <span className="text-sm font-medium">{parsed.statusText}</span>
           <span className="text-xs text-muted-foreground px-2 py-0.5 rounded bg-muted/50">
@@ -37,32 +37,28 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
 
         {/* Model info - prominent display */}
         {parsed.model && (
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-violet-500/10 border border-violet-500/20">
-            <Cpu className="w-4 h-4 text-violet-500 shrink-0" />
+          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-muted border border-border">
+            <Cpu className="w-4 h-4 text-muted-foreground shrink-0" />
             <div className="text-sm">
               <span className="text-muted-foreground">{t('errorLogs.modelLabel')}</span>
-              <span className="font-semibold text-violet-600 dark:text-violet-400">
-                {parsed.model}
-              </span>
+              <span className="font-semibold text-muted-foreground">{parsed.model}</span>
             </div>
           </div>
         )}
 
         {/* Quota reset info for 429 errors */}
         {parsed.errorType === 'rate_limit' && quotaResetDisplay && (
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <Clock className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-warning/10 border border-warning/20">
+            <Clock className="w-4 h-4 text-warning shrink-0" />
             <div className="text-sm">
               <span className="text-muted-foreground">{t('errorLogs.quotaResetsIn')}</span>
-              <span className="font-semibold text-amber-600 dark:text-amber-400">
-                {quotaResetDisplay}
-              </span>
+              <span className="font-semibold text-warning">{quotaResetDisplay}</span>
             </div>
           </div>
         )}
 
         {/* Key metrics grid */}
-        <div className="grid grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-2 gap-3 text-xs xl:grid-cols-4">
           <div className="p-2.5 rounded bg-muted/30 border border-border/50">
             <div className="text-muted-foreground mb-1">{t('errorLogs.method')}</div>
             <div className="font-medium">{parsed.method || na}</div>
@@ -77,7 +73,7 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
           </div>
           <div className="p-2.5 rounded bg-muted/30 border border-border/50">
             <div className="text-muted-foreground mb-1">{t('errorLogs.endpoint')}</div>
-            <div className="font-medium truncate" title={parsed.endpoint}>
+            <div className="break-words font-medium" title={parsed.endpoint}>
               {parsed.endpoint || na}
             </div>
           </div>
@@ -103,27 +99,27 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
             className={cn(
               'flex items-start gap-3 p-3 rounded text-xs',
               parsed.errorType === 'rate_limit'
-                ? 'bg-amber-500/10 border border-amber-500/20'
+                ? 'bg-warning/10 border border-warning/20'
                 : parsed.errorType === 'auth'
-                  ? 'bg-red-500/10 border border-red-500/20'
-                  : 'bg-blue-500/10 border border-blue-500/20'
+                  ? 'bg-destructive/10 border border-destructive/20'
+                  : 'bg-muted border border-border'
             )}
           >
             {parsed.errorType === 'rate_limit' ? (
-              <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-500 shrink-0" />
+              <AlertTriangle className="w-4 h-4 mt-0.5 text-warning shrink-0" />
             ) : parsed.errorType === 'auth' ? (
-              <AlertTriangle className="w-4 h-4 mt-0.5 text-red-500 shrink-0" />
+              <AlertTriangle className="w-4 h-4 mt-0.5 text-destructive shrink-0" />
             ) : (
-              <Info className="w-4 h-4 mt-0.5 text-blue-500 shrink-0" />
+              <Info className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
             )}
             <div
               className={cn(
                 'leading-relaxed',
                 parsed.errorType === 'rate_limit'
-                  ? 'text-amber-600 dark:text-amber-400'
+                  ? 'text-warning'
                   : parsed.errorType === 'auth'
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-blue-600 dark:text-blue-400'
+                    ? 'text-destructive'
+                    : 'text-muted-foreground'
               )}
             >
               {parsed.errorType === 'rate_limit' &&
@@ -156,9 +152,9 @@ export function HeadersTab({ headers }: { headers: Record<string, string> }) {
         {entries.map(([key, value]) => (
           <div
             key={key}
-            className="flex gap-3 text-xs font-mono py-1.5 border-b border-border/30 last:border-0"
+            className="flex flex-col gap-x-3 border-b py-1.5 font-mono text-xs last:border-0 sm:flex-row"
           >
-            <span className="text-muted-foreground shrink-0 min-w-[140px]">{key}:</span>
+            <span className="text-muted-foreground shrink-0 sm:min-w-[140px]">{key}:</span>
             <span className="break-all">{value}</span>
           </div>
         ))}
@@ -191,9 +187,7 @@ export function BodyTab({ content, label }: { content: string; label: string }) 
       <pre
         className={cn(
           'p-4 text-xs font-mono whitespace-pre-wrap break-all leading-relaxed',
-          isJson
-            ? 'text-emerald-700 dark:text-green-400'
-            : 'text-zinc-700 dark:text-muted-foreground'
+          isJson ? 'text-success' : 'text-muted-foreground dark:text-muted-foreground'
         )}
       >
         {formatted}
@@ -206,7 +200,7 @@ export function BodyTab({ content, label }: { content: string; label: string }) 
 export function RawTab({ content }: { content: string }) {
   return (
     <ScrollArea className="h-full">
-      <pre className="p-4 text-xs font-mono text-zinc-700 dark:text-muted-foreground whitespace-pre-wrap break-all leading-relaxed">
+      <pre className="p-4 text-xs font-mono text-muted-foreground dark:text-muted-foreground whitespace-pre-wrap break-all leading-relaxed">
         {content}
       </pre>
     </ScrollArea>

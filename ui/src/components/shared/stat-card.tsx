@@ -19,19 +19,19 @@ const variantStyles = {
     borderHover: 'hover:border-primary',
   },
   success: {
-    iconBg: 'bg-green-500/10',
-    iconColor: 'text-green-600',
-    borderHover: 'hover:border-green-500/50',
+    iconBg: 'bg-success/10',
+    iconColor: 'text-success',
+    borderHover: 'hover:border-success/50',
   },
   warning: {
-    iconBg: 'bg-yellow-500/10',
-    iconColor: 'text-yellow-500',
-    borderHover: 'hover:border-yellow-500/50',
+    iconBg: 'bg-warning/10',
+    iconColor: 'text-warning',
+    borderHover: 'hover:border-warning/50',
   },
   error: {
-    iconBg: 'bg-red-500/10',
-    iconColor: 'text-red-500',
-    borderHover: 'hover:border-red-500/50',
+    iconBg: 'bg-destructive/10',
+    iconColor: 'text-destructive',
+    borderHover: 'hover:border-destructive/50',
   },
   accent: {
     iconBg: 'bg-accent/10',

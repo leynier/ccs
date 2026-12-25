@@ -2,6 +2,7 @@
  * Authentication Step
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,7 +24,7 @@ export function AuthStep({
   const [copied, setCopied] = useState(false);
 
   const copyCommand = async (cmd: string) => {
-    await navigator.clipboard.writeText(cmd);
+    if (!(await copyToClipboard(cmd))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -60,7 +61,7 @@ export function AuthStep({
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
+        <div className="relative flex justify-center text-xs">
           <span className="bg-background px-2 text-muted-foreground">
             {t('setupWizard.authStep.orUseTerminal')}
           </span>
@@ -79,7 +80,7 @@ export function AuthStep({
               {authCommand}
             </code>
             <Button variant="outline" size="icon" onClick={() => copyCommand(authCommand)}>
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
             </Button>
           </div>
         </CardContent>

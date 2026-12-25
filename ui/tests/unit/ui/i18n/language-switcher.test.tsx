@@ -158,9 +158,9 @@ describe('Dashboard i18n', () => {
 
     render(<TabNavigation activeTab="websearch" onTabChange={() => {}} />);
 
-    expect(screen.getByText('网页')).toBeInTheDocument();
-    expect(screen.getByText('环境')).toBeInTheDocument();
-    expect(screen.getByText('认证')).toBeInTheDocument();
+    expect(screen.getByText('网页搜索')).toBeInTheDocument();
+    expect(screen.getByText('环境变量')).toBeInTheDocument();
+    expect(screen.getByText('API 密钥')).toBeInTheDocument();
   });
 
   it('shows Japanese labels on translated settings tabs', async () => {

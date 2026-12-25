@@ -3,6 +3,7 @@
  * Shows CLI command for creating auth profiles (Dashboard cannot spawn Claude login directly)
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState } from 'react';
 import {
   Dialog,
@@ -58,7 +59,7 @@ export function CreateAuthProfileDialog({ open, onClose }: CreateAuthProfileDial
 
   const handleCopy = async () => {
     if (!isValidName || (shareContext && !isValidContextGroup)) return;
-    await navigator.clipboard.writeText(command);
+    if (!(await copyToClipboard(command))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -160,11 +161,7 @@ export function CreateAuthProfileDialog({ open, onClose }: CreateAuthProfileDial
                 onClick={handleCopy}
                 disabled={!isValidName || (shareContext && !isValidContextGroup)}
               >
-                {copied ? (
-                  <Check className="w-4 h-4 text-green-500" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
+                {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
           </div>

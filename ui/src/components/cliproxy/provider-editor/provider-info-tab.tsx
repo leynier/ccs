@@ -89,7 +89,7 @@ export function ProviderInfoTab({
               {authStatus.authenticated ? (
                 <Badge
                   variant="outline"
-                  className="w-fit text-green-600 border-green-200 bg-green-50"
+                  className="w-fit text-success border-success/35 bg-success/10"
                 >
                   <Shield className="w-3 h-3 mr-1" />
                   Authenticated

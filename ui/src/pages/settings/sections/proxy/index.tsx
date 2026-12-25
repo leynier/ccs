@@ -373,7 +373,7 @@ export default function ProxySection() {
     <>
       {/* Toast-style alerts */}
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -386,7 +386,7 @@ export default function ProxySection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-green-200 bg-green-50 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-success/35 bg-success/10 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{t('settings.saved')}</span>
           </div>
@@ -394,8 +394,8 @@ export default function ProxySection() {
       </div>
 
       {/* Scrollable Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-5 space-y-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">
             {t('settingsProxy.description', {
               backend:
@@ -477,14 +477,14 @@ export default function ProxySection() {
             </h3>
             {/* Warning when local proxy is running - must stop to change backend (not applicable in remote mode) */}
             {!isRemoteMode && isProxyRunning && (
-              <Alert className="py-2 border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-900/20 [&>svg]:top-2.5">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-700 dark:text-amber-400">
+              <Alert className="py-2 border-warning/35 bg-warning/10 [&>svg]:top-2.5">
+                <AlertTriangle className="h-4 w-4 text-warning" />
+                <AlertDescription className="text-warning">
                   {t('settingsProxy.stopProxyToSwitch')}
                 </AlertDescription>
               </Alert>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {/* Plus Backend Card */}
               <button
                 onClick={() => handleBackendChange('plus')}
@@ -516,7 +516,7 @@ export default function ProxySection() {
               >
                 <div className="flex items-center gap-3 mb-2">
                   <span className="font-medium">{t('settingsProxy.backendApi')}</span>
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400">
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-success/10 text-success">
                     {t('settingsProxy.default')}
                   </span>
                 </div>
@@ -527,9 +527,9 @@ export default function ProxySection() {
               </button>
             </div>
             {backend === 'plus' && (
-              <Alert className="py-2 border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-900/20 [&>svg]:top-2.5">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-700 dark:text-amber-400">
+              <Alert className="py-2 border-warning/35 bg-warning/10 [&>svg]:top-2.5">
+                <AlertTriangle className="h-4 w-4 text-warning" />
+                <AlertDescription className="text-warning">
                   {t('settingsProxy.plusFallbackNotice')}
                 </AlertDescription>
               </Alert>
@@ -548,10 +548,10 @@ export default function ProxySection() {
           {/* Safety */}
           <div className="space-y-3">
             <h3 className="text-base font-medium flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-amber-700 dark:text-amber-300" />
+              <ShieldAlert className="w-4 h-4 text-warning" />
               {t('settingsProxy.safety')}
             </h3>
-            <div className="space-y-3 rounded-lg border border-amber-400/35 bg-amber-50/70 p-4 dark:border-amber-800/60 dark:bg-amber-950/25">
+            <div className="space-y-3 rounded-lg border border-warning/35 bg-warning/10 p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <p className="font-medium text-sm">{t('settingsProxy.agyModeTitle')}</p>
@@ -565,42 +565,39 @@ export default function ProxySection() {
                   onCheckedChange={handleAgyAckBypassChange}
                 />
               </div>
-              <p
-                id="agy-power-user-mode-description"
-                className="text-xs text-amber-800/90 dark:text-amber-200/90"
-              >
+              <p id="agy-power-user-mode-description" className="text-xs text-muted-foreground">
                 {t('settingsProxy.agyWarning')}
               </p>
               {showAgyEnableConfirm && (
-                <div className="space-y-3 rounded-lg border border-rose-500/40 bg-rose-500/[0.08] p-3.5">
+                <div className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/[0.08] p-3.5">
                   <div className="space-y-1.5">
-                    <p className="text-xs font-semibold tracking-wide text-rose-900 dark:text-rose-200">
+                    <p className="text-xs font-semibold tracking-wide text-destructive">
                       {t('settingsProxy.finalConfirm')}
                     </p>
-                    <p className="text-xs leading-relaxed text-rose-800/95 dark:text-rose-200/90">
+                    <p className="text-xs leading-relaxed text-destructive/95">
                       {t('settingsProxy.finalConfirmDesc')}
                     </p>
                   </div>
                   <div className="grid gap-2 md:grid-cols-2">
-                    <div className="rounded-md border border-rose-400/30 bg-rose-500/10 p-2.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-900 dark:text-rose-200">
+                    <div className="rounded-md border border-destructive/30 bg-destructive/10 p-2.5">
+                      <p className="text-[11px] font-semibold text-destructive">
                         {t('settingsProxy.step1')}
                       </p>
                       <a
                         href="https://github.com/kaitranntt/ccs/issues/509"
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-rose-800 underline decoration-rose-500/60 underline-offset-2 transition-colors hover:text-rose-700 dark:text-rose-200"
+                        className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-destructive underline decoration-rose-500/60 underline-offset-2 transition-colors hover:text-destructive"
                       >
                         {t('settingsProxy.readIssue')}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
-                    <div className="rounded-md border border-rose-400/30 bg-rose-500/10 p-2.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-900 dark:text-rose-200">
+                    <div className="rounded-md border border-destructive/30 bg-destructive/10 p-2.5">
+                      <p className="text-[11px] font-semibold text-destructive">
                         {t('settingsProxy.step2')}
                       </p>
-                      <p className="mt-1 text-xs text-rose-800/95 dark:text-rose-200/90">
+                      <p className="mt-1 text-xs text-destructive/95">
                         {t('settingsProxy.typePrefix')}{' '}
                         <code className="rounded bg-background/80 px-1 py-0.5 font-mono">
                           {RISK_ACK_PHRASE}
@@ -618,7 +615,7 @@ export default function ProxySection() {
                       className="font-mono text-xs"
                       aria-label={t('settingsProxy.typePhraseAria')}
                     />
-                    <p className="text-[11px] text-rose-800/90 dark:text-rose-200/80">
+                    <p className="text-[11px] text-destructive/90">
                       {t('settingsProxy.exactPhrase')}
                     </p>
                   </div>
@@ -688,6 +685,7 @@ export default function ProxySection() {
                   </p>
                 </div>
                 <Switch
+                  aria-label={t('settingsProxy.enableFallback')}
                   checked={fallbackConfig.enabled ?? true}
                   onCheckedChange={(checked) =>
                     saveConfig({ fallback: { ...fallbackConfig, enabled: checked } })
@@ -705,6 +703,7 @@ export default function ProxySection() {
                   </p>
                 </div>
                 <Switch
+                  aria-label={t('settingsProxy.autoStartLocal')}
                   checked={fallbackConfig.auto_start ?? false}
                   onCheckedChange={(checked) =>
                     saveConfig({ fallback: { ...fallbackConfig, auto_start: checked } })
@@ -731,15 +730,14 @@ export default function ProxySection() {
                   </p>
                 </div>
                 <Switch
+                  aria-label={t('settingsProxy.debugMode')}
                   checked={debugMode}
                   onCheckedChange={handleDebugModeChange}
                   disabled={saving}
                 />
               </div>
               {debugMode && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 pl-0.5">
-                  {t('settingsProxy.debugModeEnabled')}
-                </p>
+                <p className="text-xs text-warning pl-0.5">{t('settingsProxy.debugModeEnabled')}</p>
               )}
             </div>
           </div>
@@ -759,7 +757,7 @@ export default function ProxySection() {
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t bg-background">
+      <div className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-2 sm:px-5">
         <Button
           variant="outline"
           size="sm"
@@ -771,9 +769,8 @@ export default function ProxySection() {
             checkPlusOnlyVariants();
           }}
           disabled={loading || saving || agyAckBypassSaving}
-          className="w-full"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
       </div>

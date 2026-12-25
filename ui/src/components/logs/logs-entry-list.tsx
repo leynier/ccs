@@ -24,13 +24,10 @@ export interface LogsEntryListProps {
   density?: RowDensity;
 }
 
-// Column layout shared by the header and every row variant:
-//   chevron(16) · time(88) · level(64) · module(120) · message(flex) · latency(64) · request(100)
-// Stage chips render inline at the start of the MESSAGE column rather
-// than as a dedicated column. Fixed columns kept lean so MESSAGE has
-// breathing room at common saved-layout list-panel widths (~600px).
-const COLS_TEMPLATE =
-  'grid grid-cols-[16px_88px_64px_120px_minmax(0,1fr)_64px_100px] items-center gap-3 px-3';
+// Column layout shared by the header and every row variant. MESSAGE is the only
+// flexible column; module and request id are repeated in the detail panel, so
+// they drop out first when the list panel is narrow (container queries).
+const HEADER_ROW = 'hidden items-center gap-3 px-3 @[480px]:flex';
 
 export function LogsEntryList({
   entries,
@@ -140,30 +137,38 @@ export function LogsEntryList({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-background">
+    <div className="@container flex min-h-0 flex-1 flex-col bg-card">
       {/* Sticky column header outside Virtuoso scroll body */}
       <div
         role="row"
         className={cn(
-          COLS_TEMPLATE,
-          'h-9 shrink-0 border-b border-border bg-muted/30 text-[12px] font-medium uppercase tracking-wide text-muted-foreground'
+          HEADER_ROW,
+          'h-9 shrink-0 border-b border-border bg-muted/30 text-[12px] font-medium text-muted-foreground'
         )}
       >
-        <span role="columnheader" aria-hidden="true" />
-        <span role="columnheader">Time</span>
-        <span role="columnheader">Level</span>
-        <span role="columnheader">Module</span>
-        <span role="columnheader">Message</span>
-        <span role="columnheader" className="text-right">
+        <span role="columnheader" className="w-4 shrink-0" aria-hidden="true" />
+        <span role="columnheader" className="w-[64px] shrink-0">
+          Time
+        </span>
+        <span role="columnheader" className="w-[64px] shrink-0">
+          Level
+        </span>
+        <span role="columnheader" className="hidden w-[104px] shrink-0 @[640px]:block">
+          Module
+        </span>
+        <span role="columnheader" className="min-w-0 flex-1">
+          Message
+        </span>
+        <span role="columnheader" className="hidden w-[64px] shrink-0 text-right @[480px]:block">
           Latency
         </span>
-        <span role="columnheader" className="text-right">
+        <span role="columnheader" className="hidden w-[100px] shrink-0 text-right @[820px]:block">
           Request
         </span>
       </div>
 
       {liveTailSlot ? (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-background px-3">
+        <div className="flex min-h-9 shrink-0 items-center justify-between border-b border-border bg-background px-3">
           {liveTailSlot}
         </div>
       ) : null}

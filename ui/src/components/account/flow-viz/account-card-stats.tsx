@@ -22,17 +22,17 @@ export function AccountCardStats({ success, failure, showDetails }: AccountCardS
       {/* Primary Row: Success Rate & Total */}
       <div className="flex items-end justify-between px-0.5">
         <div className="flex flex-col">
-          <span className="text-[8px] text-muted-foreground/70 uppercase font-bold tracking-tight">
+          <span className="text-[11px] text-muted-foreground font-bold tracking-tight">
             {t('authMonitorLive.successRate')}
           </span>
           <span
             className={cn(
               'text-sm font-mono font-bold leading-none mt-0.5',
-              successRate === 100
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : successRate >= 90
-                  ? 'text-amber-500'
-                  : 'text-red-500'
+              successRate >= 95
+                ? 'text-foreground'
+                : successRate >= 80
+                  ? 'text-warning'
+                  : 'text-destructive'
             )}
           >
             {Math.round(successRate)}%
@@ -40,9 +40,7 @@ export function AccountCardStats({ success, failure, showDetails }: AccountCardS
         </div>
         <div className="flex flex-col items-end">
           {/* TODO i18n: missing key for "Volume" */}
-          <span className="text-[8px] text-muted-foreground/70 uppercase font-bold tracking-tight">
-            Volume
-          </span>
+          <span className="text-[11px] text-muted-foreground font-bold tracking-tight">Volume</span>
           <span className="text-xs font-mono font-medium text-foreground/80 leading-none mt-0.5">
             {total.toLocaleString()}
           </span>
@@ -56,27 +54,28 @@ export function AccountCardStats({ success, failure, showDetails }: AccountCardS
           showDetails ? 'max-h-20 opacity-100 mt-2' : 'max-h-0 opacity-0 mt-0'
         )}
       >
-        <div className="flex items-center gap-1.5 px-1.5 py-1 rounded-md bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/10">
-          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-            {success}
-          </span>
+        <div className="flex items-center gap-1.5 px-1.5 py-1 rounded-md bg-success/5 border border-success/10">
+          <CheckCircle2 className="w-2.5 h-2.5 text-success" />
+          <span className="text-[11px] font-mono font-bold text-success">{success}</span>
         </div>
         <div
           className={cn(
             'flex items-center gap-1.5 px-1.5 py-1 rounded-md border',
             failure > 0
-              ? 'bg-red-500/5 dark:bg-red-500/10 border-red-500/20'
+              ? 'bg-destructive/5 border-destructive/20'
               : 'bg-muted/10 border-transparent opacity-40'
           )}
         >
           <XCircle
-            className={cn('w-2.5 h-2.5', failure > 0 ? 'text-red-500' : 'text-muted-foreground')}
+            className={cn(
+              'w-2.5 h-2.5',
+              failure > 0 ? 'text-destructive' : 'text-muted-foreground'
+            )}
           />
           <span
             className={cn(
-              'text-[10px] font-mono font-bold',
-              failure > 0 ? 'text-red-500' : 'text-muted-foreground'
+              'text-[11px] font-mono font-bold',
+              failure > 0 ? 'text-destructive' : 'text-muted-foreground'
             )}
           >
             {failure}

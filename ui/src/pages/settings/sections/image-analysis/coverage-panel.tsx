@@ -23,30 +23,27 @@ export function CoveragePanel({ profiles }: { profiles: ImageProfile[] }) {
       icon={<ImageIcon className="h-4 w-4" />}
       meta={<Badge variant="outline">{profiles.length} profiles</Badge>}
     >
-      <div className="overflow-hidden rounded-[20px] border border-slate-400/15 bg-background/75 shadow-sm backdrop-blur-sm">
+      <div className="overflow-hidden rounded-[20px] border border-border bg-background/75 shadow-sm">
         {profiles.map((profile, index) => (
           <div
             key={`${profile.kind}-${profile.name}`}
             className={cn(
               'grid gap-2 px-3.5 py-2.5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center',
-              index > 0 && 'border-t border-slate-400/12',
+              index > 0 && 'border-t border-border',
               getCoverageRowClass(index, profile)
             )}
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="truncate text-sm font-semibold text-foreground">{profile.name}</div>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[11px]">
                   {profile.kind === 'variant' ? t('cliproxyPage.variant') : t('apiProfiles.title')}
                 </Badge>
-                <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                <Badge variant="outline" className="font-mono text-[11px]">
                   {profile.target}
                 </Badge>
                 {profile.nativeReadPreference && (
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-500/20 bg-emerald-500/10 text-[10px]"
-                  >
+                  <Badge variant="outline" className="border-success/20 bg-success/10 text-[11px]">
                     Native
                   </Badge>
                 )}
@@ -59,7 +56,7 @@ export function CoveragePanel({ profiles }: { profiles: ImageProfile[] }) {
 
             <div className="flex items-center gap-2 md:justify-end">
               {profile.profileModel && (
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="font-mono text-[11px]">
                   {profile.profileModel}
                 </Badge>
               )}

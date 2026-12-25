@@ -59,12 +59,12 @@ export function LogContentPanel({ name, absolutePath }: LogContentPanelProps) {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 h-full">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Header with status */}
-      <div className="px-4 py-3 border-b border-border bg-muted/30 flex items-center justify-between gap-3 shrink-0">
+      <div className="px-4 py-2 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <StatusBadge code={parsed.statusCode} />
-          <span className="text-xs font-semibold truncate text-foreground">
+          <span className="text-sm font-semibold truncate text-foreground">
             {parsed.provider}/{parsed.endpoint || 'unknown'}
           </span>
           {/* Copy Absolute Path Button */}
@@ -73,7 +73,7 @@ export function LogContentPanel({ name, absolutePath }: LogContentPanelProps) {
               value={absolutePath || name}
               label={t('errorLogs.copyAbsolutePath')}
               size="icon-sm"
-              className="ml-1 text-muted-foreground hover:text-foreground opacity-50 hover:opacity-100 transition-opacity"
+              className="ml-1 text-muted-foreground hover:text-foreground "
             />
           )}
         </div>
@@ -88,14 +88,14 @@ export function LogContentPanel({ name, absolutePath }: LogContentPanelProps) {
               className="text-muted-foreground hover:text-foreground"
             />
           )}
-          <span className="text-[10px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded border border-border/50">
+          <span className="text-[11px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded border border-border/50">
             {parsed.method}
           </span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="px-3 py-2 border-b border-border flex items-center gap-1 bg-muted/10 shrink-0 overflow-x-auto">
+      <div className="px-3 py-2 border-b border-border flex items-center gap-1 scroll-strip shrink-0">
         <TabButton
           active={activeTab === 'overview'}
           onClick={() => setActiveTab('overview')}
@@ -130,7 +130,7 @@ export function LogContentPanel({ name, absolutePath }: LogContentPanelProps) {
       </div>
 
       {/* Tab content */}
-      <div className="flex-1 overflow-hidden bg-card/30">
+      <div className="min-h-0 flex-1 overflow-hidden bg-card">
         {activeTab === 'overview' && <OverviewTab parsed={parsed} />}
         {activeTab === 'headers' && <HeadersTab headers={parsed.requestHeaders} />}
         {activeTab === 'request' && (

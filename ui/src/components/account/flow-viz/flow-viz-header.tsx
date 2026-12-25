@@ -61,7 +61,7 @@ export function FlowVizHeader({
               'flex items-center gap-1.5 text-xs font-medium transition-all duration-200 px-3 py-1.5 rounded-md border shadow-sm',
               showPausedAccounts
                 ? 'bg-background text-muted-foreground hover:text-foreground border-border/60 hover:border-border hover:bg-muted/50'
-                : 'bg-amber-500/15 text-amber-700 border-amber-500/40 hover:bg-amber-500/20 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'
+                : 'bg-warning/15 text-warning border-warning/40 hover:bg-warning/20'
             )}
           >
             <ListFilter className="w-3.5 h-3.5" />

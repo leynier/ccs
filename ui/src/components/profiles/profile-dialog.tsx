@@ -154,7 +154,7 @@ export function ProfileDialog({ open, onClose, profile }: ProfileDialogProps) {
               placeholder={t('profileDialog.namePlaceholder')}
               disabled={!!profile}
             />
-            {errors.name && <span className="text-xs text-red-500">{errors.name.message}</span>}
+            {errors.name && <span className="text-xs text-destructive">{errors.name.message}</span>}
           </div>
 
           <div>
@@ -165,14 +165,16 @@ export function ProfileDialog({ open, onClose, profile }: ProfileDialogProps) {
               placeholder={t('profileDialog.baseUrlPlaceholder')}
             />
             {errors.baseUrl && (
-              <span className="text-xs text-red-500">{errors.baseUrl.message}</span>
+              <span className="text-xs text-destructive">{errors.baseUrl.message}</span>
             )}
           </div>
 
           <div>
             <Label htmlFor="apiKey">{t('profileDialog.apiKey')}</Label>
             <Input id="apiKey" type="password" {...register('apiKey')} />
-            {errors.apiKey && <span className="text-xs text-red-500">{errors.apiKey.message}</span>}
+            {errors.apiKey && (
+              <span className="text-xs text-destructive">{errors.apiKey.message}</span>
+            )}
           </div>
 
           <div>

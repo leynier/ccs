@@ -24,7 +24,7 @@ export function EmptyEntryWorkspace({
   return (
     <div className="space-y-5">
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-lg border bg-card">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b px-5 py-4">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
@@ -46,7 +46,7 @@ export function EmptyEntryWorkspace({
           </div>
 
           <div className="space-y-4 p-5">
-            <div className="rounded-xl border bg-muted/10 p-4">
+            <div className="rounded-lg border bg-muted/10 p-4">
               <div className="text-sm font-medium">Recommended setup flow</div>
               <div className="mt-1 text-sm text-muted-foreground">
                 Finish the left section first. Treat the right section as optional follow-up.
@@ -65,9 +65,9 @@ export function EmptyEntryWorkspace({
               </div>
             </div>
 
-            <div className="rounded-xl border bg-muted/15 p-4">
+            <div className="rounded-lg border bg-muted/15 p-4">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <ShieldCheck className="h-4 w-4 text-success" />
                 Need the other pages?
               </div>
               <div className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -88,7 +88,7 @@ export function EmptyEntryWorkspace({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border bg-card p-5">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Route className="h-4 w-4 text-primary" />
               What this route does
@@ -97,7 +97,7 @@ export function EmptyEntryWorkspace({
               <Badge variant="outline" className="font-mono text-[11px]">
                 {family.routePath}
               </Badge>
-              <Badge variant="outline" className="uppercase text-[11px]">
+              <Badge variant="outline" className="text-[11px]">
                 {family.authMode}
               </Badge>
             </div>
@@ -113,7 +113,7 @@ export function EmptyEntryWorkspace({
             </div>
           </div>
 
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border bg-card p-5">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Workflow className="h-4 w-4 text-primary" />
               When API Profiles is the better fit

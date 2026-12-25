@@ -36,7 +36,11 @@ export function ProfileCard({ profile, settings, onSwitch, onConfig, onTest }: P
             {showOpenRouterIcon && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <img src="/icons/openrouter.svg" alt="OpenRouter" className="w-4 h-4" />
+                  <img
+                    src="/icons/openrouter.svg"
+                    alt="OpenRouter"
+                    className="dark:invert w-4 h-4"
+                  />
                 </TooltipTrigger>
                 <TooltipContent>{t('profileCard.openRouter')}</TooltipContent>
               </Tooltip>

@@ -21,4 +21,10 @@ export function useSidebar() {
   return context;
 }
 
+/** SidebarProvider writes this cookie; without reading it back every reload re-expanded the rail. */
+export function readStoredSidebarOpen(): boolean {
+  if (typeof document === 'undefined') return true;
+  return !/(?:^|;\s*)sidebar_state=false(?:;|$)/.test(document.cookie);
+}
+
 export { SidebarContext };

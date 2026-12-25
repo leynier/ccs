@@ -17,12 +17,12 @@ interface FileTreeProps {
 
 function FileIcon({ type, icon }: { type: 'file' | 'folder'; icon?: string }) {
   if (type === 'folder') {
-    return <Folder className="w-4 h-4 text-amber-500" />;
+    return <Folder className="w-4 h-4 text-warning" />;
   }
   if (icon === 'key') {
-    return <Key className="w-4 h-4 text-green-500" />;
+    return <Key className="w-4 h-4 text-success" />;
   }
-  return <FileText className="w-4 h-4 text-blue-500" />;
+  return <FileText className="w-4 h-4 text-muted-foreground" />;
 }
 
 function TreeNode({
@@ -68,7 +68,7 @@ function TreeNode({
           ))}
         <FileIcon type={node.type} icon={node.icon} />
         <span className="truncate flex-1">{node.name}</span>
-        {node.modified && <span className="text-amber-500 ml-1">*</span>}
+        {node.modified && <span className="text-warning ml-1">*</span>}
       </button>
 
       {node.type === 'folder' && isExpanded && node.children && (

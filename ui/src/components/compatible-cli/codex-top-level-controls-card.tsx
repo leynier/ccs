@@ -294,23 +294,20 @@ function TopLevelControlsForm({
         </div>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 shadow-sm dark:bg-amber-400/5">
+      <div className="space-y-4 rounded-lg border border-warning/30 bg-warning/5 p-4 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <CircleAlert className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+              <CircleAlert className="h-4 w-4 text-warning" />
               <p className="text-sm font-semibold">{t('codex.longContextOverride')}</p>
               <Badge
                 variant="outline"
-                className="border-amber-500/40 bg-background/80 text-[10px] uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300"
+                className="border-warning/40 bg-background/80 text-[11px] text-warning"
               >
                 {/* TODO i18n: missing key codex.manualOptInOnly */}
                 Manual opt-in only
               </Badge>
-              <Badge
-                variant="secondary"
-                className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground"
-              >
+              <Badge variant="secondary" className="text-[11px] text-muted-foreground">
                 {/* TODO i18n: missing keys codex.gpt54Selected / codex.gpt54Reference */}
                 {isGpt54Selected
                   ? 'GPT-5.4 long-context selected'
@@ -376,7 +373,7 @@ function TopLevelControlsForm({
 
         <div className="grid gap-2 sm:grid-cols-3">
           <div className="rounded-lg border bg-background/85 px-3 py-3 shadow-sm shadow-black/5">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-[11px] font-medium text-muted-foreground">
               {/* TODO i18n: missing key codex.officialMax */}
               Official max
             </p>
@@ -384,7 +381,7 @@ function TopLevelControlsForm({
             <p className="mt-1 text-[11px] text-muted-foreground">{t('codex.gptContextCap')}</p>
           </div>
           <div className="rounded-lg border bg-background/85 px-3 py-3 shadow-sm shadow-black/5">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-[11px] font-medium text-muted-foreground">
               {/* TODO i18n: missing key codex.standardWindow */}
               Standard window
             </p>
@@ -394,7 +391,7 @@ function TopLevelControlsForm({
             <p className="mt-1 text-[11px] text-muted-foreground">{t('codex.normalUsageWindow')}</p>
           </div>
           <div className="rounded-lg border bg-background/85 px-3 py-3 shadow-sm shadow-black/5">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-[11px] font-medium text-muted-foreground">
               {/* TODO i18n: missing key codex.above272k */}
               Above 272K
             </p>
@@ -408,7 +405,7 @@ function TopLevelControlsForm({
         <div className="space-y-3 rounded-lg border bg-background/75 px-3 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-[11px] font-medium text-muted-foreground">
                 {/* TODO i18n: missing key codex.oneCautiousPair */}
                 One cautious pair
               </p>
@@ -424,14 +421,14 @@ function TopLevelControlsForm({
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge
                 variant="outline"
-                className="border-border/70 bg-background/80 text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                className="border-border/70 bg-background/80 text-[11px] text-muted-foreground"
               >
                 {/* TODO i18n: missing key codex.notOfficial */}
                 Not official
               </Badge>
               <Badge
                 variant="outline"
-                className="border-border/70 bg-background/80 text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                className="border-border/70 bg-background/80 text-[11px] text-muted-foreground"
               >
                 {/* TODO i18n: missing key codex.draftOnly */}
                 Draft only
@@ -500,7 +497,7 @@ function TopLevelControlsForm({
 
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
           {/* TODO i18n: missing key codex.docs */}
-          <span className="text-[10px] uppercase tracking-[0.14em]">Docs</span>
+          <span className="text-[11px]">Docs</span>
           <a
             href="https://platform.openai.com/docs/models"
             target="_blank"

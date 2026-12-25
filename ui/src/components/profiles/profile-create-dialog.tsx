@@ -287,7 +287,7 @@ export function ProfileCreateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid="profile-create-dialog"
-        className="h-[calc(100dvh-2rem)] max-h-[900px] gap-0 overflow-hidden p-0 sm:max-w-[700px] !flex !flex-col"
+        className="h-[calc(100dvh-2rem)] max-h-[900px] gap-0 overflow-hidden p-0 sm:max-w-[700px] !flex !flex-col short:h-auto short:max-h-[calc(100dvh-2rem)] short:overflow-y-auto"
       >
         <DialogHeader className="shrink-0 border-b p-6 pb-4">
           <DialogTitle className="flex items-center gap-2">
@@ -299,11 +299,11 @@ export function ProfileCreateDialog({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col flex-1 min-h-0 overflow-hidden"
+          className="flex flex-col flex-1 min-h-0 overflow-hidden short:flex-none short:overflow-visible"
         >
           <div
             data-testid="profile-create-provider-chooser"
-            className="max-h-[34dvh] shrink-0 space-y-3 overflow-y-auto overscroll-contain border-b bg-muted/10 px-6 py-3"
+            className="max-h-[34dvh] short:max-h-none shrink-0 space-y-3 overflow-y-auto overscroll-contain border-b bg-muted/10 px-6 py-3"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-4">
@@ -315,13 +315,13 @@ export function ProfileCreateDialog({
                     {t('profileEditor.providerChooserHint')}
                   </p>
                 </div>
-                <span className="pt-0.5 text-[11px] text-muted-foreground">
+                <span className="pt-0.5 text-[11px] text-muted-foreground max-sm:hidden">
                   {t('profileEditor.scrollHint')}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-medium uppercase tracking-[0.12em] text-foreground/70">
+                <Label className="text-xs font-medium text-foreground/70">
                   {t('profileEditor.featuredProviders')}
                 </Label>
                 <div className="-mx-1 overflow-x-auto pb-1">
@@ -345,7 +345,7 @@ export function ProfileCreateDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-medium uppercase tracking-[0.12em] text-foreground/70">
+                <Label className="text-xs font-medium text-foreground/70">
                   {t('profileEditor.morePresets')}
                 </Label>
                 <div className="-mx-1 overflow-x-auto pb-1">
@@ -364,7 +364,7 @@ export function ProfileCreateDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-medium uppercase tracking-[0.12em] text-foreground/70">
+                <Label className="text-xs font-medium text-foreground/70">
                   {t('openrouterQuickStart.localRuntimesTitle')}
                 </Label>
                 <div className="flex flex-wrap gap-2">
@@ -385,7 +385,7 @@ export function ProfileCreateDialog({
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="flex flex-col flex-1 min-h-0 overflow-hidden"
+            className="flex flex-col flex-1 min-h-0 overflow-hidden short:flex-none short:overflow-visible"
           >
             <div className="px-6 pt-4">
               <TabsList className="grid w-full grid-cols-2">
@@ -404,7 +404,10 @@ export function ProfileCreateDialog({
               </TabsList>
             </div>
 
-            <div data-testid="profile-create-tab-scroll" className="flex-1 min-h-0 overflow-y-auto">
+            <div
+              data-testid="profile-create-tab-scroll"
+              className="flex-1 min-h-0 overflow-y-auto short:flex-none"
+            >
               <TabsContent value="basic" className="p-6 space-y-4 mt-0">
                 {/* Profile Name */}
                 <div className="space-y-1.5">
@@ -422,7 +425,7 @@ export function ProfileCreateDialog({
                   ) : (
                     <p className="text-xs text-muted-foreground">
                       {t('profileCreateDialog.usedInCli')}{' '}
-                      <code className="bg-muted px-1 rounded text-[10px]">ccs my-api "prompt"</code>
+                      <code className="bg-muted px-1 rounded text-[11px]">ccs my-api "prompt"</code>
                     </p>
                   )}
                 </div>
@@ -438,7 +441,7 @@ export function ProfileCreateDialog({
                   {errors.baseUrl ? (
                     <p className="text-xs text-destructive">{errors.baseUrl.message}</p>
                   ) : urlWarning ? (
-                    <div className="flex items-start gap-2 text-xs text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded">
+                    <div className="flex items-start gap-2 text-xs text-foreground bg-warning/10 p-2 rounded">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{urlWarning}</span>
                     </div>
@@ -524,40 +527,40 @@ export function ProfileCreateDialog({
                     {targetValue === 'droid' ? (
                       <>
                         {t('profileEditor.targetHintPreferredAlias')}{' '}
-                        <code className="bg-muted px-1 rounded text-[10px]">ccs-droid</code>.
+                        <code className="bg-muted px-1 rounded text-[11px]">ccs-droid</code>.
                       </>
                     ) : targetValue === 'codex' ? (
                       <>
                         {t('profileEditor.targetHintPreferredAlias')}{' '}
-                        <code className="bg-muted px-1 rounded text-[10px]">ccsx</code>.
+                        <code className="bg-muted px-1 rounded text-[11px]">ccsx</code>.
                       </>
                     ) : (
                       <>
                         {t('profileEditor.targetHintClaudeDefault')}{' '}
-                        <code className="bg-muted px-1 rounded text-[10px]">ccs</code>.
+                        <code className="bg-muted px-1 rounded text-[11px]">ccs</code>.
                       </>
                     )}
                     {targetValue === 'droid' ? (
                       <>
                         {' '}
                         {t('profileEditor.targetHintLegacyAlias')}{' '}
-                        <code className="bg-muted px-1 rounded text-[10px]">ccsd</code>.
+                        <code className="bg-muted px-1 rounded text-[11px]">ccsd</code>.
                       </>
                     ) : targetValue === 'codex' ? (
                       <>
                         {' '}
                         {t('profileEditor.targetHintLegacyAlias')}{' '}
-                        <code className="bg-muted px-1 rounded text-[10px]">ccs-codex</code>.
+                        <code className="bg-muted px-1 rounded text-[11px]">ccs-codex</code>.
                       </>
                     ) : null}{' '}
                     {t('profileEditor.targetHintOverride')}{' '}
-                    <code className="bg-muted px-1 rounded text-[10px]">--target</code>.
+                    <code className="bg-muted px-1 rounded text-[11px]">--target</code>.
                   </p>
                 </div>
               </TabsContent>
 
               <TabsContent value="models" className="p-6 mt-0 space-y-4">
-                <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 rounded-md text-sm border border-blue-100 dark:border-blue-900/30">
+                <div className="flex items-start gap-3 p-3 bg-muted text-muted-foreground rounded-md text-sm border border-border">
                   <Info className="w-5 h-5 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium mb-1">{t('profileCreateDialog.modelMapping')}</p>
@@ -616,7 +619,7 @@ export function ProfileCreateDialog({
                   <div className="space-y-1.5">
                     <Label htmlFor="model">
                       {t('profileCreateDialog.defaultModel')}
-                      <Badge variant="outline" className="ml-2 text-[10px] font-mono">
+                      <Badge variant="outline" className="ml-2 text-[11px] font-mono">
                         ANTHROPIC_MODEL
                       </Badge>
                     </Label>
@@ -632,7 +635,7 @@ export function ProfileCreateDialog({
                     <div className="space-y-1.5">
                       <Label htmlFor="sonnetModel" className="text-sm">
                         {t('profileCreateDialog.sonnetMapping')}
-                        <Badge variant="outline" className="ml-2 text-[10px] font-mono">
+                        <Badge variant="outline" className="ml-2 text-[11px] font-mono">
                           DEFAULT_SONNET
                         </Badge>
                       </Label>
@@ -647,7 +650,7 @@ export function ProfileCreateDialog({
                     <div className="space-y-1.5">
                       <Label htmlFor="opusModel" className="text-sm">
                         {t('profileCreateDialog.opusMapping')}
-                        <Badge variant="outline" className="ml-2 text-[10px] font-mono">
+                        <Badge variant="outline" className="ml-2 text-[11px] font-mono">
                           DEFAULT_OPUS
                         </Badge>
                       </Label>
@@ -662,7 +665,7 @@ export function ProfileCreateDialog({
                     <div className="space-y-1.5">
                       <Label htmlFor="haikuModel" className="text-sm">
                         {t('profileCreateDialog.haikuMapping')}
-                        <Badge variant="outline" className="ml-2 text-[10px] font-mono">
+                        <Badge variant="outline" className="ml-2 text-[11px] font-mono">
                           DEFAULT_HAIKU
                         </Badge>
                       </Label>
@@ -730,7 +733,7 @@ function CompactPresetCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex flex-none items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all',
+        'flex flex-none items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-all',
         isFeaturedDensity ? 'h-[68px] w-[236px]' : 'h-[64px] w-[168px]',
         isSelected
           ? 'border-primary bg-primary/8 shadow-sm ring-1 ring-primary/10'
@@ -757,7 +760,7 @@ function CompactPresetCard({
           {preset.badge && isFeaturedDensity && (
             <Badge
               variant="secondary"
-              className="inline-flex bg-muted px-1.5 py-0 text-[10px] text-muted-foreground"
+              className="inline-flex bg-muted px-1.5 py-0 text-[11px] text-muted-foreground"
             >
               {preset.badge}
             </Badge>
@@ -766,7 +769,7 @@ function CompactPresetCard({
         {preset.badge && !isFeaturedDensity && (
           <Badge
             variant="secondary"
-            className="inline-flex w-fit bg-muted px-1.5 py-0 text-[10px] text-muted-foreground"
+            className="inline-flex w-fit bg-muted px-1.5 py-0 text-[11px] text-muted-foreground"
           >
             {preset.badge}
           </Badge>
@@ -784,7 +787,7 @@ function CustomPresetCard({ isSelected, onClick }: { isSelected: boolean; onClic
       type="button"
       onClick={onClick}
       className={cn(
-        'flex h-[68px] w-[236px] flex-none items-center gap-3 rounded-xl border border-dashed px-3 py-2.5 text-left transition-all',
+        'flex h-[68px] w-[236px] flex-none items-center gap-3 rounded-lg border border-dashed px-3 py-2.5 text-left transition-all',
         isSelected
           ? 'border-primary bg-primary/8 shadow-sm ring-1 ring-primary/10'
           : 'border-muted-foreground/30 bg-background hover:border-primary/40 hover:bg-accent/20'
@@ -817,14 +820,14 @@ function ModelSearchItem({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+      className="group flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted hover:text-foreground"
     >
       <span className="flex-1 truncate">{model.name}</span>
       <span className="text-muted-foreground group-hover:text-accent-foreground/80 ml-2 flex items-center gap-2 text-xs">
         {showAge && model.created && (
           <Badge
             variant="outline"
-            className="text-[10px] text-accent group-hover:text-accent-foreground/80 group-hover:border-accent-foreground/30"
+            className="text-[11px] text-accent group-hover:text-accent-foreground/80 group-hover:border-accent-foreground/30"
           >
             {formatModelAge(model.created)}
           </Badge>

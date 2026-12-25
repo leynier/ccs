@@ -64,7 +64,7 @@ export function ExtendedContextToggle({
         <div className="flex items-center gap-2">
           <Zap className={cn('w-4 h-4', enabled ? 'text-primary' : 'text-muted-foreground')} />
           <span className="text-sm font-medium">{t('extendedContext.extendedContext')}</span>
-          <Badge variant={enabled ? 'default' : 'secondary'} className="text-[10px] h-5 px-1.5">
+          <Badge variant={enabled ? 'default' : 'secondary'} className="text-[11px] h-5 px-1.5">
             1M tokens
           </Badge>
         </div>
@@ -78,8 +78,8 @@ export function ExtendedContextToggle({
           <p>
             Applies the explicit <code>[1m]</code> long-context suffix to compatible saved mappings.
           </p>
-          <p className="text-[10px]">{behaviorHint}</p>
-          <p className="text-amber-600 dark:text-amber-500">
+          <p className="text-[11px]">{behaviorHint}</p>
+          <p className="text-warning">
             CCS only saves <code>[1m]</code>. Provider pricing and entitlement are separate, and
             some accounts can still return 429 extra-usage errors for long-context requests.
           </p>

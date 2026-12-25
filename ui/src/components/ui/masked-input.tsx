@@ -43,7 +43,7 @@ export function MaskedInput({
             {label}
           </label>
           {!hideSensitivePill && (
-            <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent">
+            <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">
               sensitive
             </span>
           )}

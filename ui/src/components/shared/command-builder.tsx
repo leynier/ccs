@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -75,7 +76,7 @@ export function CommandBuilder() {
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(command);
+    void copyToClipboard(command);
   };
 
   const handleRun = () => {

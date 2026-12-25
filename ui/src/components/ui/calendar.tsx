@@ -21,20 +21,20 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         nav: 'absolute inset-x-0 top-2 flex items-center justify-between px-1 z-10',
         button_previous: cn(
           buttonVariants({ variant: 'ghost' }),
-          'h-7 w-7 bg-transparent p-0 opacity-70 hover:opacity-100 hover:bg-accent rounded-md'
+          'h-7 w-7 bg-transparent p-0 opacity-70 hover:opacity-100 hover:bg-muted rounded-md'
         ),
         button_next: cn(
           buttonVariants({ variant: 'ghost' }),
-          'h-7 w-7 bg-transparent p-0 opacity-70 hover:opacity-100 hover:bg-accent rounded-md'
+          'h-7 w-7 bg-transparent p-0 opacity-70 hover:opacity-100 hover:bg-muted rounded-md'
         ),
         month_grid: 'w-full border-collapse',
         weekdays: 'flex w-full',
-        weekday: 'text-muted-foreground w-8 font-normal text-xs text-center',
+        weekday: 'w-8 pointer-coarse:w-10 text-muted-foreground font-normal text-xs text-center',
         weeks: 'flex flex-col',
         week: 'flex w-full',
         day: cn(
-          'relative h-8 w-8 p-0 text-center text-xs font-normal focus-within:relative focus-within:z-20',
-          'hover:bg-accent hover:text-accent-foreground rounded-full select-none'
+          'relative h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10 p-0 text-center text-xs font-normal focus-within:relative focus-within:z-20',
+          'hover:bg-muted hover:text-foreground rounded-full select-none'
         ),
         day_button: cn(
           buttonVariants({ variant: 'ghost' }),
@@ -53,7 +53,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           'aria-selected:hover:bg-primary aria-selected:hover:text-primary-foreground'
         ),
         range_middle: cn(
-          'aria-selected:bg-accent aria-selected:text-accent-foreground',
+          'aria-selected:bg-accent/15 aria-selected:text-foreground',
           'aria-selected:rounded-none'
         ),
         selected: cn(
@@ -61,9 +61,8 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           'hover:bg-primary hover:text-primary-foreground',
           'focus:bg-primary focus:text-primary-foreground'
         ),
-        today: 'bg-accent text-accent-foreground rounded-full',
-        outside:
-          'text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30',
+        today: 'font-semibold text-accent rounded-full',
+        outside: 'text-muted-foreground opacity-50 aria-selected:text-muted-foreground',
         disabled: 'text-muted-foreground opacity-50',
         hidden: 'invisible',
         ...classNames,

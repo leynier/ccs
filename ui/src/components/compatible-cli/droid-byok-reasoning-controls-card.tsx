@@ -48,13 +48,13 @@ export function DroidByokReasoningControlsCard({
         <CardTitle className="text-base flex items-center gap-2">
           <BrainCircuit className="h-4 w-4" />
           {t('droidSettings.reasoningControls')}
-          <Badge variant="outline" className="text-[10px] font-normal">
+          <Badge variant="outline" className="text-[11px] font-normal">
             customModels
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {disabledReason && <p className="text-xs text-amber-600">{disabledReason}</p>}
+        {disabledReason && <p className="text-xs text-warning">{disabledReason}</p>}
 
         {models.length === 0 ? (
           <p className="text-xs text-muted-foreground">
@@ -72,7 +72,7 @@ export function DroidByokReasoningControlsCard({
                       {model.model || '(missing model id)'}
                     </p>
                   </div>
-                  <Badge variant="outline" className="font-mono text-[10px] shrink-0">
+                  <Badge variant="outline" className="font-mono text-[11px] shrink-0">
                     {model.provider}
                   </Badge>
                 </div>
@@ -110,6 +110,7 @@ export function DroidByokReasoningControlsCard({
                       <p className="text-[11px] font-medium">{t('codex.thinkingBudgetTokens')}</p>
                       <Input
                         type="number"
+                        aria-label={t('codex.thinkingBudgetTokens')}
                         min={1024}
                         step={1024}
                         value={model.anthropicBudgetTokens ?? ''}

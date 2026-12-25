@@ -67,11 +67,9 @@ export function CopilotStatusCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Warning Banner */}
-        <div className="flex items-start gap-2 rounded-md border border-yellow-500/20 bg-yellow-500/10 p-3">
-          <AlertTriangle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
-          <p className="text-sm text-yellow-700 dark:text-yellow-300">
-            {t('copilotPage.unofficialItem2')}
-          </p>
+        <div className="flex items-start gap-2 rounded-md border border-warning/20 bg-warning/10 p-3">
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <p className="text-sm text-warning">{t('copilotPage.unofficialItem2')}</p>
         </div>
 
         {/* Status Grid */}
@@ -79,9 +77,9 @@ export function CopilotStatusCard() {
           {/* Installed */}
           <div className="flex items-center gap-2">
             {status.installed ? (
-              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              <CheckCircle2 className="h-5 w-5 text-success" />
             ) : (
-              <XCircle className="h-5 w-5 text-red-500" />
+              <XCircle className="h-5 w-5 text-destructive" />
             )}
             <span className="text-sm">
               copilot-api {status.installed ? `v${status.version}` : t('copilotPage.missing')}
@@ -91,9 +89,9 @@ export function CopilotStatusCard() {
           {/* Authenticated */}
           <div className="flex items-center gap-2">
             {status.authenticated ? (
-              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              <CheckCircle2 className="h-5 w-5 text-success" />
             ) : (
-              <XCircle className="h-5 w-5 text-red-500" />
+              <XCircle className="h-5 w-5 text-destructive" />
             )}
             <span className="text-sm">
               {status.authenticated ? t('copilotPage.connected') : t('copilotPage.notConnected')}
@@ -103,7 +101,7 @@ export function CopilotStatusCard() {
           {/* Daemon */}
           <div className="flex items-center gap-2">
             {status.daemon_running ? (
-              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              <CheckCircle2 className="h-5 w-5 text-success" />
             ) : (
               <XCircle className="h-5 w-5 text-muted-foreground" />
             )}

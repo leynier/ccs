@@ -56,9 +56,9 @@ export function ProviderCard({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={cn(
-        'group relative w-full rounded-xl p-4 cursor-grab transition-shadow duration-200',
-        'bg-muted/30 dark:bg-zinc-900/60 backdrop-blur-sm',
-        'border-2 border-border/50 dark:border-white/[0.08]',
+        'group relative w-full rounded-lg p-4 cursor-grab transition-shadow duration-200',
+        'bg-muted/30',
+        'border-2 border-border/50',
         !isDragging && 'animate-subtle-float animate-border-glow',
         'select-none touch-none',
         hoveredAccount !== null && 'scale-[1.02]',
@@ -74,7 +74,7 @@ export function ProviderCard({
     >
       <GripVertical className="absolute top-2 right-2 w-4 h-4 text-muted-foreground/40" />
       <div
-        className="absolute inset-0 rounded-xl animate-glow-pulse pointer-events-none"
+        className="absolute inset-0 rounded-lg animate-glow-pulse pointer-events-none"
         style={{ '--glow-color': `${providerColor}30` } as React.CSSProperties}
       />
 
@@ -122,9 +122,7 @@ export function ProviderCard({
           <h3 className="text-sm font-semibold text-foreground tracking-tight">
             {providerData.displayName}
           </h3>
-          <p className="text-[10px] text-muted-foreground font-medium uppercase">
-            {t('flowViz.provider')}
-          </p>
+          <p className="text-[11px] text-muted-foreground font-medium">{t('flowViz.provider')}</p>
         </div>
       </div>
 
@@ -141,7 +139,7 @@ export function ProviderCard({
           </span>
           <span className="text-foreground font-mono">{accounts.length}</span>
         </div>
-        <div className="w-full bg-muted dark:bg-zinc-800/50 h-1 rounded-full mt-2 overflow-hidden">
+        <div className="w-full bg-muted h-1 rounded-full mt-2 overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
@@ -151,7 +149,7 @@ export function ProviderCard({
           />
         </div>
         {showVisibleMetrics && hiddenPausedCount > 0 && (
-          <div className="text-[10px] text-muted-foreground">
+          <div className="text-[11px] text-muted-foreground">
             {t('flowViz.excludingPausedAccounts', { count: hiddenPausedCount })}
           </div>
         )}

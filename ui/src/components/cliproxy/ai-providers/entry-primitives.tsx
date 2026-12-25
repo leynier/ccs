@@ -13,7 +13,7 @@ export function SummaryCard({
 }) {
   return (
     <div className="rounded-lg border bg-background p-3">
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className="mt-1 break-all text-sm font-medium leading-5">{value}</div>
       {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
     </div>
@@ -25,9 +25,9 @@ export function EntrySecretBadge({ configured }: { configured: boolean }) {
     <Badge
       variant="secondary"
       className={cn(
-        'border-transparent text-[10px]',
+        'border-transparent text-[11px]',
         configured
-          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50'
+          ? 'bg-success/10 text-success hover:bg-success/10'
           : 'bg-muted text-muted-foreground hover:bg-muted'
       )}
     >
@@ -46,7 +46,7 @@ export function SetupStepSection({
   items: string[];
 }) {
   return (
-    <div className="rounded-xl border bg-background p-4">
+    <div className="rounded-lg border bg-background p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" className="text-[11px]">
           {badge}
@@ -81,9 +81,7 @@ export function EntryEditorField({
 }) {
   return (
     <div className="space-y-2">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </div>
+      <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
       {children}
       {helper ? <div className="text-xs leading-5 text-muted-foreground">{helper}</div> : null}
     </div>

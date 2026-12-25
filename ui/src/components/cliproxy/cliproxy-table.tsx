@@ -79,7 +79,7 @@ export function CliproxyTable({ data }: CliproxyTableProps) {
       accessorKey: 'target',
       header: 'Target',
       cell: ({ row }) => (
-        <Badge variant="outline" className="text-[10px] h-5 px-1.5 uppercase">
+        <Badge variant="outline" className="text-[11px] h-5 px-1.5">
           {row.original.target || 'claude'}
         </Badge>
       ),
@@ -88,7 +88,7 @@ export function CliproxyTable({ data }: CliproxyTableProps) {
       accessorKey: 'settings',
       header: 'Settings Path',
       cell: ({ row }) => (
-        <code className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
+        <code className="text-[11px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
           {row.original.settings || `config.cliproxy.${row.original.name}`}
         </code>
       ),
@@ -105,14 +105,14 @@ export function CliproxyTable({ data }: CliproxyTableProps) {
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-white dark:bg-zinc-950">
+            <DropdownMenuContent align="end" className="bg-white">
               <DropdownMenuItem onClick={() => setEditingVariant(row.original)}>
                 <Pencil className="w-4 h-4 mr-2" />
                 {/* TODO i18n: missing key for "Edit" */}
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30"
+                className="text-destructive focus:text-destructive focus:bg-destructive/10"
                 onClick={() => deleteMutation.mutate(row.original.name)}
               >
                 <Trash2 className="w-4 h-4 mr-2" />

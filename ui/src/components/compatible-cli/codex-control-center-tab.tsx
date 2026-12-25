@@ -57,8 +57,8 @@ export function CodexControlCenterTab({
   return (
     <ScrollArea className="h-full">
       <div className="space-y-6 pr-1 pb-6">
-        <div className="group relative overflow-hidden rounded-xl border border-border/80 bg-background/50 p-5 shadow-sm transition-all hover:bg-background hover:shadow-md dark:border-border/60">
-          <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-foreground/15 to-transparent transition-opacity group-hover:via-foreground/30"></div>
+        <div className="group relative overflow-hidden rounded-lg border border-border/80 bg-background/50 p-5 shadow-sm transition-all hover:bg-background hover:shadow-md dark:border-border/60">
+          <div className="absolute inset-x-0 -top-px h-px transition-opacity group-hover:"></div>
 
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex-1 space-y-4">
@@ -75,7 +75,7 @@ export function CodexControlCenterTab({
 
               <ul className="grid gap-3 sm:grid-cols-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2.5">
-                  <PenLine className="h-4 w-4 shrink-0 text-muted-foreground/60 mt-0.5" />
+                  <PenLine className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
                   <span className="leading-relaxed">
                     {/* TODO i18n: missing key codex.writesUserLayer */}
                     Writes exclusively to user-layer{' '}
@@ -85,7 +85,7 @@ export function CodexControlCenterTab({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <History className="h-4 w-4 shrink-0 text-muted-foreground/60 mt-0.5" />
+                  <History className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
                   <span className="leading-relaxed">
                     {/* TODO i18n: missing key codex.noRepoTrustReflection */}
                     Does not reflect repo trust layers or CLI overrides
@@ -95,15 +95,15 @@ export function CodexControlCenterTab({
             </div>
 
             <div className="shrink-0 lg:w-[280px]">
-              <div className="relative overflow-hidden rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 transition-colors group-hover:border-amber-500/30 group-hover:bg-amber-500/10 dark:border-amber-400/10 dark:bg-amber-400/5">
+              <div className="relative overflow-hidden rounded-lg border border-warning/20 bg-warning/5 p-4 transition-colors group-hover:border-warning/30 group-hover:bg-warning/10">
                 <div className="flex items-start gap-3">
-                  <FileCode2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <FileCode2 className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                   <div className="space-y-1">
-                    <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-warning">
                       {/* TODO i18n: missing key codex.formattingNote */}
                       Formatting Note
                     </p>
-                    <p className="text-[13px] leading-relaxed text-amber-800/80 dark:text-amber-200/70">
+                    <p className="text-[13px] leading-relaxed text-muted-foreground">
                       {/* TODO i18n: missing key codex.formattingNoteDesc */}
                       Saves normalize TOML formatting and strip comments. Switch to the raw editor
                       if exact layout matters.

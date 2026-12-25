@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import {
   Sheet,
@@ -25,7 +27,7 @@ import {
   type useUpdateLogsConfig,
 } from '@/hooks/use-logs';
 
-const LAYOUT_KEY = 'ccs.logs.layout.v1';
+const LAYOUT_KEY = 'ccs.logs.layout.v2';
 const DESKTOP_BREAKPOINT = 1200;
 
 type Workspace = ReturnType<typeof useLogsWorkspace>;
@@ -37,7 +39,7 @@ interface LayoutSizes {
   detail: number;
 }
 
-const DEFAULT_SIZES: LayoutSizes = { filters: 22, list: 52, detail: 26 };
+const DEFAULT_SIZES: LayoutSizes = { filters: 18, list: 56, detail: 26 };
 
 function readSavedSizes(): LayoutSizes {
   if (typeof window === 'undefined') return DEFAULT_SIZES;
@@ -81,7 +83,12 @@ export interface LogsShellProps {
 }
 
 export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
+  const { t } = useTranslation();
   const isDesktop = useDesktopLayout();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'errors' ? 'errors' : 'stream';
+  const setTab = (next: string) =>
+    setSearchParams(next === 'errors' ? { tab: next } : {}, { replace: true });
   const sourceLabels = useMemo(
     () => getSourceLabelMap(workspace.sourcesQuery.data ?? []),
     [workspace.sourcesQuery.data]
@@ -238,27 +245,30 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
-      <LogsHeader
-        isFetching={workspace.entriesQuery.isFetching || workspace.sourcesQuery.isFetching}
-        hasError={Boolean(workspace.entriesQuery.error)}
-        capturedCount={workspace.entriesQuery.data?.length ?? 0}
-        stats={headerStats}
-        onRefresh={handleRefresh}
-        onOpenSettings={openSettings}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-      />
-
-      <Tabs defaultValue="stream" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex h-10 shrink-0 items-center border-b border-border bg-background px-4">
-          <TabsList className="h-8 bg-muted/40">
-            <TabsTrigger value="stream" className="text-xs">
-              Stream
-            </TabsTrigger>
-            <TabsTrigger value="errors" className="text-xs">
-              Upstream errors
-            </TabsTrigger>
-          </TabsList>
-        </div>
+      <Tabs
+        value={tab}
+        onValueChange={setTab}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        <LogsHeader
+          tabs={
+            <TabsList className="h-8 pointer-coarse:h-auto">
+              <TabsTrigger value="stream" className="text-xs">
+                {t('logsPage.stream')}
+              </TabsTrigger>
+              <TabsTrigger value="errors" className="text-xs">
+                {t('logsPage.upstreamErrors')}
+              </TabsTrigger>
+            </TabsList>
+          }
+          isFetching={workspace.entriesQuery.isFetching || workspace.sourcesQuery.isFetching}
+          hasError={Boolean(workspace.entriesQuery.error)}
+          capturedCount={workspace.entriesQuery.data?.length ?? 0}
+          stats={headerStats}
+          onRefresh={handleRefresh}
+          onOpenSettings={openSettings}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+        />
 
         <TabsContent
           value="stream"
@@ -272,26 +282,31 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
               autoSaveId={LAYOUT_KEY}
             >
               <Panel defaultSize={sizes.filters} minSize={16} maxSize={36} order={1}>
-                <div className="flex h-full min-h-0 flex-col overflow-y-auto border-r border-border bg-background p-4">
+                <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-card p-3">
                   {filtersNode}
                 </div>
               </Panel>
-              <PanelResizeHandle className="w-px bg-border transition-colors hover:bg-foreground/20 data-[resize-handle-active]:bg-foreground/30" />
+              <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
               <Panel defaultSize={sizes.list} minSize={32} order={2}>
                 <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
                   {listNode}
                 </div>
               </Panel>
-              <PanelResizeHandle className="w-px bg-border transition-colors hover:bg-foreground/20 data-[resize-handle-active]:bg-foreground/30" />
+              <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
               <Panel defaultSize={sizes.detail} minSize={20} maxSize={42} order={3}>
-                <div className="flex h-full min-h-0 flex-col overflow-hidden border-l border-border bg-background">
+                <div className="flex h-full min-h-0 flex-col overflow-hidden bg-card">
                   {detailNode}
                 </div>
               </Panel>
             </PanelGroup>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="border-b border-border p-3">{filtersNode}</div>
+              <details className="border-b bg-card">
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium pointer-coarse:py-3">
+                  {t('logsPage.filters')}
+                </summary>
+                <div className="max-h-[45dvh] overflow-y-auto px-3 pb-3">{filtersNode}</div>
+              </details>
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{listNode}</div>
             </div>
           )}
@@ -299,18 +314,9 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
 
         <TabsContent
           value="errors"
-          className="m-0 flex-1 overflow-y-auto p-4 focus-visible:outline-none"
+          className="m-0 min-h-0 flex-1 overflow-hidden focus-visible:outline-none"
         >
-          <div className="mx-auto max-w-5xl space-y-4">
-            <header className="space-y-1">
-              <h2 className="text-base font-semibold text-foreground">CLIProxy upstream errors</h2>
-              <p className="text-sm text-muted-foreground">
-                Historical failure stream from the upstream proxy. Distinct from the structured
-                stream.
-              </p>
-            </header>
-            <ErrorLogsMonitor />
-          </div>
+          <ErrorLogsMonitor initialLogName={searchParams.get('log')} />
         </TabsContent>
       </Tabs>
 
@@ -344,7 +350,7 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
           open={activeSheet === 'detail'}
           onOpenChange={(open) => (open ? openDetailSheet() : closeSheet())}
         >
-          <SheetContent side="bottom" className="h-[85vh]">
+          <SheetContent side="bottom" className="h-[88dvh]">
             <SheetHeader>
               <SheetTitle>Entry detail</SheetTitle>
               <SheetDescription>Selected log entry context and raw payload.</SheetDescription>

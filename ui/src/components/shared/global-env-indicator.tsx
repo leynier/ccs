@@ -64,11 +64,11 @@ export function GlobalEnvIndicator({ profileEnv = {} }: GlobalEnvIndicatorProps)
         onClick={() => setExpanded(!expanded)}
         className="w-full px-4 py-2 flex items-center gap-2 hover:bg-muted/30 transition-colors"
       >
-        <Info className="w-4 h-4 text-blue-500" />
+        <Info className="w-4 h-4 text-muted-foreground" />
         <span className="text-xs text-muted-foreground flex-1 text-left">
           {t('globalEnvIndicator.injectedCount', { count: injectedKeys.length })}
           {overriddenKeys.length > 0 && (
-            <span className="text-amber-600 dark:text-amber-400 ml-1">
+            <span className="text-warning ml-1">
               {t('globalEnvIndicator.overriddenCount', { count: overriddenKeys.length })}
             </span>
           )}
@@ -89,9 +89,9 @@ export function GlobalEnvIndicator({ profileEnv = {} }: GlobalEnvIndicatorProps)
               {injectedKeys.map((key) => (
                 <div
                   key={key}
-                  className="flex items-center gap-2 text-xs font-mono bg-green-500/10 text-green-700 dark:text-green-400 px-2 py-1 rounded"
+                  className="flex items-center gap-2 text-xs font-mono bg-success/10 text-success px-2 py-1 rounded"
                 >
-                  <span className="text-green-500">+</span>
+                  <span className="text-success">+</span>
                   <span className="truncate">
                     {key}={envVars[key]}
                   </span>
@@ -109,9 +109,9 @@ export function GlobalEnvIndicator({ profileEnv = {} }: GlobalEnvIndicatorProps)
               {overriddenKeys.map((key) => (
                 <div
                   key={key}
-                  className="flex items-center gap-2 text-xs font-mono bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-1 rounded"
+                  className="flex items-center gap-2 text-xs font-mono bg-warning/10 text-warning px-2 py-1 rounded"
                 >
-                  <span className="text-amber-500">~</span>
+                  <span className="text-warning">~</span>
                   <span className="truncate">{key}</span>
                 </div>
               ))}

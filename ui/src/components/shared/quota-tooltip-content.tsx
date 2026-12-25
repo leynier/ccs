@@ -30,7 +30,7 @@ interface QuotaTooltipContentProps {
   resetTime: string | null;
 }
 
-const lowQuotaTextClass = 'text-red-700 dark:text-red-400';
+const lowQuotaTextClass = 'text-destructive';
 
 function formatPlanLabel(planType: string | null | undefined): string | null {
   if (!planType) return null;
@@ -191,7 +191,7 @@ export function QuotaTooltipContent({ quota, resetTime }: QuotaTooltipContentPro
       failureInfo?.tone === 'destructive'
         ? 'text-destructive'
         : failureInfo?.tone === 'warning'
-          ? 'text-amber-700 dark:text-amber-300'
+          ? 'text-warning'
           : 'text-foreground';
 
     return (
@@ -336,7 +336,7 @@ export function QuotaTooltipContent({ quota, resetTime }: QuotaTooltipContentPro
           fallbackResetTime={resetTime}
         />
         {quota.stale && (
-          <p className="text-amber-700 dark:text-amber-300">
+          <p className="text-warning">
             {t('quotaTooltip.staleAsOf', {
               time: new Date(quota.lastUpdated).toLocaleTimeString([], {
                 hour: '2-digit',
@@ -405,7 +405,7 @@ export function QuotaTooltipContent({ quota, resetTime }: QuotaTooltipContentPro
                       {formatGeminiBucketLabel(bucket.label)}
                     </span>
                     {bucketTokenType && (
-                      <span className="rounded border border-border/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                      <span className="rounded border border-border/60 px-1.5 py-0.5 text-[11px] text-muted-foreground">
                         {bucketTokenType}
                       </span>
                     )}
@@ -492,8 +492,8 @@ function ResetTimeIndicator({ resetTime }: { resetTime: string | null }) {
 
   return (
     <div className="flex items-center gap-1.5 border-t border-border/60 pt-1">
-      <Clock className="h-3 w-3 text-sky-600 dark:text-sky-300" />
-      <span className="font-medium text-sky-600 dark:text-sky-300">
+      <Clock className="h-3 w-3 text-muted-foreground" />
+      <span className="font-medium text-muted-foreground">
         {t('quotaTooltip.resets', { time: formatResetTime(resetTime) })}
       </span>
     </div>
@@ -518,16 +518,16 @@ function CodexResetIndicators({
     <div className="space-y-1 border-t border-border/60 pt-1">
       {fiveHourResetTime && (
         <div className="flex items-center gap-1.5">
-          <Clock className="h-3 w-3 text-sky-600 dark:text-sky-300" />
-          <span className="font-medium text-sky-600 dark:text-sky-300">
+          <Clock className="h-3 w-3 text-muted-foreground" />
+          <span className="font-medium text-muted-foreground">
             {t('quotaTooltip.fiveHourResets', { time: formatResetTime(fiveHourResetTime) })}
           </span>
         </div>
       )}
       {weeklyResetTime && (
         <div className="flex items-center gap-1.5">
-          <Clock className="h-3 w-3 text-indigo-600 dark:text-indigo-300" />
-          <span className="font-medium text-indigo-600 dark:text-indigo-300">
+          <Clock className="h-3 w-3 text-muted-foreground" />
+          <span className="font-medium text-muted-foreground">
             {t('quotaTooltip.weeklyResets', { time: formatResetTime(weeklyResetTime) })}
           </span>
         </div>

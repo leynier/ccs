@@ -25,7 +25,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Box, Check, CheckCheck, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Box, CheckCheck, MoreHorizontal, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { EditAccountContextDialog } from '@/components/account/edit-account-context-dialog';
@@ -46,6 +54,15 @@ interface AccountsTableProps {
   plainCcsLane: PlainCcsLane | null;
 }
 
+/** On narrow screens these columns fold into a line under the account name. */
+const COLUMN_CLASS: Record<string, string> = {
+  name: 'pl-4 max-md:whitespace-normal',
+  last_used: 'max-sm:hidden',
+  context: 'max-md:hidden whitespace-normal',
+  resources: 'max-lg:hidden whitespace-normal',
+  actions: 'pr-3 text-right',
+};
+
 export function AccountsTable({
   data,
   defaultAccount,
@@ -61,142 +78,96 @@ export function AccountsTable({
   const [contextTarget, setContextTarget] = useState<AuthAccountRow | null>(null);
   const [resourcesTarget, setResourcesTarget] = useState<AuthAccountRow | null>(null);
 
+  const lastUsedLabel = (account: AuthAccountRow) =>
+    account.last_used
+      ? formatDistanceToNow(new Date(account.last_used), { addSuffix: true })
+      : t('accountsTable.never');
+  const contextLabel = (account: AuthAccountRow) => {
+    if (account.context_inferred) return t('accountsTable.badges.legacy');
+    if (account.context_mode !== 'shared') return t('accountsTable.badges.isolated');
+    return account.continuity_mode === 'deeper'
+      ? t('accountsTable.badges.deeper')
+      : t('accountsTable.badges.shared');
+  };
+
   const columns: ColumnDef<AuthAccountRow>[] = [
     {
       accessorKey: 'name',
       header: t('accountsTable.name'),
-      size: 200,
       cell: ({ row }) => (
-        <div className="flex items-center gap-2">
-          <span className="font-medium">{row.original.name}</span>
-          {row.original.name === defaultAccount && (
-            <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-primary/20">
-              {t('accountsTable.defaultBadge')}
-            </span>
+        <div
+          title={`${t('accountsTable.created')}: ${new Date(row.original.created).toLocaleDateString()}`}
+        >
+          <p className="flex flex-wrap items-center gap-x-2">
+            <span className="font-medium wrap-anywhere">{row.original.name}</span>
+            {row.original.name === defaultAccount && (
+              <Badge variant="secondary">{t('accountsTable.defaultBadge')}</Badge>
+            )}
+          </p>
+          {row.original.type && row.original.type !== 'account' && (
+            <p className="text-xs text-muted-foreground">{row.original.type}</p>
+          )}
+          <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">
+            {t('accountsTable.lastUsed')}: {lastUsedLabel(row.original)}
+          </p>
+          {row.original.type !== 'cliproxy' && (
+            <p className="text-xs text-muted-foreground md:hidden">
+              {t('accountsTable.historySync')}: {contextLabel(row.original)}
+            </p>
           )}
         </div>
       ),
     },
     {
-      accessorKey: 'type',
-      header: t('accountsTable.type'),
-      size: 100,
-      cell: ({ row }) => (
-        <span className="capitalize text-muted-foreground">{row.original.type || 'oauth'}</span>
-      ),
-    },
-    {
-      accessorKey: 'created',
-      header: t('accountsTable.created'),
-      size: 150,
-      cell: ({ row }) => {
-        const date = new Date(row.original.created);
-        return <span className="text-muted-foreground">{date.toLocaleDateString()}</span>;
-      },
-    },
-    {
       accessorKey: 'last_used',
       header: t('accountsTable.lastUsed'),
-      size: 150,
       cell: ({ row }) => {
-        if (!row.original.last_used) return <span className="text-muted-foreground/50">-</span>;
+        if (!row.original.last_used) {
+          return <span className="text-muted-foreground">{t('accountsTable.never')}</span>;
+        }
         const date = new Date(row.original.last_used);
-        return <span className="text-muted-foreground">{date.toLocaleDateString()}</span>;
+        return (
+          <span className="text-muted-foreground" title={date.toLocaleString()}>
+            {lastUsedLabel(row.original)}
+          </span>
+        );
       },
     },
     {
       id: 'context',
       header: t('accountsTable.historySync'),
-      size: 170,
       cell: ({ row }) => {
         if (row.original.type === 'cliproxy') {
-          return <span className="text-muted-foreground/50">-</span>;
+          return <span className="text-muted-foreground">-</span>;
         }
 
-        const mode = row.original.context_mode || 'isolated';
-        if (mode === 'shared') {
-          const group = row.original.context_group || 'default';
-          const isDeeper = row.original.continuity_mode === 'deeper';
-          return (
-            <div className="flex flex-col items-start gap-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <Badge
-                  variant="outline"
-                  className={`font-mono text-[10px] uppercase px-1.5 py-0 border ${isDeeper ? 'text-indigo-700 border-indigo-300/60 bg-indigo-50/50 dark:text-indigo-300 dark:border-indigo-900/40 dark:bg-indigo-900/20' : 'text-emerald-700 border-emerald-300/60 bg-emerald-50/50 dark:text-emerald-300 dark:border-emerald-900/40 dark:bg-emerald-900/20'}`}
-                >
-                  {isDeeper ? t('accountsTable.badges.deeper') : t('accountsTable.badges.shared')}
-                </Badge>
-                <span className="text-xs font-semibold text-foreground/80">{group}</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground whitespace-nowrap">
-                {row.original.sameGroupPeerCount > 0
-                  ? t('accountsTable.sameGroupPeerCount', {
-                      count: row.original.sameGroupPeerCount,
-                    })
-                  : t('accountsTable.noSameGroupPeer')}
-              </p>
-            </div>
-          );
-        }
-
-        if (row.original.context_inferred) {
-          return (
-            <div className="flex flex-col items-start gap-1">
-              <Badge
-                variant="outline"
-                className="text-amber-700 border-amber-300/60 bg-amber-50/50 dark:text-amber-400 dark:border-amber-900/40 dark:bg-amber-900/20 font-mono text-[10px] uppercase px-1.5 py-0"
-              >
-                {t('accountsTable.badges.legacy')}
-              </Badge>
-              <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 whitespace-nowrap">
-                {t('accountsTable.legacyReview')}
-              </p>
-            </div>
-          );
-        }
+        const isShared = row.original.context_mode === 'shared';
 
         return (
-          <div className="flex flex-col items-start gap-1.5">
-            <Badge
-              variant="secondary"
-              className="font-mono text-[10px] uppercase px-1.5 py-0 text-muted-foreground bg-muted/60 border-transparent shadow-none"
-            >
-              {t('accountsTable.badges.isolated')}
-            </Badge>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'resources',
-      header: t('accountsTable.sharedResources'),
-      size: 150,
-      cell: ({ row }) => {
-        if (row.original.type === 'cliproxy') {
-          return <span className="text-muted-foreground/50">-</span>;
-        }
-
-        const mode = row.original.shared_resource_mode || 'shared';
-        const isInferred = row.original.shared_resource_inferred;
-
-        return (
-          <div className="flex flex-col items-start gap-1">
-            <Badge
-              variant={mode === 'shared' ? 'outline' : 'secondary'}
-              className={cn(
-                'font-mono text-[10px] uppercase px-1.5 py-0',
-                mode === 'shared'
-                  ? 'text-emerald-700 border-emerald-300/60 bg-emerald-50/50 dark:text-emerald-300 dark:border-emerald-900/40 dark:bg-emerald-900/20'
-                  : 'text-muted-foreground bg-muted/60 border-transparent shadow-none'
+          <div>
+            <p>
+              {contextLabel(row.original)}
+              {isShared && (
+                <span className="text-muted-foreground">
+                  {' '}
+                  ({row.original.context_group || 'default'})
+                </span>
               )}
-            >
-              {mode === 'shared'
-                ? t('accountsTable.resourcesShared')
-                : t('accountsTable.resourcesProfileLocal')}
-            </Badge>
-            {isInferred && (
-              <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 whitespace-nowrap">
-                {t('accountsTable.legacyReview')}
+            </p>
+            {(isShared || row.original.context_inferred) && (
+              <p
+                className={cn(
+                  'text-xs',
+                  row.original.context_inferred ? 'text-warning' : 'text-muted-foreground'
+                )}
+              >
+                {row.original.context_inferred
+                  ? t('accountsTable.legacyReview')
+                  : row.original.sameGroupPeerCount > 0
+                    ? t('accountsTable.sameGroupPeerCount', {
+                        count: row.original.sameGroupPeerCount,
+                      })
+                    : t('accountsTable.noSameGroupPeer')}
               </p>
             )}
           </div>
@@ -204,9 +175,31 @@ export function AccountsTable({
       },
     },
     {
+      id: 'resources',
+      header: t('accountsTable.sharedResources'),
+      cell: ({ row }) => {
+        if (row.original.type === 'cliproxy') {
+          return <span className="text-muted-foreground">-</span>;
+        }
+
+        const isShared = (row.original.shared_resource_mode || 'shared') === 'shared';
+        return (
+          <div>
+            <p>
+              {isShared
+                ? t('accountsPage.resourcesShared')
+                : t('accountsPage.resourcesProfileLocal')}
+            </p>
+            {row.original.shared_resource_inferred && (
+              <p className="text-xs text-warning">{t('accountsTable.legacyReview')}</p>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       id: 'actions',
-      header: t('accountsTable.actions'),
-      size: 220,
+      header: () => <span className="sr-only">{t('accountsTable.actions')}</span>,
       cell: ({ row }) => {
         const isDefault = row.original.name === defaultAccount;
         const isPending =
@@ -218,85 +211,79 @@ export function AccountsTable({
           row.original.context_inferred || row.original.continuity_inferred;
 
         return (
-          <div className="flex items-center gap-1">
-            {!isCliproxy && (
+          <div className="flex items-center justify-end gap-1">
+            {!isDefault && (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 px-2"
                 disabled={isPending}
-                onClick={() => setContextTarget(row.original)}
-                title={t('accountsTable.syncTitle')}
+                onClick={() => setDefaultMutation.mutate(row.original.name)}
               >
-                <Pencil className="w-3.5 h-3.5 mr-1" />
-                {t('accountsTable.sync')}
+                {t('accountsTable.setDefault')}
               </Button>
             )}
-            {!isCliproxy && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 px-2"
-                disabled={isPending}
-                onClick={() => setResourcesTarget(row.original)}
-                title={t('accountsTable.resourcesTitle')}
-              >
-                <Box className="w-3.5 h-3.5 mr-1" />
-                {t('accountsTable.sharedResources')}
-              </Button>
-            )}
-            {!isCliproxy && hasLegacyInference && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-amber-700 hover:text-amber-700 hover:bg-amber-500/10 dark:text-amber-400 dark:hover:text-amber-400"
-                disabled={isPending}
-                onClick={() =>
-                  updateContextMutation.mutate({
-                    name: row.original.name,
-                    context_mode: row.original.context_mode === 'shared' ? 'shared' : 'isolated',
-                    context_group:
-                      row.original.context_mode === 'shared'
-                        ? row.original.context_group || 'default'
-                        : undefined,
-                    continuity_mode:
-                      row.original.context_mode === 'shared'
-                        ? row.original.continuity_mode === 'deeper'
-                          ? 'deeper'
-                          : 'standard'
-                        : undefined,
-                  })
-                }
-                title={t('accountsTable.confirmLegacyTitle')}
-              >
-                <CheckCheck className="w-3 h-3 mr-1" />
-                {t('accountsTable.confirm')}
-              </Button>
-            )}
-            <Button
-              variant={isDefault ? 'secondary' : 'default'}
-              size="sm"
-              className="h-8 px-2"
-              disabled={isDefault || isPending}
-              onClick={() => setDefaultMutation.mutate(row.original.name)}
-            >
-              <Check className={`w-3 h-3 mr-1 ${isDefault ? 'opacity-50' : ''}`} />
-              {isDefault ? t('accountsTable.active') : t('accountsTable.setDefault')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 px-2 text-destructive hover:text-destructive hover:bg-destructive/10"
-              disabled={isDefault || isPending}
-              onClick={() => setDeleteTarget(row.original.name)}
-              title={
-                isDefault
-                  ? t('accountsTable.cannotDeleteDefault')
-                  : t('accountsTable.deleteAccount')
-              }
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={isPending}
+                  aria-label={t('accountsTable.rowActions', { name: row.original.name })}
+                >
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {!isCliproxy && (
+                  <>
+                    <DropdownMenuItem onClick={() => setContextTarget(row.original)}>
+                      <Pencil />
+                      {t('accountsTable.editSync')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setResourcesTarget(row.original)}>
+                      <Box />
+                      {t('accountsTable.editResources')}
+                    </DropdownMenuItem>
+                    {hasLegacyInference && (
+                      <DropdownMenuItem
+                        title={t('accountsTable.confirmLegacyTitle')}
+                        onClick={() =>
+                          updateContextMutation.mutate({
+                            name: row.original.name,
+                            context_mode:
+                              row.original.context_mode === 'shared' ? 'shared' : 'isolated',
+                            context_group:
+                              row.original.context_mode === 'shared'
+                                ? row.original.context_group || 'default'
+                                : undefined,
+                            continuity_mode:
+                              row.original.context_mode === 'shared'
+                                ? row.original.continuity_mode === 'deeper'
+                                  ? 'deeper'
+                                  : 'standard'
+                                : undefined,
+                          })
+                        }
+                      >
+                        <CheckCheck />
+                        {t('accountsTable.confirm')}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={isDefault}
+                  onClick={() => setDeleteTarget(row.original.name)}
+                >
+                  <Trash2 />
+                  {isDefault
+                    ? t('accountsTable.cannotDeleteDefault')
+                    : t('accountsTable.deleteAccount')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         );
       },
@@ -318,26 +305,18 @@ export function AccountsTable({
 
   return (
     <>
-      <div className="space-y-4">
-        <div className="border rounded-md">
+      <div className="space-y-2">
+        <div className="overflow-hidden rounded-lg border bg-card">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
-                    const widthClass =
-                      {
-                        name: 'w-[180px]',
-                        type: 'w-[80px]',
-                        created: 'w-[120px]',
-                        last_used: 'w-[120px]',
-                        context: 'w-[150px]',
-                        resources: 'w-[120px]',
-                        actions: 'w-[320px]',
-                      }[header.id] || 'w-auto';
-
                     return (
-                      <TableHead key={header.id} className={widthClass}>
+                      <TableHead
+                        key={header.id}
+                        className={cn('text-xs text-muted-foreground', COLUMN_CLASS[header.id])}
+                      >
                         {header.isPlaceholder
                           ? null
                           : flexRender(header.column.columnDef.header, header.getContext())}
@@ -351,7 +330,7 @@ export function AccountsTable({
               {table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell key={cell.id} className={COLUMN_CLASS[cell.column.id]}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -365,12 +344,12 @@ export function AccountsTable({
         {defaultAccount && (
           <div className="flex justify-end">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => resetDefaultMutation.mutate()}
               disabled={resetDefaultMutation.isPending}
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
+              <RotateCcw />
               {t('accountsTable.resetToDefault')}
             </Button>
           </div>

@@ -49,7 +49,7 @@ export function ProfilesTable({ data, onEditSettings }: ProfilesTableProps) {
       header: t('cliproxyTable.status'),
       size: 100,
       cell: ({ row }) => (
-        <span className={row.original.configured ? 'text-green-600' : 'text-yellow-600'}>
+        <span className={row.original.configured ? 'text-success' : 'text-warning'}>
           {row.original.configured ? '[OK]' : '[!]'}
         </span>
       ),
@@ -65,7 +65,7 @@ export function ProfilesTable({ data, onEditSettings }: ProfilesTableProps) {
               <MoreHorizontal className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-white dark:bg-zinc-950 border shadow-md">
+          <DropdownMenuContent align="end" className="bg-white border shadow-md">
             {onEditSettings && (
               <DropdownMenuItem onClick={() => onEditSettings(row.original)}>
                 <Edit className="w-4 h-4 mr-2" />
@@ -74,7 +74,7 @@ export function ProfilesTable({ data, onEditSettings }: ProfilesTableProps) {
             )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="text-red-600 focus:text-red-600 focus:bg-red-100/50"
+              className="text-destructive focus:text-destructive focus:bg-destructive/10"
               onClick={() => deleteMutation.mutate(row.original.name)}
             >
               <Trash2 className="w-4 h-4 mr-2" />

@@ -88,7 +88,7 @@ export function MarkdownViewer({ content }: { content: string }) {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {parsedDocument.frontmatter.map((entry) => (
               <div key={`${entry.key}:${entry.value}`} className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {formatFrontmatterLabel(entry.key)}
                 </p>
                 <p className="text-xs mt-1 break-words">{entry.value}</p>
@@ -152,9 +152,7 @@ export function MarkdownViewer({ content }: { content: string }) {
             className="rounded-md border bg-muted/60 p-3 font-mono text-xs leading-5 overflow-x-auto"
           >
             {block.language && (
-              <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">
-                {block.language}
-              </div>
+              <div className="text-[11px] text-muted-foreground mb-2">{block.language}</div>
             )}
             <pre className="whitespace-pre-wrap break-words m-0">{block.content}</pre>
           </div>

@@ -143,7 +143,7 @@ export default function ThinkingSection() {
     <>
       {/* Toast-style alerts */}
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -170,7 +170,7 @@ export default function ThinkingSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-green-200 bg-green-50 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-success/35 bg-success/10 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{t('settings.saved')}</span>
           </div>
@@ -178,19 +178,19 @@ export default function ThinkingSection() {
       </div>
 
       {/* Scrollable Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-5 space-y-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <Brain className="w-5 h-5 text-primary" />
             <p className="text-sm text-muted-foreground">{t('settingsThinking.description')}</p>
           </div>
 
           {/* U4: Provider support indicator */}
-          <div className="flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-            <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-            <div className="text-sm text-blue-700 dark:text-blue-300">
+          <div className="flex items-start gap-2 p-3 rounded-lg bg-muted border border-border">
+            <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+            <div className="text-sm text-muted-foreground">
               <p className="font-medium">{t('settingsThinking.supportedProviders')}</p>
-              <ul className="mt-1 space-y-0.5 text-blue-600 dark:text-blue-400">
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
                 <li>
                   {t('settingsThinking.supportLine1Prefix')} <strong>agy</strong>,{' '}
                   <strong>gemini</strong> {t('settingsThinking.supportLine1Suffix')}
@@ -216,7 +216,7 @@ export default function ThinkingSection() {
               {(['auto', 'off', 'manual'] as ThinkingMode[]).map((mode) => (
                 <div
                   key={mode}
-                  className={`flex items-center justify-between p-4 rounded-lg cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between gap-4 p-4 rounded-lg cursor-pointer transition-colors ${
                     config.mode === mode
                       ? 'bg-primary/10 border border-primary/30'
                       : 'bg-muted/50 hover:bg-muted/80'
@@ -236,7 +236,7 @@ export default function ThinkingSection() {
                     </p>
                   </div>
                   <div
-                    className={`w-4 h-4 rounded-full border-2 ${
+                    className={`w-4 h-4 shrink-0 rounded-full border-2 ${
                       config.mode === mode
                         ? 'bg-primary border-primary'
                         : 'border-muted-foreground/50'
@@ -353,7 +353,7 @@ export default function ThinkingSection() {
           <div className="space-y-3">
             <button
               type="button"
-              className="flex items-center gap-2 text-base font-medium w-full text-left"
+              className="flex w-full items-center gap-2 pointer-coarse:min-h-10 text-left text-base font-medium"
               onClick={() =>
                 setProviderOverridesOpenOverride((prev) => !(prev ?? hasProviderOverrides))
               }
@@ -444,6 +444,7 @@ export default function ThinkingSection() {
               </p>
             </div>
             <Switch
+              aria-label={t('settingsThinking.showWarnings')}
               checked={config.show_warnings ?? true}
               onCheckedChange={setShowWarnings}
               disabled={saving}
@@ -470,15 +471,9 @@ export default function ThinkingSection() {
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t bg-background">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchConfig}
-          disabled={loading || saving}
-          className="w-full"
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+      <div className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-2 sm:px-5">
+        <Button variant="outline" size="sm" onClick={fetchConfig} disabled={loading || saving}>
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
       </div>

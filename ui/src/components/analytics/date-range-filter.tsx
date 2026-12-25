@@ -10,6 +10,7 @@ import { format, subDays } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
 
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -23,6 +24,8 @@ interface DateRangeFilterProps {
     label: string;
     range: DateRange;
   }>;
+  /** Rendered before the presets, in the same row. */
+  leading?: React.ReactNode;
   className?: string;
 }
 
@@ -52,13 +55,17 @@ export function DateRangeFilter({
       },
     },
   ],
+  leading,
   className,
 }: DateRangeFilterProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const { t } = useTranslation();
+  const isPhone = useMediaQuery('(max-width: 639px)');
 
   // Helper to check if a preset is currently selected
   const isPresetSelected = (presetRange: DateRange) => {
+    // Open-ended ranges ("all time") only match an open-ended selection.
+    if (!presetRange.from) return Boolean(value && !value.from && value.to);
     if (!value || !value.from || !value.to || !presetRange.from || !presetRange.to) {
       return false;
     }
@@ -73,8 +80,10 @@ export function DateRangeFilter({
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
+      {leading}
       {presets.map((preset) => (
         <Button
+          className="max-sm:flex-1 max-sm:px-2"
           key={preset.label}
           variant={isPresetSelected(preset.range) ? 'default' : 'outline'}
           size="sm"
@@ -87,13 +96,14 @@ export function DateRangeFilter({
         <PopoverTrigger asChild>
           <Button
             id="date"
-            variant={'outline'}
+            variant="outline"
+            size="sm"
             className={cn(
-              'w-auto min-w-[200px] sm:min-w-[240px] justify-start text-left font-normal',
+              'justify-start text-left font-normal tabular-nums max-sm:w-full max-sm:justify-center',
               !value && 'text-muted-foreground'
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="h-4 w-4" />
             {value?.from ? (
               value.to ? (
                 <>
@@ -114,7 +124,7 @@ export function DateRangeFilter({
             defaultMonth={value?.from}
             selected={value}
             onSelect={onChange}
-            numberOfMonths={2}
+            numberOfMonths={isPhone ? 1 : 2}
           />
         </PopoverContent>
       </Popover>

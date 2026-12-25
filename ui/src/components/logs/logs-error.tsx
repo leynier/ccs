@@ -13,7 +13,7 @@ export function LogsError({ error, onRetry }: LogsErrorProps) {
       role="alert"
       className="flex h-full flex-col items-center justify-center gap-3 px-6 py-10 text-center"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10 text-destructive">
         <AlertTriangle className="h-5 w-5" aria-hidden="true" />
       </div>
       <h3 className="text-sm font-semibold text-foreground">Could not load logs</h3>
