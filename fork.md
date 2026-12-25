@@ -54,7 +54,7 @@ Compact monitor nicknames wrap independently of controls and badges, with worksp
 
 `next` carries a personal redesign of `ui/`; it is not proposed upstream. The [design system](./ui/docs/design-system.md) describes the current rules and the [v2 decision](./ui/docs/design-decisions.md) records why it diverged. Upstream dashboard changes will conflict in `ui/src/components/layout`, `ui/src/pages` and `ui/src/index.css`: keep the fork's structure and port the upstream behavior. The sponsor, ClaudeKit and CCS Bar links remain available in the topbar's More menu.
 
-The redesign changes no API, stored setting or CLI behavior. Copy actions work over the private plain-HTTP address, and the local-data notice appears only on loopback sessions.
+The redesign changes no API, stored setting or CLI behavior. Copy actions work over the private plain-HTTP address, and the local-data notice appears once per browser, only on loopback sessions. Below 1024px the navigation becomes a drawer and paired panes become steps; the design system lists the phone rules.
 
 ## Claude Pool Priority
 
