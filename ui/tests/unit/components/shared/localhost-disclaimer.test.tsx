@@ -30,6 +30,19 @@ describe('LocalhostDisclaimer', () => {
     ).toBeVisible();
   });
 
+  it('does not claim the dashboard is local for authenticated remote sessions', () => {
+    useAuthMock.mockReturnValue({
+      authEnabled: true,
+      authConfigured: true,
+      isLocalAccess: false,
+      loading: false,
+    });
+
+    const { container } = render(<LocalhostDisclaimer />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('shows the remote read-only copy when auth is disabled for remote access', () => {
     useAuthMock.mockReturnValue({
       authEnabled: false,

@@ -15,19 +15,19 @@ export function ConnectionIndicator() {
   const statusConfig = {
     connected: {
       icon: Wifi,
-      color: 'text-green-600',
+      color: 'text-muted-foreground',
       label: t('connectionIndicator.connected'),
       animate: false,
     },
     connecting: {
       icon: RefreshCw,
-      color: 'text-yellow-500',
+      color: 'text-warning',
       label: t('connectionIndicator.connecting'),
       animate: true,
     },
     disconnected: {
       icon: isReconnecting ? RefreshCw : WifiOff,
-      color: isReconnecting ? 'text-amber-500' : 'text-red-500',
+      color: isReconnecting ? 'text-warning' : 'text-destructive',
       label: isReconnecting
         ? t('connectionIndicator.reconnecting')
         : t('connectionIndicator.disconnected'),
@@ -39,9 +39,18 @@ export function ConnectionIndicator() {
   const Icon = config.icon;
 
   return (
-    <div className={`flex items-center gap-1 text-sm ${config.color}`}>
-      <Icon className={`w-4 h-4 ${config.animate ? 'animate-spin' : ''}`} />
-      <span className="hidden sm:inline">{config.label}</span>
+    <div
+      role="status"
+      title={config.label}
+      className={`flex items-center gap-1.5 px-1 text-xs ${config.color}`}
+    >
+      {status === 'connected' ? (
+        <span aria-hidden className="size-2 rounded-full bg-success" />
+      ) : (
+        <Icon aria-hidden className={`size-4 ${config.animate ? 'animate-spin' : ''}`} />
+      )}
+      {/* Healthy is the quiet state: only trouble earns a visible label. */}
+      <span className={status === 'connected' ? 'sr-only' : 'max-sm:sr-only'}>{config.label}</span>
     </div>
   );
 }

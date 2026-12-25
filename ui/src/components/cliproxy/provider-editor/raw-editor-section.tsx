@@ -36,29 +36,26 @@ export function RawEditorSection({
     >
       <div className="flex h-full min-h-0 flex-col">
         {!isRawJsonValid && rawJsonEdits !== null && (
-          <div className="mb-2 px-3 py-2 bg-destructive/10 text-destructive text-sm rounded-md flex items-center gap-2 mx-6 mt-4 shrink-0">
+          <div className="mb-2 px-3 py-2 bg-destructive/10 text-destructive text-sm rounded-md flex items-center gap-2 mx-4 mt-4 shrink-0">
             <X className="w-4 h-4" />
-            Invalid JSON syntax
+            {t('providerEditor.invalidJson')}
           </div>
         )}
         {isRawJsonValid && hasMissingFields && (
-          <div className="mb-2 px-3 py-2 bg-warning/10 text-warning-foreground text-sm rounded-md flex items-start gap-2 mx-6 mt-4 shrink-0 border border-warning/20">
-            <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-500 shrink-0" />
+          <div className="mb-2 px-3 py-2 bg-warning/10 text-sm rounded-md flex items-start gap-2 mx-4 mt-4 shrink-0 border border-warning/20">
+            <AlertTriangle className="w-4 h-4 mt-0.5 text-warning shrink-0" />
             <div>
-              <span className="font-medium text-amber-600 dark:text-amber-400">
-                Missing required fields:
-              </span>{' '}
+              <span className="font-medium text-warning">{t('providerEditor.missingFields')}</span>{' '}
               <code className="text-xs bg-muted px-1 py-0.5 rounded">
                 {missingRequiredFields.join(', ')}
               </code>
               <p className="text-xs text-muted-foreground mt-1">
-                Apply a preset from Model Config tab or add these fields manually. Without them,
-                Claude Code will fail with 404 errors.
+                {t('providerEditor.missingFieldsHint')}
               </p>
             </div>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-hidden px-6 pb-4 pt-4">
+        <div className="min-h-0 flex-1 overflow-hidden p-4">
           <div className="h-full border rounded-md overflow-hidden bg-background">
             <CodeEditor
               value={rawJsonContent}
@@ -70,7 +67,7 @@ export function RawEditorSection({
           </div>
         </div>
         {/* Global Env Indicator */}
-        <div className="mx-6 mb-4">
+        <div className="mx-4 mb-4">
           <div className="border rounded-md overflow-hidden">
             <GlobalEnvIndicator profileEnv={profileEnv} />
           </div>

@@ -48,22 +48,19 @@ export function ResourcePoliciesPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant="outline"
-            className="border-emerald-300/60 bg-emerald-50/50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300"
-          >
+          <Badge variant="outline" className="border-success/60 bg-success/10 text-success">
             {t('sharedPage.sharedAccounts', { count: sharedCount })}
           </Badge>
           <Badge variant="secondary">
             {t('sharedPage.profileLocalAccounts', { count: profileLocalCount })}
           </Badge>
           {displayedProfileLocalNames.map((name) => (
-            <Badge key={name} variant="outline" className="font-mono text-[10px]">
+            <Badge key={name} variant="outline" className="font-mono text-[11px]">
               {name}
             </Badge>
           ))}
           {hiddenProfileLocalCount > 0 ? (
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-[11px]">
               {t('sharedPage.moreProfileLocalAccounts', { count: hiddenProfileLocalCount })}
             </Badge>
           ) : null}
@@ -76,7 +73,7 @@ export function ResourcePoliciesPanel({
 export function HeaderMetricCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border bg-muted/30 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className="text-lg font-semibold leading-tight mt-1">{value}</p>
     </div>
   );
@@ -93,7 +90,7 @@ function MetadataField({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className={cn('text-xs mt-1 break-words', mono ? 'font-mono' : 'text-sm')}>{value}</p>
     </div>
   );
@@ -153,7 +150,7 @@ export function SharedItemsSidebar({
             <h2 className="font-semibold truncate">{tabLabel}</h2>
           </div>
           {showListStatus && (
-            <Badge variant="outline" className="text-[10px] h-5">
+            <Badge variant="outline" className="text-[11px] h-5">
               {currentVisibleCount}/{currentItemCount}
             </Badge>
           )}
@@ -203,7 +200,7 @@ export function SharedItemsSidebar({
               </p>
               <Badge
                 variant={summarySettings ? 'default' : 'secondary'}
-                className="mt-2 text-[10px]"
+                className="mt-2 text-[11px]"
               >
                 {summarySettings
                   ? t('sharedPage.settingsActive')
@@ -261,7 +258,7 @@ export function SharedItemsSidebar({
                     {sourceMeta ? (
                       <Badge
                         variant="outline"
-                        className={cn('shrink-0 text-[10px] px-1.5 py-0', sourceMeta.className)}
+                        className={cn('shrink-0 text-[11px] px-1.5 py-0', sourceMeta.className)}
                       >
                         {sourceMeta.label}
                       </Badge>
@@ -270,7 +267,7 @@ export function SharedItemsSidebar({
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                     {item.description}
                   </p>
-                  <p className="text-[11px] text-muted-foreground/90 mt-2 font-mono truncate">
+                  <p className="text-[11px] text-muted-foreground mt-2 font-mono truncate">
                     {formatSharedItemPath(item.path)}
                   </p>
                 </button>
@@ -325,7 +322,7 @@ export function SharedSettingsDetailPanel({
       <div className="px-4 py-3 border-b bg-background">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-semibold truncate">settings.json</h2>
-          <Badge variant="outline" className="uppercase text-[10px]">
+          <Badge variant="outline" className="text-[11px]">
             {t('sharedPage.settings')}
           </Badge>
         </div>
@@ -414,11 +411,11 @@ export function SharedMarkdownDetailPanel({
       <div className="px-4 py-3 border-b bg-background">
         <div className="flex items-center gap-2 min-w-0">
           <h2 className="text-base font-semibold truncate">{selectedItem.name}</h2>
-          <Badge variant="outline" className="uppercase text-[10px] shrink-0">
+          <Badge variant="outline" className="text-[11px] shrink-0">
             {selectedItem.type}
           </Badge>
           {sourceMeta ? (
-            <Badge variant="outline" className={cn('text-[10px] shrink-0', sourceMeta.className)}>
+            <Badge variant="outline" className={cn('text-[11px] shrink-0', sourceMeta.className)}>
               {sourceMeta.label}
             </Badge>
           ) : null}

@@ -46,7 +46,7 @@ export function EnvEditorSection({
                   <Label className="text-xs font-medium flex items-center gap-2 text-muted-foreground">
                     {key}
                     {isSensitiveKey(key) && (
-                      <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4">
+                      <Badge variant="secondary" className="text-[11px] px-1 py-0 h-4">
                         {t('envEditor.sensitive')}
                       </Badge>
                     )}

@@ -100,13 +100,13 @@ export function CacheEfficiencyCard({ data, isLoading, className }: CacheEfficie
       <CardContent className="px-3 pb-3 pt-0 flex-1 flex flex-col justify-center gap-3">
         {/* Primary metric: Savings */}
         <div className="text-center">
-          <div className="flex items-center justify-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center justify-center gap-1.5 text-success">
             <TrendingUp className="w-5 h-5" />
             <span className={cn('text-2xl font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
               ${metrics.estimatedSavings.toFixed(2)}
             </span>
           </div>
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wider mt-0.5">
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             {/* TODO i18n: missing key for "Estimated Savings" */}
             Estimated Savings
           </p>
@@ -117,14 +117,12 @@ export function CacheEfficiencyCard({ data, isLoading, className }: CacheEfficie
           {/* Cache Hit Rate */}
           <div className="p-2 rounded-md bg-muted/50 border text-center">
             <div className="flex items-center justify-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <Zap className="w-3.5 h-3.5 text-warning" />
               <span className={cn('text-lg font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
                 {metrics.cacheHitRate.toFixed(0)}%
               </span>
             </div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              {t('analyticsCards.hitRate')}
-            </p>
+            <p className="text-[11px] text-muted-foreground">{t('analyticsCards.hitRate')}</p>
           </div>
 
           {/* Cache Cost */}
@@ -132,9 +130,7 @@ export function CacheEfficiencyCard({ data, isLoading, className }: CacheEfficie
             <span className={cn('text-lg font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
               ${metrics.cacheCost.toFixed(2)}
             </span>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              {t('analyticsCards.cacheCost')}
-            </p>
+            <p className="text-[11px] text-muted-foreground">{t('analyticsCards.cacheCost')}</p>
           </div>
         </div>
 
@@ -142,7 +138,7 @@ export function CacheEfficiencyCard({ data, isLoading, className }: CacheEfficie
         <div className="space-y-1">
           <div
             className={cn(
-              'flex justify-between text-[10px] text-muted-foreground',
+              'flex justify-between text-[11px] text-muted-foreground',
               privacyMode && PRIVACY_BLUR_CLASS
             )}
           >
@@ -168,7 +164,7 @@ export function CacheEfficiencyCard({ data, isLoading, className }: CacheEfficie
               title={`Cache Writes: ${metrics.totalCacheWrites.toLocaleString()}`} // TODO i18n: missing key
             />
           </div>
-          <div className="flex items-center justify-center gap-3 text-[10px] text-muted-foreground">
+          <div className="flex items-center justify-center gap-3 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#9e2a2b' }} />
               {/* TODO i18n: missing key for "Read" */}

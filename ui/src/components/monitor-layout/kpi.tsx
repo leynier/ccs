@@ -40,8 +40,8 @@ interface KpiCardProps {
 
 const TONE_CLASSES: Record<NonNullable<KpiCardProps['tone']>, string> = {
   default: 'text-muted-foreground',
-  positive: 'text-emerald-600 dark:text-emerald-400',
-  warning: 'text-amber-600 dark:text-amber-400',
+  positive: 'text-success',
+  warning: 'text-warning',
   negative: 'text-destructive',
 };
 
@@ -64,9 +64,7 @@ export function KpiCard({
   const content = (
     <>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
         {icon && <span className="text-muted-foreground">{icon}</span>}
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
@@ -74,7 +72,7 @@ export function KpiCard({
     </>
   );
 
-  const baseClasses = 'rounded-xl border bg-card p-4 shadow-sm';
+  const baseClasses = 'rounded-lg border bg-card p-4 shadow-sm';
 
   if (onClick) {
     return (

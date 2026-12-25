@@ -3,6 +3,7 @@
  * Top header with profile name, badge, last modified, and action buttons
  */
 
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -32,6 +33,8 @@ interface HeaderSectionProps {
   onTargetChange: (target: CliTarget) => void;
   onRefresh: () => void;
   onDelete?: () => void;
+  /** Extra icon actions shown before reload and delete. */
+  actions?: ReactNode;
   onSave: () => void;
 }
 
@@ -48,6 +51,7 @@ export function HeaderSection({
   onTargetChange,
   onRefresh,
   onDelete,
+  actions,
   onSave,
 }: HeaderSectionProps) {
   const { t } = useTranslation();
@@ -55,10 +59,10 @@ export function HeaderSection({
   const disableHeaderActions = isLoading || isMutating;
 
   return (
-    <div className="px-6 py-4 border-b bg-background flex items-center justify-between shrink-0">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-card px-4 py-3 sm:px-5">
       <div>
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold">{profileName}</h2>
+          <h2 className="text-base font-semibold">{profileName}</h2>
           {data?.path && (
             <Badge variant="outline" className="text-xs">
               {data.path.replace(/^.*\//, '')}
@@ -93,24 +97,39 @@ export function HeaderSection({
           {isTargetSaving && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />}
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={disableHeaderActions}>
+      <div className="flex items-center gap-1">
+        {actions}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onRefresh}
+          disabled={disableHeaderActions}
+          aria-label={t('profileEditor.reload')}
+          title={t('profileEditor.reload')}
+        >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
         </Button>
         {onDelete && (
-          <Button variant="ghost" size="sm" onClick={onDelete} disabled={isMutating}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onDelete}
+            disabled={isMutating}
+            aria-label={t('profileEditor.delete')}
+            title={t('profileEditor.delete')}
+          >
             <Trash2 className="w-4 h-4 text-destructive" />
           </Button>
         )}
         <Button size="sm" onClick={onSave} disabled={isMutating || !hasChanges || !isRawJsonValid}>
           {isSaving ? (
             <>
-              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
               {t('profileEditor.saving')}
             </>
           ) : (
             <>
-              <Save className="w-4 h-4 mr-1" />
+              <Save className="w-4 h-4" />
               {t('settingsAuth.save')}
             </>
           )}

@@ -309,9 +309,9 @@ function getStatusLabel(provider: CliStatus | undefined, enabled: boolean): stri
 function getToneChipClass(tone: 'ready' | 'setup' | 'idle'): string {
   switch (tone) {
     case 'ready':
-      return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200';
+      return 'border-success/25 bg-success/10 text-success';
     case 'setup':
-      return 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-200';
+      return 'border-warning/25 bg-warning/10 text-warning';
     case 'idle':
       return 'border-border/80 bg-background/85 text-muted-foreground';
   }
@@ -320,9 +320,9 @@ function getToneChipClass(tone: 'ready' | 'setup' | 'idle'): string {
 function getToneIndicatorClass(tone: 'ready' | 'setup' | 'idle'): string {
   switch (tone) {
     case 'ready':
-      return 'bg-emerald-500';
+      return 'bg-success';
     case 'setup':
-      return 'bg-amber-500';
+      return 'bg-warning';
     case 'idle':
       return 'bg-border';
   }
@@ -331,9 +331,9 @@ function getToneIndicatorClass(tone: 'ready' | 'setup' | 'idle'): string {
 function getToneRailDotClass(tone: 'ready' | 'setup' | 'idle'): string {
   switch (tone) {
     case 'ready':
-      return 'bg-emerald-500 shadow-[0_0_0_6px_rgba(16,185,129,0.12)]';
+      return 'bg-success';
     case 'setup':
-      return 'bg-amber-500 shadow-[0_0_0_6px_rgba(245,158,11,0.12)]';
+      return 'bg-warning';
     case 'idle':
       return 'bg-border';
   }
@@ -342,9 +342,9 @@ function getToneRailDotClass(tone: 'ready' | 'setup' | 'idle'): string {
 function getToneLineClass(tone: 'ready' | 'setup' | 'idle'): string {
   switch (tone) {
     case 'ready':
-      return 'bg-gradient-to-b from-emerald-500/55 to-border';
+      return 'bg-success/5';
     case 'setup':
-      return 'bg-gradient-to-b from-amber-500/55 to-border';
+      return 'bg-warning/5';
     case 'idle':
       return 'bg-border';
   }
@@ -592,7 +592,7 @@ export default function WebSearchSection() {
   return (
     <>
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-2 opacity-0'
@@ -605,29 +605,21 @@ export default function WebSearchSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 rounded-md border border-success/35 bg-success/10 px-3 py-2 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{t('settings.saved')}</span>
           </div>
         )}
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="space-y-6 p-5">
-          <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-background via-background to-muted/30 p-4 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-primary/70 via-primary/20 to-transparent" />
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.035]"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(0deg, transparent, transparent 2px, currentColor 2px, currentColor 3px)',
-              }}
-            />
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
+          <div className="rounded-lg border bg-card p-4">
             <div className="relative">
               <div className="mb-3 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-primary/20 bg-primary/8 text-primary">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/8 text-primary">
                       <Globe className="h-4 w-4" />
                     </div>
                     {/* TODO i18n: missing key for "Execution chain" */}
@@ -637,7 +629,14 @@ export default function WebSearchSection() {
                     {statusLoading ? t('settingsWebsearch.checking') : status?.readiness.message}
                   </p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={fetchStatus} disabled={statusLoading}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={fetchStatus}
+                  disabled={statusLoading}
+                  aria-label={t('settings.refresh')}
+                  title={t('settings.refresh')}
+                >
                   <RefreshCw className={`h-4 w-4 ${statusLoading ? 'animate-spin' : ''}`} />
                 </Button>
               </div>
@@ -685,11 +684,10 @@ export default function WebSearchSection() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-background via-background to-muted/25 p-4 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-sky-500/70 via-emerald-500/25 to-transparent" />
+          <div className="rounded-lg border bg-card p-4">
             <div className="relative space-y-4">
               <div className="flex items-start gap-3">
-                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
                   <Globe className="h-4 w-4" />
                 </div>
                 <div>
@@ -746,7 +744,7 @@ export default function WebSearchSection() {
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
                               <div>
-                                <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                <p className="text-xs font-medium text-muted-foreground">
                                   {/* TODO i18n: missing key for "API Key" */}
                                   API Key
                                 </p>
@@ -760,7 +758,7 @@ export default function WebSearchSection() {
                                 </p>
                               </div>
                               {savedApiKeyProvider === provider.id && (
-                                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                <span className="text-[11px] font-medium text-success">
                                   {/* TODO i18n: missing key for "Saved" */ 'Saved'}
                                 </span>
                               )}
@@ -830,12 +828,12 @@ export default function WebSearchSection() {
               type="button"
               onClick={() => setLegacyExpanded((current) => !current)}
               className={cn(
-                'flex w-full items-center justify-between gap-3 rounded-xl px-1 py-1 text-left transition-colors',
+                'flex w-full items-center justify-between gap-3 rounded-lg px-1 py-1 text-left transition-colors',
                 'hover:bg-muted/10'
               )}
             >
               <div className="flex items-center gap-3">
-                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-slate-500/10 text-slate-700 dark:text-slate-300">
+                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
                   <KeyRound className="h-4 w-4" />
                 </div>
                 <div>
@@ -859,8 +857,7 @@ export default function WebSearchSection() {
             </button>
 
             {legacyExpanded && (
-              <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-background via-background to-muted/20 p-3 shadow-sm">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-slate-500/60 via-slate-400/18 to-transparent" />
+              <div className="relative overflow-hidden rounded-lg border p-3 shadow-sm">
                 <div className="relative space-y-3">
                   {LEGACY_PROVIDERS.map((provider, index) => {
                     const currentStatus = providerStatus.get(provider.id);
@@ -914,7 +911,7 @@ export default function WebSearchSection() {
         </div>
       </ScrollArea>
 
-      <div className="border-t bg-background p-4">
+      <div className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-2 sm:px-5">
         <Button
           variant="outline"
           size="sm"
@@ -924,9 +921,8 @@ export default function WebSearchSection() {
             fetchRawConfig();
           }}
           disabled={loading || saving}
-          className="w-full"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
       </div>

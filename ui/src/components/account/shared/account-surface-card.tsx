@@ -63,24 +63,22 @@ function maskCompactIdentityMetadata(content: ReactNode): ReactNode {
 
 function getAudienceBadgeClass(audience: AccountAudience) {
   if (audience === 'business') {
-    return 'bg-sky-500/12 text-sky-700 dark:text-sky-300';
+    return 'bg-muted text-muted-foreground';
   }
 
   if (audience === 'free') {
-    return 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200';
+    return 'bg-muted text-muted-foreground';
   }
 
   if (audience === 'personal') {
-    return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
+    return 'bg-success/12 text-success';
   }
 
   return 'bg-muted text-muted-foreground';
 }
 
 function getTierBadgeClass(tier: AccountTier | undefined) {
-  return tier === 'ultra'
-    ? 'bg-violet-500/15 text-violet-600 dark:bg-violet-500/25 dark:text-violet-300'
-    : 'bg-yellow-500/15 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400';
+  return tier === 'ultra' ? 'bg-muted text-muted-foreground' : 'bg-warning/15 text-warning';
 }
 
 function getCompactAudienceBadgeLabel(audience: AccountAudience, t: (key: string) => string) {
@@ -92,15 +90,15 @@ function getCompactAudienceBadgeLabel(audience: AccountAudience, t: (key: string
 
 function getCompactDetailBadgeClass(audience: AccountAudience) {
   if (audience === 'business') {
-    return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-200';
+    return 'border-border bg-muted text-muted-foreground';
   }
 
   if (audience === 'free') {
-    return 'border-slate-300/70 bg-slate-100/80 text-slate-700 dark:border-slate-500/40 dark:bg-slate-700/30 dark:text-slate-200';
+    return 'border-border bg-muted text-muted-foreground';
   }
 
   if (audience === 'personal') {
-    return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200';
+    return 'border-success/30 bg-success/10 text-success';
   }
 
   return 'border-border/60 bg-muted/60 text-muted-foreground';
@@ -220,7 +218,7 @@ export function AccountSurfaceCard({
       {showTierBadge && (
         <span
           className={cn(
-            'text-[8px] font-semibold px-1.5 py-0.5 rounded-md shrink-0',
+            'text-[11px] font-semibold px-1.5 py-0.5 rounded-md shrink-0',
             privacyMode && PRIVACY_BLUR_CLASS,
             getTierBadgeClass(effectiveTier)
           )}
@@ -233,7 +231,7 @@ export function AccountSurfaceCard({
             <span
               title={sensitiveTitle(effectiveCodexBadge.label)}
               className={cn(
-                'text-[8px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0',
+                'text-[11px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0',
                 privacyMode && PRIVACY_BLUR_CLASS,
                 getCompactDetailBadgeClass(effectiveCodexBadge.audience)
               )}
@@ -245,7 +243,7 @@ export function AccountSurfaceCard({
             <span
               title={sensitiveTitle(identity.audienceLabel)}
               className={cn(
-                'text-[8px] font-semibold px-1.5 py-0.5 rounded-md shrink-0',
+                'text-[11px] font-semibold px-1.5 py-0.5 rounded-md shrink-0',
                 privacyMode && PRIVACY_BLUR_CLASS,
                 getAudienceBadgeClass(identity.audience)
               )}
@@ -254,7 +252,7 @@ export function AccountSurfaceCard({
             </span>
           )}
       {paused && (
-        <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded-md shrink-0 bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300">
+        <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md shrink-0 bg-warning/10 text-warning">
           {/* TODO i18n: missing key for compact "Paused" badge */}
           Paused
         </span>
@@ -281,11 +279,11 @@ export function AccountSurfaceCard({
               {showTierBadge && (
                 <span
                   className={cn(
-                    'absolute -bottom-0.5 -right-0.5 text-[7px] font-bold uppercase px-1 py-px rounded ring-1 ring-background',
+                    'absolute -bottom-0.5 -right-0.5 text-[11px] font-bold px-1 py-px rounded ring-1 ring-background',
                     privacyMode && PRIVACY_BLUR_CLASS,
                     effectiveTier === 'ultra'
-                      ? 'bg-violet-500/20 text-violet-600 dark:bg-violet-500/30 dark:text-violet-300'
-                      : 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/25 dark:text-yellow-400'
+                      ? 'bg-muted text-muted-foreground'
+                      : 'bg-warning/20 text-warning'
                   )}
                 >
                   {effectiveTier === 'ultra' ? 'U' : 'P'}
@@ -311,7 +309,7 @@ export function AccountSurfaceCard({
                 <Badge
                   variant="outline"
                   className={cn(
-                    'text-[10px] h-4 px-1.5 border-transparent',
+                    'text-[11px] h-4 px-1.5 border-transparent',
                     privacyMode && PRIVACY_BLUR_CLASS,
                     getAudienceBadgeClass(effectiveCodexBadge.audience)
                   )}
@@ -323,7 +321,7 @@ export function AccountSurfaceCard({
                 <Badge
                   variant="outline"
                   className={cn(
-                    'text-[10px] h-4 px-1.5 border-transparent',
+                    'text-[11px] h-4 px-1.5 border-transparent',
                     privacyMode && PRIVACY_BLUR_CLASS,
                     getAudienceBadgeClass(identity.audience)
                   )}
@@ -334,13 +332,13 @@ export function AccountSurfaceCard({
               {!isCompact && normalizedProvider !== 'codex' && identity.detailLabel && (
                 <Badge
                   variant="outline"
-                  className={cn('text-[10px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
+                  className={cn('text-[11px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
                 >
                   {identity.detailLabel}
                 </Badge>
               )}
               {!isCompact && isDefault && (
-                <Badge variant="secondary" className="text-[10px] h-4 px-1.5 gap-0.5">
+                <Badge variant="secondary" className="text-[11px] h-4 px-1.5 gap-0.5">
                   <Star className="w-2.5 h-2.5 fill-current" />
                   {/* TODO i18n: missing key for "Default" badge */}
                   Default
@@ -349,7 +347,7 @@ export function AccountSurfaceCard({
               {!isCompact && paused && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] h-4 px-1.5 border-yellow-500 text-yellow-600"
+                  className="text-[11px] h-4 px-1.5 border-warning/35 text-warning"
                 >
                   <Pause className="w-2 h-2 mr-0.5" />
                   {/* TODO i18n: missing key for "Paused" badge */}
@@ -363,7 +361,7 @@ export function AccountSurfaceCard({
                 title={sensitiveTitle(secondary)}
                 className={cn(
                   'mt-1 text-muted-foreground',
-                  isCompact ? 'text-[9px] whitespace-normal wrap-anywhere' : 'text-xs truncate',
+                  isCompact ? 'text-[11px] whitespace-normal wrap-anywhere' : 'text-xs truncate',
                   privacyMode && PRIVACY_BLUR_CLASS
                 )}
               >
@@ -377,7 +375,7 @@ export function AccountSurfaceCard({
                 <div
                   title={sensitiveTitle(identity.detailLabel ?? identity.compactDetailLabel)}
                   className={cn(
-                    'mt-1 text-[9px] text-muted-foreground whitespace-normal wrap-anywhere',
+                    'mt-1 text-[11px] text-muted-foreground whitespace-normal wrap-anywhere',
                     privacyMode && PRIVACY_BLUR_CLASS
                   )}
                 >

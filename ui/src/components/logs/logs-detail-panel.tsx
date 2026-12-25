@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { useMemo, useState } from 'react';
 import { Copy, Eye, EyeOff, GitBranch } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -126,14 +127,6 @@ function MetaTree({
   );
 }
 
-async function copyText(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    // ignore — copy is best effort
-  }
-}
-
 export function LogsDetailPanel({
   entry,
   sourceLabel,
@@ -162,7 +155,7 @@ export function LogsDetailPanel({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void copyText(rawJson)}
+            onClick={() => void copyToClipboard(rawJson)}
             className={cn('h-7 gap-1.5 px-2 text-xs', FOCUS_RING)}
           >
             <Copy className="h-3 w-3" aria-hidden="true" />
@@ -172,7 +165,7 @@ export function LogsDetailPanel({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => entry.requestId && void copyText(entry.requestId)}
+              onClick={() => entry.requestId && void copyToClipboard(entry.requestId)}
               className={cn('h-7 gap-1.5 px-2 text-xs', FOCUS_RING)}
             >
               <Copy className="h-3 w-3" aria-hidden="true" />
@@ -213,12 +206,12 @@ export function LogsDetailPanel({
                 <DetailRow key={row.label} {...row} />
               ))}
               {entry.error ? (
-                <div className="col-span-2 mt-2 rounded border border-red-500/30 bg-red-500/5 p-3">
-                  <p className="text-xs font-semibold text-red-700 dark:text-red-400">
+                <div className="col-span-2 mt-2 rounded border border-destructive/30 bg-destructive/5 p-3">
+                  <p className="text-xs font-semibold text-destructive">
                     {entry.error.code ?? 'Error'}: {entry.error.message}
                   </p>
                   {entry.error.stack ? (
-                    <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-red-700/80 dark:text-red-300/80">
+                    <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-destructive/80">
                       {entry.error.stack}
                     </pre>
                   ) : null}
@@ -260,7 +253,7 @@ export function LogsDetailPanel({
 function DetailRow({ label, value, mono }: OverviewRow) {
   return (
     <>
-      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd
         className={cn('truncate text-[13px] text-foreground/90', mono && MONO_NUMERIC)}
         title={value === null || value === undefined ? undefined : String(value)}

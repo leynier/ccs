@@ -35,8 +35,11 @@ export function LocalProxyCard({
       <div className="space-y-3 p-4 rounded-lg border bg-muted/30">
         {/* Port */}
         <div className="flex items-center gap-2">
-          <label className="text-sm text-muted-foreground">{t('settingsProxy.port')}</label>
+          <label htmlFor="local-proxy-port" className="text-sm text-muted-foreground">
+            {t('settingsProxy.port')}
+          </label>
           <Input
+            id="local-proxy-port"
             type="text"
             inputMode="numeric"
             value={displayLocalPort}
@@ -55,6 +58,7 @@ export function LocalProxyCard({
             <p className="text-xs text-muted-foreground">{t('settingsProxy.localAutoStartDesc')}</p>
           </div>
           <Switch
+            aria-label={t('settingsProxy.autoStart')}
             checked={localConfig.auto_start ?? true}
             onCheckedChange={(checked) =>
               onSaveConfig({ local: { ...localConfig, auto_start: checked } })

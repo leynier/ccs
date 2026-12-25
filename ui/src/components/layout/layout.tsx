@@ -1,23 +1,16 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { readStoredSidebarOpen } from '@/hooks/use-sidebar';
 import { AppSidebar } from './app-sidebar';
-import { ThemeToggle } from './theme-toggle';
-import { PrivacyToggle } from '@/components/shared/privacy-toggle';
-import { GitHubLink } from '@/components/shared/github-link';
-import { DocsLink } from '@/components/shared/docs-link';
-import { ConnectionIndicator } from '@/components/shared/connection-indicator';
 import { ErrorBoundary } from '@/components/shared/error-boundary';
 import { LocalhostDisclaimer } from '@/components/shared/localhost-disclaimer';
 import { WebSocketProvider } from '@/providers/websocket-provider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClaudeKitBadge } from '@/components/shared/claudekit-badge';
-import { CcsBarButton } from '@/components/shared/ccs-bar-button';
-import { SponsorButton } from '@/components/shared/sponsor-button';
 import { ProjectSelectionDialog } from '@/components/shared/project-selection-dialog';
 import { DeviceCodeDialog } from '@/components/shared/device-code-dialog';
-import { UserMenu } from '@/components/auth/user-menu';
-import { LanguageSwitcher } from './language-switcher';
+import { Topbar } from './topbar';
 import { useProjectSelection } from '@/hooks/use-project-selection';
 import { useDeviceCode } from '@/hooks/use-device-code';
 import { storeLastRoute } from '@/lib/last-route';
@@ -33,6 +26,7 @@ function PageLoader() {
 
 function LayoutShell() {
   const location = useLocation();
+  const { t } = useTranslation();
   const { isOpen, prompt, onSelect, onClose } = useProjectSelection();
   const deviceCode = useDeviceCode();
 
@@ -41,34 +35,25 @@ function LayoutShell() {
   }, [location.pathname, location.search, location.hash]);
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={readStoredSidebarOpen()}>
       <AppSidebar />
-      <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-background">
-        <header className="flex h-14 items-center justify-between px-6 border-b shrink-0 bg-background shadow-sm z-20">
-          <div className="flex items-center gap-3">
-            <ClaudeKitBadge />
-            <CcsBarButton />
-            <SponsorButton />
-          </div>
-          <div className="flex items-center gap-2">
-            <ConnectionIndicator />
-            <LanguageSwitcher />
-            <DocsLink />
-            <GitHubLink />
-            <PrivacyToggle />
-            <ThemeToggle />
-            <UserMenu />
-          </div>
-        </header>
-        <div className="flex-1 overflow-auto min-h-0">
-          <ErrorBoundary>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        >
+          {t('shell.skipToContent')}
+        </a>
+        <Topbar />
+        <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none">
+          <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Outlet />
             </Suspense>
           </ErrorBoundary>
-        </div>
+        </main>
         <LocalhostDisclaimer />
-      </main>
+      </div>
 
       {/* Global project selection dialog for OAuth flows */}
       {prompt && (

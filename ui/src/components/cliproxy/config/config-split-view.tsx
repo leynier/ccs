@@ -83,7 +83,7 @@ export function ConfigSplitView() {
         <div className="flex items-center gap-2">
           <span className="font-medium text-sm">{selectedFile}</span>
           {isDirty && isEditingConfig && (
-            <span className="text-xs text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">
+            <span className="text-xs text-warning bg-warning/10 px-1.5 py-0.5 rounded">
               {t('cliproxyConfig.modified')}
             </span>
           )}

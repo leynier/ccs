@@ -98,27 +98,27 @@ export function EditAccountSharedResourcesDialog({
           </div>
 
           <div className="space-y-3">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-[11px] font-medium text-muted-foreground">
               {t('editAccountSharedResources.implicationTitle')}
             </p>
 
             {resourceMode === 'shared' ? (
-              <Alert className="border-emerald-500/20 bg-emerald-500/5">
-                <Box className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <AlertTitle className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <Alert className="border-success/20 bg-success/5">
+                <Box className="h-4 w-4 text-success" />
+                <AlertTitle className="text-xs font-semibold text-success">
                   {t('editAccountSharedResources.sharedOption')}
                 </AlertTitle>
-                <AlertDescription className="text-xs text-emerald-700/80 dark:text-emerald-400/80">
+                <AlertDescription className="text-xs text-success/80">
                   {t('editAccountSharedResources.sharedImplication')}
                 </AlertDescription>
               </Alert>
             ) : (
-              <Alert className="border-amber-500/20 bg-amber-500/5">
-                <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                <AlertTitle className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+              <Alert className="border-warning/20 bg-warning/5">
+                <ShieldCheck className="h-4 w-4 text-warning" />
+                <AlertTitle className="text-xs font-semibold">
                   {t('editAccountSharedResources.profileLocalOption')}
                 </AlertTitle>
-                <AlertDescription className="text-xs text-amber-700/80 dark:text-amber-400/80">
+                <AlertDescription className="text-xs text-muted-foreground">
                   {t('editAccountSharedResources.profileLocalImplication')}
                 </AlertDescription>
               </Alert>

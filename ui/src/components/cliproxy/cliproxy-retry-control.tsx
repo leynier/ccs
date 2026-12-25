@@ -23,10 +23,10 @@ export function CliproxyRetryControl() {
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5">
         <div className="min-w-0">
-          <div className="text-[10px] font-medium text-foreground">
+          <div className="text-[11px] font-medium text-foreground">
             {t('routingGuidance.retryTitle')}
           </div>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="text-[11px] text-muted-foreground">
             {t('routingGuidance.retryHint')}
             {retryQuery.data ? ` · ${retryQuery.data.source} · ${retryQuery.data.target}` : ''}
           </div>
@@ -45,7 +45,7 @@ export function CliproxyRetryControl() {
         />
       </div>
       {statusMessage ? (
-        <div className="rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5 text-[10px] text-muted-foreground">
+        <div className="rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5 text-[11px] text-muted-foreground">
           {statusMessage}
         </div>
       ) : null}
@@ -89,24 +89,24 @@ function RetryInputs({ requestRetry, maxRetryInterval, disabled, onUpdate }: Ret
         <input
           aria-label={t('routingGuidance.requestRetryLabel')}
           inputMode="numeric"
-          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[10px] text-foreground"
+          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
           value={requestRetryInput}
           onChange={(event) => setRequestRetryInput(event.target.value)}
           onBlur={handleBlur}
           disabled={disabled}
         />
-        <span className="text-[10px] text-muted-foreground">/</span>
+        <span className="text-[11px] text-muted-foreground">/</span>
         <input
           aria-label={t('routingGuidance.maxRetryIntervalLabel')}
           inputMode="numeric"
-          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[10px] text-foreground"
+          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
           value={maxRetryIntervalInput}
           onChange={(event) => setMaxRetryIntervalInput(event.target.value)}
           onBlur={handleBlur}
           disabled={disabled}
         />
       </div>
-      {fieldError ? <div className="text-[10px] text-destructive">{fieldError}</div> : null}
+      {fieldError ? <div className="text-[11px] text-destructive">{fieldError}</div> : null}
     </div>
   );
 }

@@ -51,10 +51,10 @@ export function RawEditorSection({
           </div>
         )}
         {isRawJsonValid && hasMissingFields && (
-          <div className="mb-2 px-3 py-2 bg-warning/10 text-warning-foreground text-sm rounded-md flex items-start gap-2 mx-6 mt-4 shrink-0 border border-warning/20">
-            <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-500 shrink-0" />
+          <div className="mb-2 px-3 py-2 bg-warning/10 text-foreground text-sm rounded-md flex items-start gap-2 mx-6 mt-4 shrink-0 border border-warning/20">
+            <AlertTriangle className="w-4 h-4 mt-0.5 text-warning shrink-0" />
             <div>
-              <span className="font-medium text-amber-600 dark:text-amber-400">
+              <span className="font-medium text-warning">
                 {/* TODO i18n: missing key for 'Missing required fields:' */}
                 Missing required fields:
               </span>{' '}

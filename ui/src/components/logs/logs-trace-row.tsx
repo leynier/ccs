@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { ChevronDown, ChevronRight, GitBranch } from 'lucide-react';
 import type { LogsEntry, LogsLevel } from '@/lib/api-client';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { deriveStageHint } from './derive-trace-groups';
 import { LogLevelBadge } from './log-level-badge';
@@ -48,6 +49,9 @@ function LogsTraceRowImpl({
   onToggle,
   onSelect,
 }: LogsTraceRowProps) {
+  const { t } = useTranslation();
+  // The most severe step explains the trace; otherwise its first step names it.
+  const lead = group.children.find((child) => child.level === group.maxLevel) ?? group.children[0];
   const Chevron = isExpanded ? ChevronDown : ChevronRight;
   return (
     <div role="rowgroup" className="border-b border-border/50">
@@ -70,7 +74,7 @@ function LogsTraceRowImpl({
         <span
           role="cell"
           className={cn(
-            'w-[88px] shrink-0 truncate text-[12px] text-muted-foreground',
+            'w-[64px] shrink-0 truncate text-[12px] text-muted-foreground',
             MONO_NUMERIC
           )}
         >
@@ -81,18 +85,21 @@ function LogsTraceRowImpl({
         </span>
         <span
           role="cell"
-          className="flex w-[120px] shrink-0 items-center gap-1.5 truncate text-[12px] font-medium text-foreground/80"
+          className="hidden w-[104px] shrink-0 items-center gap-1.5 truncate @[640px]:flex text-[12px] font-medium text-foreground/80"
         >
           <GitBranch className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
           {group.module}
         </span>
         <span role="cell" className="min-w-0 flex-1 truncate text-[13px] text-foreground/90">
-          <span className="text-muted-foreground">trace · {group.children.length} stages</span>
+          {lead?.error?.message ?? lead?.message}
+          <span className="ml-2 text-xs text-muted-foreground">
+            {t('logsPage.steps', { count: group.children.length })}
+          </span>
         </span>
         <span
           role="cell"
           className={cn(
-            'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground sm:inline-block',
+            'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground @[480px]:inline-block',
             MONO_NUMERIC
           )}
         >
@@ -101,7 +108,7 @@ function LogsTraceRowImpl({
         <span
           role="cell"
           className={cn(
-            'hidden w-[100px] shrink-0 truncate text-right text-[12px] text-muted-foreground lg:inline-block',
+            'hidden w-[100px] shrink-0 truncate text-right text-[12px] text-muted-foreground @[820px]:inline-block',
             MONO_NUMERIC
           )}
         >

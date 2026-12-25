@@ -1,17 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { render, screen } from '@tests/setup/test-utils';
+import { render, screen, userEvent } from '@tests/setup/test-utils';
 
 const mocks = vi.hoisted(() => ({
-  useSettingsTab: vi.fn(),
   useRawConfig: vi.fn(),
-  setActiveTab: vi.fn(),
   fetchRawConfig: vi.fn(),
   copyToClipboard: vi.fn(),
 }));
 
 vi.mock('@/pages/settings/hooks', () => ({
-  useSettingsTab: mocks.useSettingsTab,
   useRawConfig: mocks.useRawConfig,
 }));
 
@@ -63,14 +60,8 @@ import { SettingsPage } from '@/pages/settings';
 
 describe('SettingsPage raw config panel', () => {
   beforeEach(() => {
-    mocks.setActiveTab.mockReset();
     mocks.fetchRawConfig.mockReset();
     mocks.copyToClipboard.mockReset();
-
-    mocks.useSettingsTab.mockReturnValue({
-      activeTab: 'websearch',
-      setActiveTab: mocks.setActiveTab,
-    });
   });
 
   it('keeps the current config editor visible while raw config refreshes', async () => {
@@ -85,8 +76,12 @@ describe('SettingsPage raw config panel', () => {
 
     render(<SettingsPage />);
 
-    expect(await screen.findAllByText('WebSearch Section')).toHaveLength(2);
-    expect(screen.getByLabelText('config editor')).toHaveValue('websearch:\n  enabled: true\n');
+    // Each section mounts once; two mounted trees meant duplicate requests and ids.
+    expect(await screen.findAllByText('WebSearch Section')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'View config.yaml' }));
+    expect(await screen.findByLabelText('config editor')).toHaveValue(
+      'websearch:\n  enabled: true\n'
+    );
     expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
@@ -102,6 +97,6 @@ describe('SettingsPage raw config panel', () => {
 
     render(<SettingsPage />);
 
-    expect(await screen.findAllByText('Browser Section')).toHaveLength(2);
+    expect(await screen.findAllByText('Browser Section')).toHaveLength(1);
   });
 });

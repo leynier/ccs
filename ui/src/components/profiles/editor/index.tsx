@@ -24,6 +24,7 @@ export function ProfileEditor({
   profileTarget,
   onDelete,
   onHasChangesUpdate,
+  headerActions,
 }: ProfileEditorProps) {
   const { t } = useTranslation();
   const [localEdits, setLocalEdits] = useState<Record<string, string>>({});
@@ -292,6 +293,7 @@ export function ProfileEditor({
           refetch();
         }}
         onDelete={onDelete}
+        actions={headerActions}
         onSave={() => {
           if (isHeaderMutationPending) return;
           saveMutation.mutate();
@@ -314,8 +316,8 @@ export function ProfileEditor({
           </div>
         </div>
       ) : (
-        <div className="min-h-0 flex-1 grid grid-cols-[40%_60%] divide-x overflow-hidden">
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted/5">
+        <div className="grid min-h-0 flex-1 max-xl:auto-rows-min max-xl:overflow-y-auto xl:grid-cols-2 xl:divide-x xl:overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-col xl:overflow-hidden">
             <FriendlyUISection
               profileName={profileName}
               target={resolvedTarget}
@@ -330,8 +332,8 @@ export function ProfileEditor({
               onAddEnvVar={addNewEnvVar}
             />
           </div>
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
+          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-card max-xl:h-[32rem] max-xl:border-t">
+            <div className="flex h-10 shrink-0 items-center gap-2 border-b px-4">
               <Code2 className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium text-muted-foreground">
                 {t('rawEditorSection.rawConfig')}

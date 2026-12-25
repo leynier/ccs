@@ -8,9 +8,9 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Users, Zap, Terminal } from 'lucide-react';
 import type { PaginatedSessions } from '@/hooks/use-usage';
 import { cn } from '@/lib/utils';
+import { formatCompactNumber, formatUsd } from '@/lib/format';
 import { formatDistanceToNow } from 'date-fns';
 import { usePrivacy, PRIVACY_BLUR_CLASS } from '@/contexts/privacy-context';
 import { getProjectDisplayName } from './project-name-utils';
@@ -43,7 +43,7 @@ export function SessionStatsCard({ data, isLoading, className }: SessionStatsCar
       totalSessions,
       avgCost,
       hasPartialSample,
-      recentSessions: sessions.slice(0, 3),
+      recentSessions: sessions.slice(0, 5),
     };
   }, [data]);
 
@@ -65,9 +65,7 @@ export function SessionStatsCard({ data, isLoading, className }: SessionStatsCar
       <Card className={cn('flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0', className)}>
         <CardHeader className="px-3 py-2">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Terminal className="w-4 h-4" />
-            {/* TODO i18n: missing key for "Session Stats" */}
-            Session Stats
+            {t('analytics.sessions')}
           </CardTitle>
         </CardHeader>
         <CardContent className="px-3 pb-3 pt-0 flex-1 flex items-center justify-center">
@@ -80,96 +78,72 @@ export function SessionStatsCard({ data, isLoading, className }: SessionStatsCar
   }
 
   return (
-    <Card
-      className={cn('flex flex-col h-full min-h-0 overflow-hidden gap-0 py-0 shadow-sm', className)}
-    >
-      <CardHeader className="px-3 py-2">
-        <CardTitle className="text-base font-semibold flex items-center gap-2">
-          <Terminal className="w-4 h-4" />
-          {/* TODO i18n: missing key for "Session Stats" */}
-          Session Stats
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-3 pb-3 pt-0 flex-1 min-h-0 flex flex-col gap-3">
-        {/* Key Metrics Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          {/* Total Sessions */}
-          <div className="p-2 rounded-md bg-muted/50 border text-center">
-            <div className="flex items-center justify-center gap-1.5 text-blue-600 dark:text-blue-400">
-              <Users className="w-4 h-4" />
-              <span className="text-xl font-bold">{stats.displayedSessions}</span>
-            </div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+    <section aria-labelledby="session-stats" className={cn('rounded-lg border bg-card', className)}>
+      <h2 id="session-stats" className="border-b px-4 py-3 text-base font-semibold">
+        {t('analytics.sessions')}
+      </h2>
+      <div className="space-y-4 px-4 py-3">
+        <dl className="grid grid-cols-2 gap-4">
+          <div>
+            <dt className="text-xs text-muted-foreground">
               {stats.hasPartialSample ? 'Sampled Sessions' : 'Total Sessions'}
-            </p>
+            </dt>
+            <dd className="text-2xl font-semibold leading-tight">{stats.displayedSessions}</dd>
             {stats.hasPartialSample && (
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                {stats.totalSessions} total
-              </p>
+              <dd className="text-xs text-muted-foreground">{stats.totalSessions} total</dd>
             )}
           </div>
-
-          {/* Avg Cost */}
-          <div className="p-2 rounded-md bg-muted/50 border text-center">
-            <div className="flex items-center justify-center gap-1.5 text-green-600 dark:text-green-400">
-              <Zap className="w-4 h-4" />
-              <span className={cn('text-xl font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
-                ${stats.avgCost.toFixed(2)}
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+          <div>
+            <dt className="text-xs text-muted-foreground">
               {stats.hasPartialSample ? 'Recent Avg Cost' : 'Avg Cost/Session'}
-            </p>
+            </dt>
+            <dd
+              className={cn(
+                'text-2xl font-semibold leading-tight',
+                privacyMode && PRIVACY_BLUR_CLASS
+              )}
+            >
+              {formatUsd(stats.avgCost)}
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        {/* Recent Activity List */}
-        <div className="flex-1 min-h-0 space-y-2">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground font-medium mb-1">
-            <Clock className="w-3 h-3" />
-            {/* TODO i18n: missing key for "Recent Activity" */}
-            Recent Activity
-          </div>
-          <div className="space-y-1.5 max-h-full overflow-y-auto pr-1">
-            {stats.recentSessions.map((session) => (
-              <div
-                key={session.sessionId}
-                className="flex items-center justify-between text-xs p-1.5 rounded bg-muted/30 hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium truncate" title={session.projectPath}>
-                      {getProjectDisplayName(session.projectPath)}
-                    </span>
-                    {(session.target ?? 'claude') !== 'claude' && (
-                      <span className="shrink-0 px-1 py-0 text-[9px] font-medium rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 uppercase">
-                        {session.target}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    {formatDistanceToNow(new Date(session.lastActivity), { addSuffix: true })}
+        <ul className="divide-y border-t">
+          {stats.recentSessions.map((session) => (
+            <li key={session.sessionId} className="flex items-center gap-3 py-2 text-xs">
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5">
+                  <span className="truncate font-medium" title={session.projectPath}>
+                    {getProjectDisplayName(session.projectPath)}
                   </span>
-                </div>
-                <div className={cn('text-right shrink-0 ml-2', privacyMode && PRIVACY_BLUR_CLASS)}>
-                  <div className="font-mono">${session.cost.toFixed(2)}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {formatCompact(session.tokens ?? session.inputTokens + session.outputTokens)}{' '}
-                    toks
-                  </div>
-                </div>
+                  {(session.target ?? 'claude') !== 'claude' && (
+                    <span className="shrink-0 rounded bg-muted px-1 text-[11px] text-muted-foreground">
+                      {session.target}
+                    </span>
+                  )}
+                </p>
+                <p className="text-muted-foreground">
+                  {formatDistanceToNow(new Date(session.lastActivity), { addSuffix: true })}
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+              <div
+                className={cn(
+                  'shrink-0 text-right tabular-nums',
+                  privacyMode && PRIVACY_BLUR_CLASS
+                )}
+              >
+                <p className="font-medium">{formatUsd(session.cost)}</p>
+                <p className="text-muted-foreground">
+                  {formatCompactNumber(
+                    session.tokens ?? session.inputTokens + session.outputTokens
+                  )}{' '}
+                  toks
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
-}
-
-function formatCompact(num: number): string {
-  if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(1)}B`;
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
-  return num.toString();
 }

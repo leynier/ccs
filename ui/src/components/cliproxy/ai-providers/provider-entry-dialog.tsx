@@ -245,7 +245,7 @@ function ChecklistCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border bg-background/80 p-4">
+    <div className="rounded-lg border bg-background/80 p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
         {icon}
         {title}
@@ -342,7 +342,7 @@ export function ProviderEntryDialog({
           <div className="border-b bg-muted/20 px-6 py-5">
             <DialogHeader className="gap-4 text-left">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-background">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-background">
                   <ProviderLogo provider={getAiProviderFamilyVisual(family)} size="md" />
                 </div>
                 <div className="min-w-0">
@@ -350,7 +350,7 @@ export function ProviderEntryDialog({
                     <DialogTitle>
                       {isEditing ? `Edit ${guide.familyName}` : `Set up ${guide.familyName}`}
                     </DialogTitle>
-                    <Badge variant="outline" className="uppercase text-[11px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {supportsOpenAiCompat ? 'connector' : 'api-key'}
                     </Badge>
                   </div>
@@ -374,7 +374,7 @@ export function ProviderEntryDialog({
               </div>
 
               {secretHelper ? (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+                <div className="rounded-lg border border-warning/35 bg-warning/10 px-3 py-2 text-xs leading-5 text-foreground">
                   {secretHelper}
                 </div>
               ) : null}
@@ -483,7 +483,7 @@ export function ProviderEntryDialog({
             </section>
 
             <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-              <div className="rounded-xl border">
+              <div className="rounded-lg border">
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"

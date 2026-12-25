@@ -47,7 +47,7 @@ export function ProfileRoutingPanel({
       meta={
         <Badge
           variant="outline"
-          className="border-amber-500/25 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-200"
+          className="border-warning/25 bg-warning/10 text-[11px] text-warning"
         >
           Advanced
         </Badge>
@@ -93,7 +93,7 @@ export function ProfileRoutingPanel({
           {mappingDrafts.length === 0 ? (
             <div
               className={cn(
-                'rounded-[18px] border border-dashed px-3.5 py-3.5 text-sm text-muted-foreground',
+                'rounded-lg border border-dashed px-3.5 py-3.5 text-sm text-muted-foreground',
                 getInsetPanelClass('slate')
               )}
             >
@@ -102,10 +102,7 @@ export function ProfileRoutingPanel({
           ) : (
             <div className="space-y-2">
               {mappingDrafts.map((row) => (
-                <div
-                  key={row.id}
-                  className="rounded-[18px] border border-slate-400/20 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(248,250,252,0.52))] p-3 shadow-sm dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.84),rgba(15,23,42,0.56))]"
-                >
+                <div key={row.id} className="rounded-lg border border-border p-3 shadow-sm ">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-[11px] leading-4 text-muted-foreground">
                       <span>
@@ -114,7 +111,7 @@ export function ProfileRoutingPanel({
                         })}
                       </span>
                       {!(row.profileName.trim() && row.backendId) && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[11px]">
                           Draft
                         </Badge>
                       )}
@@ -144,7 +141,7 @@ export function ProfileRoutingPanel({
                       placeholder={t('imageAnalysisSection.profileOrVariantName', {
                         defaultValue: 'Profile or variant name',
                       })}
-                      className="h-10 border-slate-400/15 bg-background/88 text-base"
+                      className="h-10 border-border bg-background/88 text-base"
                       onChange={(event) => {
                         onUpdateMappingRow(row.id, { profileName: event.target.value });
                       }}
@@ -174,7 +171,7 @@ export function ProfileRoutingPanel({
                         void onCommitMappingDrafts(nextMappingDrafts);
                       }}
                     >
-                      <SelectTrigger className="h-10 border-slate-400/15 bg-background/88">
+                      <SelectTrigger className="h-10 border-border bg-background/88">
                         <SelectValue
                           placeholder={t('settingsPage.thinkingSection.configureModelFirst')}
                         />
@@ -202,7 +199,7 @@ export function ProfileRoutingPanel({
       ) : (
         <div
           className={cn(
-            'rounded-[18px] border border-dashed px-3.5 py-3 text-sm text-muted-foreground',
+            'rounded-lg border border-dashed px-3.5 py-3 text-sm text-muted-foreground',
             getInsetPanelClass('slate')
           )}
         >

@@ -2,6 +2,7 @@
  * Types for Profile Editor
  */
 
+import type { ReactNode } from 'react';
 import type { CliTarget, CliproxyBridgeMetadata, ImageAnalysisStatus } from '@/lib/api-client';
 
 export interface Settings {
@@ -25,4 +26,5 @@ export interface ProfileEditorProps {
   profileTarget?: CliTarget;
   onDelete?: () => void;
   onHasChangesUpdate?: (hasChanges: boolean) => void;
+  headerActions?: ReactNode;
 }

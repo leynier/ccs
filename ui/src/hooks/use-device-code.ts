@@ -6,6 +6,7 @@
  * (GitHub Copilot, Qwen, Kiro, etc.)
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -115,10 +116,9 @@ export function useDeviceCode() {
 
   const handleCopyCode = useCallback(async () => {
     if (state.prompt?.userCode) {
-      try {
-        await navigator.clipboard.writeText(state.prompt.userCode);
+      if (await copyToClipboard(state.prompt.userCode)) {
         toast.success(t('toasts.codeCopied'));
-      } catch {
+      } else {
         toast.error(t('toasts.failedCopy'));
       }
     }

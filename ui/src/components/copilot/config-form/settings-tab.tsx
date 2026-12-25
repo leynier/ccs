@@ -139,7 +139,7 @@ export function SettingsTab({
                 <Label htmlFor="wait-on-limit" className="text-xs">
                   {t('copilotSettings.waitOnRateLimit')}
                 </Label>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {t('copilotSettings.waitOnRateLimitDesc')}
                 </p>
               </div>
@@ -162,7 +162,7 @@ export function SettingsTab({
                 <Label htmlFor="auto-start" className="text-xs">
                   {t('copilotSettings.autoStartDaemon')}
                 </Label>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {t('copilotSettings.autoStartDaemonDesc')}
                 </p>
               </div>

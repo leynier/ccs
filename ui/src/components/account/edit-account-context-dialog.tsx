@@ -157,7 +157,7 @@ export function EditAccountContextDialog({
               <Label className="text-sm font-semibold">{t('editAccountContext.syncMode')}</Label>
             </div>
             <div
-              className="flex p-0.5 bg-muted/60 hover:bg-muted/80 transition-colors rounded-xl border border-border/40 w-full"
+              className="flex p-0.5 bg-muted/60 hover:bg-muted/80 transition-colors rounded-lg border border-border/40 w-full"
               role="radiogroup"
               aria-label={t('editAccountContext.syncMode')}
             >
@@ -172,7 +172,7 @@ export function EditAccountContextDialog({
                 }
                 className={`flex-1 flex justify-center items-center gap-2 px-3 py-1.5 rounded-[10px] text-sm font-medium transition-all duration-200 overflow-hidden ${
                   mode === 'isolated'
-                    ? 'bg-background text-blue-600 dark:text-blue-400 shadow-sm ring-1 ring-border/50'
+                    ? 'bg-background text-muted-foreground shadow-sm ring-1 ring-border/50'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 }`}
               >
@@ -190,7 +190,7 @@ export function EditAccountContextDialog({
                 }
                 className={`flex-1 flex justify-center items-center gap-2 px-3 py-1.5 rounded-[10px] text-sm font-medium transition-all duration-200 overflow-hidden ${
                   mode === 'shared'
-                    ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-sm ring-1 ring-border/50'
+                    ? 'bg-background text-success shadow-sm ring-1 ring-border/50'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 }`}
               >
@@ -232,7 +232,7 @@ export function EditAccountContextDialog({
                 </Label>
               </div>
               <div
-                className="flex p-0.5 bg-muted/60 hover:bg-muted/80 transition-colors rounded-xl border border-border/40 w-full"
+                className="flex p-0.5 bg-muted/60 hover:bg-muted/80 transition-colors rounded-lg border border-border/40 w-full"
                 role="radiogroup"
                 aria-label={t('editAccountContext.continuityDepth')}
               >
@@ -252,7 +252,7 @@ export function EditAccountContextDialog({
                   }
                   className={`flex-1 flex justify-center items-center gap-2 px-3 py-1.5 rounded-[10px] text-sm font-medium transition-all duration-200 overflow-hidden ${
                     continuityMode === 'standard'
-                      ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-sm ring-1 ring-border/50'
+                      ? 'bg-background text-success shadow-sm ring-1 ring-border/50'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                 >
@@ -275,7 +275,7 @@ export function EditAccountContextDialog({
                   }
                   className={`flex-1 flex justify-center items-center gap-2 px-3 py-1.5 rounded-[10px] text-sm font-medium transition-all duration-200 overflow-hidden ${
                     continuityMode === 'deeper'
-                      ? 'bg-background text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-border/50'
+                      ? 'bg-background text-muted-foreground shadow-sm ring-1 ring-border/50'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                 >
@@ -296,7 +296,7 @@ export function EditAccountContextDialog({
           </p>
 
           {showPlainLaneMismatch && (
-            <div className="rounded-[14px] border border-amber-200 bg-amber-50/50 p-4 text-xs shadow-sm dark:border-amber-900/40 dark:bg-amber-900/10">
+            <div className="rounded-lg border border-warning/35 bg-warning/10 p-4 text-xs shadow-sm">
               <div className="space-y-2">
                 <p className="font-medium text-foreground">
                   {t('continuityOverview.plainLaneTitle')}
@@ -330,17 +330,17 @@ export function EditAccountContextDialog({
           )}
 
           <div
-            className={`rounded-[14px] border p-4 text-xs shadow-sm transition-colors ${mode === 'isolated' ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-900/10 dark:border-blue-800/40' : 'bg-muted/40 border-border/60'}`}
+            className={`rounded-lg border p-4 text-xs shadow-sm transition-colors ${mode === 'isolated' ? 'bg-muted border-border' : 'bg-muted/40 border-border/60'}`}
           >
             <div className="flex items-start gap-3">
               {mode === 'isolated' ? (
-                <ShieldAlert className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                <ShieldAlert className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
               ) : (
                 <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
               )}
               <div className="space-y-1.5 flex-1 text-muted-foreground leading-relaxed">
                 {mode === 'isolated' ? (
-                  <p className="text-foreground font-medium selection:bg-blue-200">
+                  <p className="text-foreground font-medium selection:bg-muted">
                     {t('editAccountContext.isolatedImplication')}
                   </p>
                 ) : (
@@ -360,7 +360,7 @@ export function EditAccountContextDialog({
                             count: sameGroupDeeperPeerCount,
                           })
                         ) : (
-                          <span className="text-amber-600 dark:text-amber-500">
+                          <span className="text-warning">
                             {t('editAccountContext.deeperNeedsPeers')}
                           </span>
                         )}
@@ -369,7 +369,7 @@ export function EditAccountContextDialog({
                   </>
                 )}
                 <p
-                  className={`pt-1.5 text-[11px] ${mode === 'isolated' ? 'text-blue-700/70 dark:text-blue-300/60' : 'text-muted-foreground/70'}`}
+                  className={`pt-1.5 text-[11px] ${mode === 'isolated' ? 'text-muted-foreground' : 'text-muted-foreground'}`}
                 >
                   {t('editAccountContext.resumeOriginalWarning')}
                 </p>

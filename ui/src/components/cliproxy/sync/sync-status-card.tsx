@@ -59,7 +59,7 @@ export function SyncStatusCard() {
               className={cn(
                 'gap-1.5',
                 isConfigured
-                  ? 'bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30'
+                  ? 'bg-success/20 text-success border-success/30'
                   : 'bg-muted text-muted-foreground'
               )}
             >
@@ -81,7 +81,7 @@ export function SyncStatusCard() {
             </p>
           )}
 
-          {status?.error && <p className="text-xs text-red-500">{status.error}</p>}
+          {status?.error && <p className="text-xs text-destructive">{status.error}</p>}
 
           <div className="flex gap-2">
             <Button

@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  HeaderMetricCard,
   ResourcePoliciesPanel,
   SharedItemsSidebar,
   SharedMarkdownDetailPanel,
@@ -104,17 +102,10 @@ export function SharedPage() {
       count: summary?.settings ? 1 : 0,
     },
   ];
-  const totalSharedItems = summary?.total ?? 0;
   const settingsCount = summary?.settings ? 1 : 0;
   const currentItemCount = activeTab === 'settings' ? settingsCount : allItems.length;
   const currentVisibleCount = activeTab === 'settings' ? settingsCount : filteredItems.length;
   const showListStatus = activeTab === 'settings' || (!isLoading && !isError);
-  const detailModeLabel =
-    activeTab === 'plugins'
-      ? t('sharedPage.registryDetail')
-      : activeTab === 'settings'
-        ? t('sharedPage.maskedSettingsDetail')
-        : t('sharedPage.markdownDetail');
   const emptyStateMessage =
     activeTab === 'plugins'
       ? t('sharedPage.noPluginsFound')
@@ -146,14 +137,9 @@ export function SharedPage() {
 
   return (
     <div className="h-full overflow-auto lg:overflow-hidden flex flex-col">
-      <div className="p-6 pb-4 space-y-3">
+      <div className="space-y-3 p-4 sm:p-6 sm:pb-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
-            <div>
-              <h1 className="text-2xl font-bold">{t('sharedPage.title')}</h1>
-              <p className="text-muted-foreground">{t('sharedPage.subtitle')}</p>
-            </div>
-
             <Tabs
               value={activeTab}
               onValueChange={(nextTab) => {
@@ -174,23 +160,6 @@ export function SharedPage() {
               </TabsList>
             </Tabs>
           </div>
-
-          <div className="flex flex-col gap-2 lg:items-end">
-            <div className="grid w-full gap-2 sm:w-auto sm:min-w-[340px] sm:grid-cols-3">
-              <HeaderMetricCard label={t('sharedPage.totalShared')} value={totalSharedItems} />
-              <HeaderMetricCard label={tabLabels[activeTab]} value={currentItemCount} />
-              <HeaderMetricCard label={t('sharedPage.visible')} value={currentVisibleCount} />
-            </div>
-
-            <div className="flex items-center gap-2 text-xs">
-              <Badge variant="secondary">{detailModeLabel}</Badge>
-              {activeQuery ? (
-                <Badge variant="outline">
-                  {t('sharedPage.filterPrefix')} {activeQuery}
-                </Badge>
-              ) : null}
-            </div>
-          </div>
         </div>
 
         {summary && !summary.symlinkStatus.valid && (
@@ -198,8 +167,7 @@ export function SharedPage() {
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>{t('sharedPage.configurationRequired')}</AlertTitle>
             <AlertDescription>
-              {/* TODO i18n: missing key for "Run `ccs sync` to configure." */}
-              {summary.symlinkStatus.message}. Run `ccs sync` to configure.
+              {summary.symlinkStatus.message}. {t('sharedPage.runSync')}
             </AlertDescription>
           </Alert>
         )}
@@ -235,8 +203,8 @@ export function SharedPage() {
         ) : null}
       </div>
 
-      <div className="px-6 pb-6 lg:flex-1 lg:min-h-0">
-        <div className="rounded-lg border overflow-hidden bg-background lg:h-full">
+      <div className="px-4 pb-4 sm:px-6 sm:pb-6 lg:flex-1 lg:min-h-0">
+        <div className="rounded-lg border overflow-hidden bg-card lg:h-full">
           <div className="grid lg:h-full lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
             <SharedItemsSidebar
               activeTab={activeTab}

@@ -30,13 +30,13 @@ const EMPTY_DRAFTS: TokenDrafts = {
 
 function getSummaryClasses(state: 'ready' | 'needs_setup' | 'limited'): string {
   if (state === 'ready') {
-    return 'border-green-200 bg-green-50 text-green-900 dark:border-green-900/60 dark:bg-green-950/40 dark:text-green-100';
+    return 'border-success/35 bg-success/10 text-success';
   }
   if (state === 'limited') {
-    return 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100';
+    return 'border-warning/35 bg-warning/10 text-warning';
   }
 
-  return 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100';
+  return 'border-border bg-muted text-muted-foreground';
 }
 
 function getSetupBadgeVariant(state: string): 'default' | 'secondary' | 'destructive' | 'outline' {
@@ -159,7 +159,7 @@ export default function ChannelsSection() {
   return (
     <>
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-2 opacity-0'
@@ -172,15 +172,15 @@ export default function ChannelsSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 rounded-md border border-success/35 bg-success/10 px-3 py-2 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{success}</span>
           </div>
         )}
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="space-y-6 p-5">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <MessageSquare className="h-5 w-5 text-primary" />
             <div className="space-y-1">
@@ -201,7 +201,7 @@ export default function ChannelsSection() {
           </div>
 
           {status && (
-            <div className={`rounded-xl border p-4 ${getSummaryClasses(status.summary.state)}`}>
+            <div className={`rounded-lg border p-4 ${getSummaryClasses(status.summary.state)}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -373,7 +373,7 @@ export default function ChannelsSection() {
               const tokenDraft = tokenDrafts[channel.id];
 
               return (
-                <div key={channel.id} className="rounded-lg border p-4 space-y-4">
+                <div key={channel.id} className="rounded-lg border bg-card p-4 space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <Label className="text-base font-medium">{channel.displayName}</Label>
@@ -387,6 +387,7 @@ export default function ChannelsSection() {
                         {channel.setup.label}
                       </Badge>
                       <Switch
+                        aria-label={t('settings.enableItem', { name: channel.displayName })}
                         checked={enabled}
                         disabled={saving || (Boolean(channel.unavailableReason) && !enabled)}
                         onCheckedChange={(checked) => void toggleChannel(channel.id, checked)}
@@ -429,6 +430,7 @@ export default function ChannelsSection() {
                       )}
                       <Input
                         type="password"
+                        aria-label={t('settings.tokenFor', { name: channel.displayName })}
                         value={tokenDraft}
                         onChange={(event) => updateTokenDraft(channel.id, event.target.value)}
                         placeholder={
@@ -513,7 +515,7 @@ export default function ChannelsSection() {
           <div className="rounded-lg border p-4">
             <div className="flex items-start justify-between gap-4 rounded-lg bg-muted/30 p-4">
               <div className="flex gap-3">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <div>
                   <Label className="text-sm font-medium">
                     {t('profileEditorSections.skipPermissionPrompts')}
@@ -527,6 +529,7 @@ export default function ChannelsSection() {
                 </div>
               </div>
               <Switch
+                aria-label={t('profileEditorSections.skipPermissionPrompts')}
                 checked={config.unattended}
                 disabled={saving}
                 onCheckedChange={(checked) =>

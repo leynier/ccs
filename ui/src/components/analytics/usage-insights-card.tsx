@@ -24,26 +24,26 @@ const ANOMALY_CONFIG: Record<
 > = {
   high_input: {
     icon: Zap,
-    color: 'text-amber-600 dark:text-amber-400',
-    bgColor: 'bg-amber-100 dark:bg-amber-900/20',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     label: 'High Input Volume',
   },
   high_io_ratio: {
     icon: Gauge,
-    color: 'text-orange-600 dark:text-orange-400',
-    bgColor: 'bg-orange-100 dark:bg-orange-900/20',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     label: 'High I/O Ratio',
   },
   cost_spike: {
     icon: DollarSign,
-    color: 'text-red-600 dark:text-red-400',
-    bgColor: 'bg-red-100 dark:bg-red-900/20',
+    color: 'text-destructive',
+    bgColor: 'bg-destructive/10',
     label: 'Cost Spike Detected',
   },
   high_cache_read: {
     icon: Database,
-    color: 'text-cyan-600 dark:text-cyan-400',
-    bgColor: 'bg-cyan-100 dark:bg-cyan-900/20',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted',
     label: 'Heavy Cache Usage',
   },
 };
@@ -90,8 +90,8 @@ export function UsageInsightsCard({
         className={cn('flex flex-col h-full border-none shadow-none bg-transparent', className)}
       >
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-muted-foreground min-h-[200px]">
-          <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/20 flex items-center justify-center mb-3 ring-4 ring-green-50 dark:ring-green-900/10">
-            <CheckCircle2 className="w-6 h-6 text-green-600 dark:text-green-400" />
+          <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center mb-3 ring-4 ring-success/35">
+            <CheckCircle2 className="w-6 h-6 text-success" />
           </div>
           <h3 className="font-medium text-foreground text-sm">
             {t('healthCard.allSystemsNominal')}
@@ -108,12 +108,12 @@ export function UsageInsightsCard({
     <Card className={cn('flex flex-col h-full border-none shadow-none bg-transparent', className)}>
       <div className="px-1 py-2 flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 text-amber-500" />
+          <Lightbulb className="w-4 h-4 text-warning" />
           <h3 className="font-semibold text-sm">{t('analyticsCards.usageInsights')}</h3>
         </div>
         <Badge
           variant="outline"
-          className="h-5 px-2 text-[10px] font-medium border-amber-200 bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-400"
+          className="h-5 px-2 text-[11px] font-medium border-warning/35 bg-warning/10 text-warning"
         >
           {summary.totalAnomalies}{' '}
           {/* TODO i18n: missing key for singular/plural "Alert"/"Alerts" */}{' '}
@@ -145,7 +145,7 @@ export function UsageInsightsCard({
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-medium text-sm text-foreground/90">{config.label}</p>
-                      <span className="text-[10px] text-muted-foreground tabular-nums opacity-60 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[11px] text-muted-foreground tabular-nums opacity-60 group-hover:opacity-100 transition-opacity">
                         {anomaly.date}
                       </span>
                     </div>
@@ -158,7 +158,7 @@ export function UsageInsightsCard({
                       <div className="pt-1.5">
                         <Badge
                           variant="secondary"
-                          className="text-[10px] px-1.5 py-0 h-5 font-mono bg-muted/50 text-muted-foreground group-hover:bg-background group-hover:text-foreground transition-colors"
+                          className="text-[11px] px-1.5 py-0 h-5 font-mono bg-muted/50 text-muted-foreground group-hover:bg-background group-hover:text-foreground transition-colors"
                         >
                           {anomaly.model}
                         </Badge>

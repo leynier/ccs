@@ -107,12 +107,12 @@ export function ModelConfigTab({
               <div className="flex items-center gap-2 mb-2">
                 <Badge
                   variant="outline"
-                  className="text-[10px] bg-green-100 text-green-700 border-green-200"
+                  className="text-[11px] bg-success/10 text-success border-success/35"
                 >
                   {/* TODO i18n: missing key for 'Free Tier' */}
                   Free Tier
                 </Badge>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {t('copilotConfigForm.noPremiumUsage')}
                 </span>
               </div>
@@ -126,7 +126,7 @@ export function ModelConfigTab({
                     onClick={() => onApplyPreset(preset)}
                     title={preset.description}
                   >
-                    <Zap className="w-3 h-3 text-green-600" />
+                    <Zap className="w-3 h-3 text-success" />
                     {preset.name}
                   </Button>
                 ))}
@@ -138,12 +138,12 @@ export function ModelConfigTab({
               <div className="flex items-center gap-2 mb-2">
                 <Badge
                   variant="outline"
-                  className="text-[10px] bg-blue-100 text-blue-700 border-blue-200"
+                  className="text-[11px] bg-muted text-muted-foreground border-border"
                 >
                   {/* TODO i18n: missing key for 'Pro+ Required' */}
                   Pro+ Required
                 </Badge>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {/* TODO i18n: missing key for 'Uses premium request quota' */}
                   Uses premium request quota
                 </span>
@@ -175,7 +175,7 @@ export function ModelConfigTab({
               {/* TODO i18n: missing key for model mapping description */}
               Configure which models to use for each tier
             </p>
-            <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
+            <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-foreground">
               <p className="font-medium">{t('copilotConfigForm.githubCopilotControls')}</p>
               <p className="mt-1">
                 {/* TODO i18n: missing key for 'CCS can switch Copilot models...' */}

@@ -63,13 +63,13 @@ function getHeaderBadge(
   if (target !== 'claude') {
     return {
       label: t('imageAnalysisStatus.badgeBypassed'),
-      className: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
+      className: 'border-border bg-muted text-muted-foreground',
     };
   }
   if (status.nativeReadPreference) {
     return {
       label: t('imageAnalysisStatus.badgeNative'),
-      className: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',
+      className: 'border-success/25 bg-success/10 text-success',
     };
   }
   if (status.status === 'hook-missing' || status.authReadiness === 'missing') {
@@ -78,18 +78,18 @@ function getHeaderBadge(
         status.status === 'hook-missing'
           ? t('imageAnalysisStatus.badgeSetup')
           : t('imageAnalysisStatus.badgeAuth'),
-      className: 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-200',
+      className: 'border-warning/25 bg-warning/10 text-warning',
     };
   }
   if (status.proxyReadiness === 'unavailable') {
     return {
       label: t('imageAnalysisStatus.badgeProxy'),
-      className: 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-200',
+      className: 'border-warning/25 bg-warning/10 text-warning',
     };
   }
   return {
     label: t('imageAnalysisStatus.badgeReady'),
-    className: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',
+    className: 'border-success/25 bg-success/10 text-success',
   };
 }
 
@@ -165,7 +165,7 @@ export function ImageAnalysisStatusSection({
 
   if (!status) {
     return (
-      <div className="rounded-2xl border bg-muted/20 px-4 py-3" aria-live="polite">
+      <div className="rounded-lg border bg-muted/20 px-4 py-3" aria-live="polite">
         <div className="h-4 w-24 animate-pulse rounded bg-muted" />
         <div className="mt-2 h-3 w-52 animate-pulse rounded bg-muted" />
       </div>
@@ -183,17 +183,17 @@ export function ImageAnalysisStatusSection({
       : null;
 
   return (
-    <section className="rounded-2xl border bg-background/95 px-4 py-3 shadow-sm">
+    <section className="rounded-lg border bg-background/95 px-4 py-3 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+            <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
               <ImageIcon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-semibold">{t('imageAnalysisStatus.sectionTitle')}</h3>
-                <Badge className={cn('h-5 border px-1.5 text-[10px]', headerBadge.className)}>
+                <Badge className={cn('h-5 border px-1.5 text-[11px]', headerBadge.className)}>
                   {headerBadge.label}
                 </Badge>
               </div>
@@ -213,7 +213,7 @@ export function ImageAnalysisStatusSection({
         </Button>
       </div>
 
-      <div className="mt-3 rounded-xl border bg-muted/15 px-3 py-3">
+      <div className="mt-3 rounded-lg border bg-muted/15 px-3 py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -221,7 +221,7 @@ export function ImageAnalysisStatusSection({
                 {t('imageAnalysisStatus.useNativeImageReading')}
               </div>
               {capabilityLabel && (
-                <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                   {capabilityLabel}
                 </Badge>
               )}

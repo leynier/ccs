@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { User, Plus, Globe } from 'lucide-react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { AccountItem } from './account-item';
 import { BulkActionBar } from './bulk-action-bar';
 import type { OAuthAccount } from '@/lib/api-client';
@@ -69,6 +70,7 @@ export function AccountsSection({
   kiroSettingsLoading,
 }: AccountsSectionProps) {
   const { t } = useTranslation();
+  const [accountToRemove, setAccountToRemove] = useState<OAuthAccount | null>(null);
   // Multi-select state - raw selection (may contain stale IDs)
   const [rawSelectedIds, setRawSelectedIds] = useState<Set<string>>(new Set());
 
@@ -138,12 +140,11 @@ export function AccountsSection({
             <Checkbox
               checked={allSelected}
               onCheckedChange={toggleSelectAll}
-              aria-label="Select all accounts"
+              aria-label={t('providerEditor.selectAll')}
               className={someSelected ? 'data-[state=checked]:bg-primary/50' : ''}
               {...(someSelected ? { 'data-state': 'indeterminate' } : {})}
             />
           )}
-          <User className="w-4 h-4" />
           {t('providerEditor.accounts')}
           {accounts.length > 0 && (
             <Badge variant="secondary" className="text-xs">
@@ -151,8 +152,8 @@ export function AccountsSection({
             </Badge>
           )}
         </h3>
-        <Button variant="default" size="sm" className="h-7 text-xs gap-1" onClick={onAddAccount}>
-          <Plus className="w-3 h-3" />
+        <Button variant="outline" size="sm" onClick={onAddAccount}>
+          <Plus />
           {t('providerEditor.addAccount')}
         </Button>
       </div>
@@ -176,7 +177,7 @@ export function AccountsSection({
               key={account.id}
               account={account}
               onSetDefault={() => onSetDefault(account.id)}
-              onRemove={() => onRemoveAccount(account.id)}
+              onRemove={() => setAccountToRemove(account)}
               onReauth={onReauthAccount ? () => onReauthAccount(account) : undefined}
               onPauseToggle={
                 onPauseToggle ? (paused) => onPauseToggle(account.id, paused) : undefined
@@ -218,6 +219,25 @@ export function AccountsSection({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={accountToRemove !== null}
+        title={t('providerEditor.removeAccountTitle')}
+        description={t('providerEditor.removeAccountDesc', {
+          account:
+            accountToRemove && !privacyMode
+              ? accountToRemove.nickname || accountToRemove.email || accountToRemove.id
+              : t('providerEditor.thisAccount'),
+          interpolation: { escapeValue: false },
+        })}
+        confirmText={t('providerEditor.removeAccount')}
+        variant="destructive"
+        onCancel={() => setAccountToRemove(null)}
+        onConfirm={() => {
+          if (accountToRemove) onRemoveAccount(accountToRemove.id);
+          setAccountToRemove(null);
+        }}
+      />
     </div>
   );
 }

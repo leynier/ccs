@@ -6,8 +6,9 @@ import { AllProviders } from '@tests/setup/test-utils';
 
 vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  AreaChart: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  Area: () => null,
+  ComposedChart: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Bar: () => null,
+  Line: () => null,
   CartesianGrid: () => null,
   XAxis: () => null,
   YAxis: () => null,
@@ -33,9 +34,6 @@ vi.mock('recharts', () => ({
       })}
     </div>
   ),
-  defs: ({ children }: { children: ReactNode }) => <>{children}</>,
-  linearGradient: ({ children }: { children: ReactNode }) => <>{children}</>,
-  stop: () => null,
 }));
 
 describe('UsageTrendChart', () => {

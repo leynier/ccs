@@ -3,8 +3,7 @@
  */
 
 export { AppSidebar } from './app-sidebar';
-export { HeroSection } from './hero-section';
-export { HubFooter } from './hub-footer';
 export { Layout } from './layout';
 export { ThemeProvider } from './theme-provider';
 export { ThemeToggle } from './theme-toggle';
+export { Topbar } from './topbar';

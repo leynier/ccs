@@ -8,6 +8,7 @@ import {
   Suspense,
   startTransition,
   useEffect,
+  useState,
   Component,
   type ReactNode,
   type ComponentType,
@@ -15,9 +16,10 @@ import {
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, FileCode, Copy, Check, GripVertical, AlertCircle } from 'lucide-react';
+import { RefreshCw, FileCode, Copy, Check, AlertCircle } from 'lucide-react';
 import { SettingsProvider } from './context';
-import { useSettingsTab, useRawConfig } from './hooks';
+import { useRawConfig } from './hooks';
+import { SETTINGS_TABS, resolveSettingsTab } from './settings-tabs';
 import { TabNavigation } from './components/tab-navigation';
 import { SectionSkeleton } from './components/section-skeleton';
 import type { SettingsTab } from './types';
@@ -104,187 +106,148 @@ class SectionErrorBoundary extends Component<
   }
 }
 
-function resolveSettingsTab(tabParam: string | null | undefined): SettingsTab {
-  switch (tabParam?.toLowerCase()) {
-    case 'browser':
-      return 'browser';
-    case 'imageanalysis':
-    case 'image':
-      return 'image';
-    case 'channels':
-      return 'channels';
-    case 'globalenv':
-      return 'globalenv';
-    case 'proxy':
-      return 'proxy';
-    case 'auth':
-      return 'auth';
-    case 'thinking':
-      return 'thinking';
-    case 'backups':
-      return 'backups';
-    default:
-      return 'websearch';
+const SECTIONS: Record<SettingsTab, ComponentType> = {
+  browser: BrowserSection,
+  websearch: WebSearchSection,
+  image: ImageAnalysisSection,
+  channels: ChannelsSection,
+  globalenv: GlobalEnvSection,
+  thinking: ThinkingSection,
+  proxy: ProxySection,
+  auth: AuthSection,
+  backups: BackupsSection,
+};
+
+const CONFIG_FILE_OPEN_KEY = 'ccs-settings:config-file-open';
+
+function readConfigFileOpen(): boolean {
+  try {
+    return localStorage.getItem(CONFIG_FILE_OPEN_KEY) === 'true';
+  } catch {
+    return false;
   }
 }
 
-// Inner component that uses context
-function SettingsPageInner() {
+function ConfigFilePanel() {
   const { t } = useTranslation();
-  const { setActiveTab } = useSettingsTab();
-  const [searchParams] = useSearchParams();
-  const activeTab = resolveSettingsTab(searchParams.get('tab'));
-  const {
-    rawConfig,
-    loading: rawConfigLoading,
-    copied,
-    fetchRawConfig,
-    copyToClipboard,
-  } = useRawConfig();
+  const { rawConfig, loading, copied, fetchRawConfig, copyToClipboard } = useRawConfig();
 
-  // Fetch raw config on mount
   useEffect(() => {
     fetchRawConfig();
   }, [fetchRawConfig]);
 
+  const loadingMessage = (
+    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+      <RefreshCw className="mr-2 size-4 animate-spin" />
+      {t('settings.loading')}
+    </div>
+  );
+
+  return (
+    <section aria-label="config.yaml" className="flex h-full min-h-0 flex-col bg-card">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-2">
+        <code className="truncate text-xs text-muted-foreground">~/.ccs/config.yaml</code>
+        <div className="flex gap-1">
+          <Button variant="ghost" size="sm" onClick={copyToClipboard} disabled={!rawConfig}>
+            {copied ? <Check /> : <Copy />}
+            {copied ? t('settings.copied') : t('settings.copy')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={fetchRawConfig}
+            disabled={loading}
+            aria-label={t('settings.refreshConfigFile')}
+            title={t('settings.refreshConfigFile')}
+          >
+            <RefreshCw className={loading ? 'animate-spin' : undefined} />
+          </Button>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto">
+        {rawConfig ? (
+          <Suspense fallback={loadingMessage}>
+            <CodeEditor
+              value={rawConfig}
+              onChange={() => {}}
+              language="yaml"
+              readonly
+              minHeight="auto"
+              className="min-h-full"
+            />
+          </Suspense>
+        ) : loading ? (
+          loadingMessage
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-sm text-muted-foreground">
+            <p>{t('settings.configFileNotFound')}</p>
+            <code className="rounded bg-muted px-2 py-1 text-foreground">ccs migrate</code>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function SettingsPageInner() {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = resolveSettingsTab(searchParams.get('tab'));
+  const [configOpen, setConfigOpen] = useState(readConfigFileOpen);
+  const ActiveSection = SECTIONS[activeTab];
+
   const handleTabChange = (tab: SettingsTab) => {
-    startTransition(() => {
-      setActiveTab(tab);
-    });
+    startTransition(() => setSearchParams({ tab }, { replace: true }));
+  };
+
+  const toggleConfig = () => {
+    const next = !configOpen;
+    setConfigOpen(next);
+    try {
+      localStorage.setItem(CONFIG_FILE_OPEN_KEY, String(next));
+    } catch {
+      // The panel still toggles for this visit when storage is unavailable.
+    }
   };
 
   return (
-    <div className="h-full min-h-0">
-      {/* Mobile View - Stacked vertically */}
-      <div className="md:hidden h-full flex flex-col">
-        <div className="border-b bg-background p-4">
-          <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
-        </div>
-        <SectionErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
-            {activeTab === 'browser' && <BrowserSection />}
-            {activeTab === 'websearch' && <WebSearchSection />}
-            {activeTab === 'image' && <ImageAnalysisSection />}
-            {activeTab === 'channels' && <ChannelsSection />}
-            {activeTab === 'globalenv' && <GlobalEnvSection />}
-            {activeTab === 'thinking' && <ThinkingSection />}
-            {activeTab === 'proxy' && <ProxySection />}
-            {activeTab === 'auth' && <AuthSection />}
-            {activeTab === 'backups' && <BackupsSection />}
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-
-      {/* Desktop View - Side-by-side panels */}
-      <PanelGroup direction="horizontal" className="h-full hidden md:flex">
-        {/* Left Panel - Settings Controls */}
-        <Panel defaultSize={46} minSize={36} maxSize={62}>
-          <div className="h-full border-r flex flex-col bg-muted/30 relative">
-            {/* Header with Tabs */}
-            <div className="p-5 border-b bg-background">
-              <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+    <div className="flex h-full min-h-0 flex-col lg:flex-row">
+      <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+      <PanelGroup direction="horizontal" className="min-h-0 min-w-0 flex-1">
+        <Panel id="settings-section" order={1} minSize={40} defaultSize={configOpen ? 58 : 100}>
+          <div className="relative flex h-full flex-col">
+            <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2 max-md:hidden sm:px-5">
+              <h2 className="text-sm font-semibold">
+                {t(SETTINGS_TABS.find((tab) => tab.value === activeTab)?.labelKey ?? '')}
+              </h2>
+              <Button variant="ghost" size="sm" onClick={toggleConfig} aria-expanded={configOpen}>
+                <FileCode />
+                {configOpen ? t('settings.hideConfigFile') : t('settings.showConfigFile')}
+              </Button>
             </div>
-
-            {/* Tab Content */}
-            <SectionErrorBoundary>
+            <SectionErrorBoundary key={activeTab}>
               <Suspense fallback={<SectionSkeleton />}>
-                {activeTab === 'browser' && <BrowserSection />}
-                {activeTab === 'websearch' && <WebSearchSection />}
-                {activeTab === 'image' && <ImageAnalysisSection />}
-                {activeTab === 'channels' && <ChannelsSection />}
-                {activeTab === 'globalenv' && <GlobalEnvSection />}
-                {activeTab === 'thinking' && <ThinkingSection />}
-                {activeTab === 'proxy' && <ProxySection />}
-                {activeTab === 'auth' && <AuthSection />}
-                {activeTab === 'backups' && <BackupsSection />}
+                <div className="flex min-h-0 w-full flex-1 flex-col">
+                  <ActiveSection />
+                </div>
               </Suspense>
             </SectionErrorBoundary>
           </div>
         </Panel>
-
-        {/* Resize Handle */}
-        <PanelResizeHandle className="w-2 bg-border hover:bg-primary/20 transition-colors cursor-col-resize flex items-center justify-center group">
-          <GripVertical className="w-3 h-3 text-muted-foreground group-hover:text-primary" />
-        </PanelResizeHandle>
-
-        {/* Right Panel - Config Viewer */}
-        <Panel defaultSize={54} minSize={35}>
-          <div className="h-full flex flex-col">
-            {/* Header */}
-            <div className="p-4 border-b bg-background flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <FileCode className="w-5 h-5 text-primary" />
-                <div>
-                  {/* TODO i18n: missing key for "config.yaml" header */}
-                  <h2 className="font-semibold">config.yaml</h2>
-                  {/* TODO i18n: missing key for "~/.ccs/config.yaml" path */}
-                  <p className="text-sm text-muted-foreground">~/.ccs/config.yaml</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!rawConfig}>
-                  {copied ? (
-                    <>
-                      <Check className="w-4 h-4 mr-1" />
-                      {t('settings.copied')}
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 mr-1" />
-                      {t('settings.copy')}
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={fetchRawConfig}
-                  disabled={rawConfigLoading}
-                >
-                  <RefreshCw className={`w-4 h-4 ${rawConfigLoading ? 'animate-spin' : ''}`} />
-                </Button>
-              </div>
-            </div>
-
-            {/* Config Content - scrollable */}
-            <div className="flex-1 overflow-auto">
-              {rawConfig ? (
-                <Suspense
-                  fallback={
-                    <div className="flex items-center justify-center h-full text-muted-foreground">
-                      <RefreshCw className="w-5 h-5 animate-spin mr-2" />
-                      {t('settings.loading')}
-                    </div>
-                  }
-                >
-                  <CodeEditor
-                    value={rawConfig}
-                    onChange={() => {}}
-                    language="yaml"
-                    readonly
-                    minHeight="auto"
-                    className="min-h-full"
-                  />
-                </Suspense>
-              ) : rawConfigLoading ? (
-                <div className="flex items-center justify-center h-full text-muted-foreground">
-                  <RefreshCw className="w-5 h-5 animate-spin mr-2" />
-                  {t('settings.loading')}
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-full text-muted-foreground">
-                  <div className="text-center">
-                    <FileCode className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>{t('settings.configFileNotFound')}</p>
-                    <code className="text-sm bg-muted px-2 py-1 rounded mt-2 inline-block">
-                      ccs migrate
-                    </code>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </Panel>
+        {configOpen && (
+          <>
+            <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent max-md:hidden" />
+            <Panel
+              id="settings-config-file"
+              order={2}
+              defaultSize={42}
+              minSize={25}
+              className="max-md:hidden"
+            >
+              <ConfigFilePanel />
+            </Panel>
+          </>
+        )}
       </PanelGroup>
     </div>
   );

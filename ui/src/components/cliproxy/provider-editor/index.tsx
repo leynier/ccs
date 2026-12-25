@@ -17,7 +17,9 @@ import {
   useDeletePreset,
 } from '@/hooks/use-cliproxy';
 import { CLIPROXY_DEFAULT_PORT } from '@/lib/preset-utils';
-import { isDeniedAgyModelId } from '@/lib/utils';
+import { cn, isDeniedAgyModelId } from '@/lib/utils';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { Button } from '@/components/ui/button';
 import i18n from '@/lib/i18n';
 import { usePrivacy } from '@/contexts/privacy-context';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +29,7 @@ import { RawEditorSection } from './raw-editor-section';
 import { ProviderInfoTab } from './provider-info-tab';
 import { ProviderEditorHeader } from './provider-editor-header';
 import { ModelConfigTab } from './model-config-tab';
+import { AccountsTab } from './accounts-tab';
 import type { ProviderEditorProps, ModelMappingValues } from './types';
 
 export function ProviderEditor({
@@ -56,6 +59,11 @@ export function ProviderEditor({
   isBulkResuming,
 }: ProviderEditorProps) {
   const [customPresetOpen, setCustomPresetOpen] = useState(false);
+  const [tab, setTab] = useState('accounts');
+  const [jsonOpen, setJsonOpen] = useState(false);
+  // Side by side needs room for both panes; narrower screens get JSON as a tab.
+  const canShowJsonPane = useMediaQuery('(min-width: 1280px)');
+  const showJsonPane = canShowJsonPane && jsonOpen;
   const { privacyMode } = usePrivacy();
   const { t } = useTranslation();
 
@@ -222,8 +230,19 @@ export function ProviderEditor({
     setCustomPresetOpen(false);
   };
 
+  const rawEditor = (
+    <RawEditorSection
+      rawJsonContent={rawJsonContent}
+      isRawJsonValid={isRawJsonValid}
+      rawJsonEdits={rawJsonEdits}
+      onRawJsonChange={handleRawJsonChange}
+      profileEnv={data?.settings?.env}
+      missingRequiredFields={missingRequiredFields}
+    />
+  );
+
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <ProviderEditorHeader
         provider={provider}
         displayName={displayName}
@@ -246,96 +265,112 @@ export function ProviderEditor({
           <span className="ml-3 text-muted-foreground">{t('providerEditor.loadingSettings')}</span>
         </div>
       ) : (
-        <div className="min-h-0 flex-1 grid grid-cols-[40%_60%] divide-x overflow-hidden">
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted/5">
-            <Tabs defaultValue="config" className="h-full flex flex-col">
-              <div className="px-4 pt-4 shrink-0">
-                <TabsList className="w-full">
-                  <TabsTrigger value="config" className="flex-1">
-                    Model Config
-                  </TabsTrigger>
-                  <TabsTrigger value="info" className="flex-1">
-                    Info & Usage
-                  </TabsTrigger>
-                </TabsList>
-              </div>
-              <div className="flex-1 overflow-hidden flex flex-col">
-                <TabsContent
-                  value="config"
-                  className="flex-1 mt-0 border-0 p-0 data-[state=inactive]:hidden flex flex-col overflow-hidden"
+        <div
+          className={cn(
+            'grid min-h-0 flex-1 overflow-hidden',
+            showJsonPane && 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] divide-x'
+          )}
+        >
+          <Tabs
+            value={!canShowJsonPane || tab !== 'json' ? tab : 'accounts'}
+            onValueChange={setTab}
+            className="flex min-h-0 min-w-0 flex-col"
+          >
+            <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 sm:px-5">
+              <TabsList>
+                <TabsTrigger value="accounts">{t('providerEditor.tabAccounts')}</TabsTrigger>
+                <TabsTrigger value="config">{t('providerEditor.tabModels')}</TabsTrigger>
+                <TabsTrigger value="info">{t('providerEditor.tabUsage')}</TabsTrigger>
+                {!canShowJsonPane && (
+                  <TabsTrigger value="json">{t('providerEditor.tabJson')}</TabsTrigger>
+                )}
+              </TabsList>
+              {canShowJsonPane && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={jsonOpen}
+                  onClick={() => setJsonOpen((open) => !open)}
                 >
-                  <ModelConfigTab
-                    provider={provider}
-                    catalog={catalog}
-                    savedPresets={savedPresets}
-                    currentModel={currentModel}
-                    opusModel={opusModel}
-                    sonnetModel={sonnetModel}
-                    haikuModel={haikuModel}
-                    fableModel={fableModel}
-                    providerModels={providerModels}
-                    routing={routing}
-                    extendedContextEnabled={extendedContextEnabled}
-                    onExtendedContextToggle={toggleExtendedContext}
-                    onApplyPreset={handleApplyPreset}
-                    onUpdateEnvValue={updateEnvValue}
-                    onOpenCustomPreset={() => setCustomPresetOpen(true)}
-                    onDeletePreset={(name) =>
-                      deletePresetMutation.mutate({ profile: provider, name })
-                    }
-                    isDeletePending={deletePresetMutation.isPending}
-                    accounts={accounts}
-                    onAddAccount={onAddAccount}
-                    onReauthAccount={onReauthAccount}
-                    onSetDefault={onSetDefault}
-                    onRemoveAccount={onRemoveAccount}
-                    onPauseToggle={onPauseToggle}
-                    onSoloMode={onSoloMode}
-                    onBulkPause={onBulkPause}
-                    onBulkResume={onBulkResume}
-                    isRemovingAccount={isRemovingAccount}
-                    isPausingAccount={isPausingAccount}
-                    isSoloingAccount={isSoloingAccount}
-                    isBulkPausing={isBulkPausing}
-                    isBulkResuming={isBulkResuming}
-                    privacyMode={privacyMode}
-                    isRemoteMode={isRemoteMode}
-                  />
-                </TabsContent>
-                <TabsContent
-                  value="info"
-                  className="h-full mt-0 border-0 p-0 data-[state=inactive]:hidden"
-                >
-                  <ProviderInfoTab
-                    provider={provider}
-                    displayName={displayName}
-                    baseProvider={baseProvider}
-                    defaultTarget={defaultTarget}
-                    data={data}
-                    authStatus={authStatus}
-                    supportsModelConfig={Boolean(catalog)}
-                  />
-                </TabsContent>
-              </div>
-            </Tabs>
-          </div>
-
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
-              <Code2 className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">
-                {t('rawEditorSection.rawConfig')} (JSON)
-              </span>
+                  <Code2 />
+                  {jsonOpen ? t('providerEditor.hideJson') : t('providerEditor.showJson')}
+                </Button>
+              )}
             </div>
-            <RawEditorSection
-              rawJsonContent={rawJsonContent}
-              isRawJsonValid={isRawJsonValid}
-              rawJsonEdits={rawJsonEdits}
-              onRawJsonChange={handleRawJsonChange}
-              profileEnv={data?.settings?.env}
-              missingRequiredFields={missingRequiredFields}
-            />
-          </div>
+            <TabsContent
+              value="accounts"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
+              <AccountsTab
+                provider={provider}
+                accounts={accounts}
+                onAddAccount={onAddAccount}
+                onReauthAccount={onReauthAccount}
+                onSetDefault={onSetDefault}
+                onRemoveAccount={onRemoveAccount}
+                onPauseToggle={onPauseToggle}
+                onSoloMode={onSoloMode}
+                onBulkPause={onBulkPause}
+                onBulkResume={onBulkResume}
+                isRemovingAccount={isRemovingAccount}
+                isPausingAccount={isPausingAccount}
+                isSoloingAccount={isSoloingAccount}
+                isBulkPausing={isBulkPausing}
+                isBulkResuming={isBulkResuming}
+                privacyMode={privacyMode}
+                isRemoteMode={isRemoteMode}
+              />
+            </TabsContent>
+            <TabsContent
+              value="config"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
+              <ModelConfigTab
+                provider={provider}
+                catalog={catalog}
+                savedPresets={savedPresets}
+                currentModel={currentModel}
+                opusModel={opusModel}
+                sonnetModel={sonnetModel}
+                haikuModel={haikuModel}
+                fableModel={fableModel}
+                providerModels={providerModels}
+                routing={routing}
+                extendedContextEnabled={extendedContextEnabled}
+                onExtendedContextToggle={toggleExtendedContext}
+                onApplyPreset={handleApplyPreset}
+                onUpdateEnvValue={updateEnvValue}
+                onOpenCustomPreset={() => setCustomPresetOpen(true)}
+                onDeletePreset={(name) => deletePresetMutation.mutate({ profile: provider, name })}
+                isDeletePending={deletePresetMutation.isPending}
+              />
+            </TabsContent>
+            <TabsContent
+              value="info"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
+              <ProviderInfoTab
+                provider={provider}
+                displayName={displayName}
+                baseProvider={baseProvider}
+                defaultTarget={defaultTarget}
+                data={data}
+                authStatus={authStatus}
+                supportsModelConfig={Boolean(catalog)}
+              />
+            </TabsContent>
+            {!canShowJsonPane && (
+              <TabsContent
+                value="json"
+                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+              >
+                {rawEditor}
+              </TabsContent>
+            )}
+          </Tabs>
+          {showJsonPane && (
+            <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-card">{rawEditor}</div>
+          )}
         </div>
       )}
 
@@ -379,4 +414,5 @@ export { AccountsSection } from './accounts-section';
 export { ProviderInfoTab } from './provider-info-tab';
 export { ProviderEditorHeader } from './provider-editor-header';
 export { ModelConfigTab } from './model-config-tab';
+export { AccountsTab } from './accounts-tab';
 export { useProviderEditor } from './use-provider-editor';

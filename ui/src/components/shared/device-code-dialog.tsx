@@ -6,6 +6,7 @@
  * Shows prominently formatted code with copy and open URL buttons.
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Dialog,
@@ -70,14 +71,13 @@ export function DeviceCodeDialog({
   }, [open, expiresAt]);
 
   const handleCopyCode = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(userCode);
-      setHasCopied(true);
-      toast.success(i18n.t('commonToast.codeCopied'));
-      setTimeout(() => setHasCopied(false), 2000);
-    } catch {
+    if (!(await copyToClipboard(userCode))) {
       toast.error(i18n.t('commonToast.copyCodeFailed'));
+      return;
     }
+    setHasCopied(true);
+    toast.success(i18n.t('commonToast.codeCopied'));
+    setTimeout(() => setHasCopied(false), 2000);
   }, [userCode]);
 
   const handleOpenUrl = useCallback(() => {
@@ -143,7 +143,7 @@ export function DeviceCodeDialog({
               }
             >
               {hasCopied ? (
-                <Check className="h-4 w-4 text-green-500" />
+                <Check className="h-4 w-4 text-success" />
               ) : (
                 <Copy className="h-4 w-4" />
               )}
@@ -164,7 +164,7 @@ export function DeviceCodeDialog({
             <Button variant="outline" onClick={handleCopyCode} className="w-full">
               {hasCopied ? (
                 <>
-                  <Check className="w-4 h-4 mr-2 text-green-500" />
+                  <Check className="w-4 h-4 mr-2 text-success" />
                   {i18n.t('deviceCodeDialog.copied')}
                 </>
               ) : (

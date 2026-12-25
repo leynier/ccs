@@ -14,11 +14,11 @@ import { useTranslation } from 'react-i18next';
 
 /** Provider display configuration */
 const CATEGORY_CONFIG: Record<string, { key: string; color: string }> = {
-  google: { key: 'google', color: 'text-blue-600' },
-  openai: { key: 'openai', color: 'text-green-600' },
-  anthropic: { key: 'anthropic', color: 'text-orange-600' },
-  antigravity: { key: 'antigravity', color: 'text-purple-600' },
-  other: { key: 'other', color: 'text-gray-600' },
+  google: { key: 'google', color: 'text-muted-foreground' },
+  openai: { key: 'openai', color: 'text-success' },
+  anthropic: { key: 'anthropic', color: 'text-warning' },
+  antigravity: { key: 'antigravity', color: 'text-muted-foreground' },
+  other: { key: 'other', color: 'text-muted-foreground' },
 };
 
 /** Get display name for category */
@@ -26,7 +26,7 @@ function getCategoryDisplay(category: string) {
   return (
     CATEGORY_CONFIG[category.toLowerCase()] || {
       key: 'other',
-      color: 'text-gray-600',
+      color: 'text-muted-foreground',
     }
   );
 }
@@ -101,7 +101,7 @@ export function CategorizedModelSelector({
             <span className={cn('font-semibold', display.color)}>
               {t(`cliproxyModelCategory.${display.key}`)}
             </span>
-            <Badge variant="secondary" className="text-[10px] h-4 px-1.5 ml-2">
+            <Badge variant="secondary" className="text-[11px] h-4 px-1.5 ml-2">
               {models.length}
             </Badge>
           </div>

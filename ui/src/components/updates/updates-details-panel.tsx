@@ -41,7 +41,7 @@ export function UpdatesDetailsPanel({
   }
 
   return (
-    <div className="flex-1 min-w-0 bg-background grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+    <div className="flex-1 min-w-0 bg-background grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden max-lg:block max-lg:overflow-y-auto">
       <div className="border-b bg-background px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
@@ -109,7 +109,7 @@ export function UpdatesDetailsPanel({
                       <div key={entry.id} className="rounded-md border bg-muted/20 p-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <p className="min-w-0 truncate text-sm font-medium">{entry.name}</p>
-                          <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                          <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
                             {scopeLabels[entry.scope]}
                           </Badge>
                         </div>

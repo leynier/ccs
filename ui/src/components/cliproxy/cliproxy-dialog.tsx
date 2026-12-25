@@ -191,7 +191,7 @@ export function CliproxyDialog({ open, onClose }: CliproxyDialogProps) {
                   placeholder={t('cliproxyDialog.placeholderName')}
                 />
                 {singleForm.formState.errors.name && (
-                  <span className="text-xs text-red-500">
+                  <span className="text-xs text-destructive">
                     {singleForm.formState.errors.name.message}
                   </span>
                 )}
@@ -218,7 +218,7 @@ export function CliproxyDialog({ open, onClose }: CliproxyDialogProps) {
                   ))}
                 </select>
                 {singleForm.formState.errors.provider && (
-                  <span className="text-xs text-red-500">
+                  <span className="text-xs text-destructive">
                     {singleForm.formState.errors.provider.message}
                   </span>
                 )}
@@ -301,7 +301,7 @@ export function CliproxyDialog({ open, onClose }: CliproxyDialogProps) {
                   placeholder={t('cliproxyDialog.placeholderComposite')}
                 />
                 {compositeForm.formState.errors.name && (
-                  <span className="text-xs text-red-500">
+                  <span className="text-xs text-destructive">
                     {compositeForm.formState.errors.name.message}
                   </span>
                 )}
@@ -353,7 +353,7 @@ export function CliproxyDialog({ open, onClose }: CliproxyDialogProps) {
                           placeholder={t('cliproxyDialog.placeholderModelId')}
                         />
                         {compositeForm.formState.errors.tiers?.[tier]?.model && (
-                          <span className="text-xs text-red-500">
+                          <span className="text-xs text-destructive">
                             {compositeForm.formState.errors.tiers[tier]?.model?.message}
                           </span>
                         )}

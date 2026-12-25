@@ -14,11 +14,11 @@ import { useTranslation } from 'react-i18next';
 
 /** Category display configuration */
 const CATEGORY_CONFIG: Record<string, { key: string; color: string; bgColor: string }> = {
-  google: { key: 'google', color: 'text-blue-600', bgColor: 'bg-blue-50' },
-  openai: { key: 'openai', color: 'text-green-600', bgColor: 'bg-green-50' },
-  anthropic: { key: 'anthropic', color: 'text-orange-600', bgColor: 'bg-orange-50' },
-  antigravity: { key: 'antigravity', color: 'text-purple-600', bgColor: 'bg-purple-50' },
-  other: { key: 'other', color: 'text-gray-600', bgColor: 'bg-gray-50' },
+  google: { key: 'google', color: 'text-muted-foreground', bgColor: 'bg-muted' },
+  openai: { key: 'openai', color: 'text-success', bgColor: 'bg-success/10' },
+  anthropic: { key: 'anthropic', color: 'text-warning', bgColor: 'bg-warning/10' },
+  antigravity: { key: 'antigravity', color: 'text-muted-foreground', bgColor: 'bg-muted' },
+  other: { key: 'other', color: 'text-muted-foreground', bgColor: 'bg-muted' },
 };
 
 function getCategoryDisplay(category: string) {
@@ -27,8 +27,8 @@ function getCategoryDisplay(category: string) {
   return (
     configured || {
       key: 'other',
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-50',
+      color: 'text-muted-foreground',
+      bgColor: 'bg-muted',
     }
   );
 }

@@ -2,7 +2,6 @@
  * ProviderCard - Provider status card with account color dots and stats
  */
 
-import type React from 'react';
 import { ChevronRight, AlertTriangle } from 'lucide-react';
 import { formatAccountDisplayName } from '@/lib/account-identity';
 import { cn, STATUS_COLORS } from '@/lib/utils';
@@ -41,18 +40,9 @@ export function ProviderCard({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={cn(
-        'group relative rounded-xl p-4 text-left transition-all duration-300',
-        'bg-muted/30 dark:bg-zinc-900/60 backdrop-blur-sm',
-        'border border-border/50 dark:border-white/[0.08]',
-        'hover:border-opacity-50 hover:scale-[1.02] hover:shadow-lg',
-        isHovered && 'ring-1'
+        'group relative rounded-lg border p-3.5 text-left outline-none transition-colors',
+        'hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring'
       )}
-      style={
-        {
-          borderColor: isHovered ? providerColor : undefined,
-          '--ring-color': providerColor,
-        } as React.CSSProperties
-      }
     >
       <div className="flex items-center gap-3 mb-3">
         <ProviderIcon provider={stats.provider} size={36} withBackground />
@@ -60,9 +50,8 @@ export function ProviderCard({
           <h3 className="text-sm font-semibold text-foreground tracking-tight">
             {stats.displayName}
           </h3>
-          <p className="text-[10px] text-muted-foreground">
-            {/* TODO i18n: missing key for account count */}
-            {stats.accountCount} account{stats.accountCount !== 1 ? 's' : ''}
+          <p className="text-[11px] text-muted-foreground">
+            {t('authMonitor.accountsCount', { count: stats.accountCount })}
           </p>
         </div>
         <ChevronRight
@@ -82,12 +71,12 @@ export function ProviderCard({
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">{t('authMonitorLive.successRate')}</span>
           <span
-            className="font-mono font-semibold"
+            className="font-semibold tabular-nums"
             style={{
               color:
-                successRate === 100
-                  ? STATUS_COLORS.success
-                  : successRate >= 95
+                successRate >= 95
+                  ? undefined
+                  : successRate >= 80
                     ? STATUS_COLORS.degraded
                     : STATUS_COLORS.failed,
             }}
@@ -96,7 +85,7 @@ export function ProviderCard({
           </span>
         </div>
         {/* Progress bar */}
-        <div className="w-full bg-muted dark:bg-zinc-800/50 h-1 rounded-full overflow-hidden">
+        <div className="w-full bg-muted h-1 rounded-full overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
@@ -138,7 +127,7 @@ export function ProviderCard({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <AlertTriangle
-                        className="absolute -top-1 -right-1 w-2.5 h-2.5 text-amber-500"
+                        className="absolute -top-1 -right-1 w-2.5 h-2.5 text-warning"
                         aria-label={t('providerCard.missingProjectIdAria')}
                       />
                     </TooltipTrigger>
@@ -152,7 +141,7 @@ export function ProviderCard({
           );
         })}
         {stats.accounts.length > 5 && (
-          <span className="text-[10px] text-muted-foreground ml-1">
+          <span className="text-[11px] text-muted-foreground ml-1">
             +{stats.accounts.length - 5}
           </span>
         )}

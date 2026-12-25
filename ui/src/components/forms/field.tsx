@@ -20,12 +20,12 @@ export function Field({
   return (
     <div className="group/field space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           {isSensitive && <Lock className="size-3 text-accent/70" />}
           {label}
         </Label>
         {isSensitive && (
-          <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent">
+          <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">
             sensitive
           </span>
         )}

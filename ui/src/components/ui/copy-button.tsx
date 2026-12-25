@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -23,8 +24,8 @@ export function CopyButton({
 }: CopyButtonProps) {
   const [hasCopied, setHasCopied] = useState(false);
 
-  const onCopy = () => {
-    navigator.clipboard.writeText(value);
+  const onCopy = async () => {
+    if (!(await copyToClipboard(value))) return;
     setHasCopied(true);
     setTimeout(() => setHasCopied(false), 2000);
   };
@@ -34,20 +35,21 @@ export function CopyButton({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            type="button"
             size={size}
+            aria-label={label}
             variant={variant}
             className={cn('relative z-10 text-muted-foreground hover:text-foreground', className)}
             onClick={(e) => {
               e.stopPropagation();
-              onCopy();
+              void onCopy();
             }}
           >
             {hasCopied ? (
-              <Check className="h-3.5 w-3.5 text-green-500" />
+              <Check className="h-3.5 w-3.5 text-success" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
-            <span className="sr-only">{label}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>

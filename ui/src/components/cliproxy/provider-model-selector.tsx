@@ -104,7 +104,7 @@ function isCustomModelId(value: string): boolean {
 
 function PaidBadge({ label }: { label: string }) {
   return (
-    <Badge variant="outline" className="text-[9px] h-4 px-1">
+    <Badge variant="outline" className="text-[11px] h-4 px-1">
       {label}
     </Badge>
   );
@@ -122,12 +122,12 @@ function StatusBadges({
   return (
     <>
       {model.broken && (
-        <Badge variant="destructive" className="text-[9px] h-4 px-1">
+        <Badge variant="destructive" className="text-[11px] h-4 px-1">
           {brokenLabel}
         </Badge>
       )}
       {model.deprecated && (
-        <Badge variant="secondary" className="text-[9px] h-4 px-1">
+        <Badge variant="secondary" className="text-[11px] h-4 px-1">
           {deprecatedLabel}
         </Badge>
       )}
@@ -142,7 +142,7 @@ function CodexEffortBadge({ modelId }: { modelId: string | undefined }) {
   return (
     <Badge
       variant={codexEffort.explicit ? 'secondary' : 'outline'}
-      className="text-[9px] h-4 px-1 uppercase"
+      className="text-[11px] h-4 px-1"
     >
       {codexEffort.label}
     </Badge>
@@ -154,7 +154,7 @@ function CodexServiceTierBadge({ modelId }: { modelId: string | undefined }) {
   if (!serviceTier) return null;
 
   return (
-    <Badge variant="secondary" className="text-[9px] h-4 px-1 uppercase">
+    <Badge variant="secondary" className="text-[11px] h-4 px-1">
       {serviceTier}
     </Badge>
   );
@@ -218,7 +218,7 @@ export function ProviderModelSelector({
           {
             key: 'paid',
             label: (
-              <span className="text-xs text-amber-600">{t('providerModelSelector.paidTier')}</span>
+              <span className="text-xs text-warning">{t('providerModelSelector.paidTier')}</span>
             ),
           },
         ]}
@@ -271,7 +271,7 @@ export function ProviderModelSelector({
       )}
 
       {selectedModel?.deprecated && (
-        <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-2 text-xs text-amber-700">
+        <div className="flex items-start gap-2 rounded-md bg-warning/10 p-2 text-xs text-foreground">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <div>
             <p className="font-medium">{t('providerModelSelector.modelDeprecated')}</p>
@@ -440,7 +440,7 @@ export function FlexibleModelSelector({
       itemContent: (
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-mono text-xs">{customModelId}</span>
-          <Badge variant="outline" className="text-[9px] h-4 px-1">
+          <Badge variant="outline" className="text-[11px] h-4 px-1">
             {t('providerModelSelector.customModel')}
           </Badge>
         </div>
@@ -467,7 +467,7 @@ export function FlexibleModelSelector({
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-mono text-xs">{optionValue}</span>
           {routingHint?.pinnedAvailable ? (
-            <Badge variant="secondary" className="text-[9px] h-4 px-1 uppercase">
+            <Badge variant="secondary" className="text-[11px] h-4 px-1">
               {routingHint.prefix}
             </Badge>
           ) : null}
@@ -480,12 +480,12 @@ export function FlexibleModelSelector({
           <span className="truncate font-mono text-xs">{optionValue}</span>
           {model.tier === 'paid' && <PaidBadge label={t('providerModelSelector.paid')} />}
           {routingHint?.unprefixedStatus === 'shadowed' ? (
-            <Badge variant="outline" className="text-[9px] h-4 px-1">
+            <Badge variant="outline" className="text-[11px] h-4 px-1">
               {t('providerModelSelector.shadowed')}
             </Badge>
           ) : null}
           {routingHint?.unprefixedStatus === 'prefix-only' ? (
-            <Badge variant="outline" className="text-[9px] h-4 px-1">
+            <Badge variant="outline" className="text-[11px] h-4 px-1">
               {t('providerModelSelector.prefixOnly')}
             </Badge>
           ) : null}
@@ -523,7 +523,7 @@ export function FlexibleModelSelector({
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-xs">{optionValue}</span>
             {routingHint?.pinnedAvailable ? (
-              <Badge variant="secondary" className="text-[9px] h-4 px-1 uppercase">
+              <Badge variant="secondary" className="text-[11px] h-4 px-1">
                 {routingHint.prefix}
               </Badge>
             ) : null}
@@ -535,12 +535,12 @@ export function FlexibleModelSelector({
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-xs">{optionValue}</span>
             {routingHint?.unprefixedStatus === 'shadowed' ? (
-              <Badge variant="outline" className="text-[9px] h-4 px-1">
+              <Badge variant="outline" className="text-[11px] h-4 px-1">
                 {t('providerModelSelector.shadowed')}
               </Badge>
             ) : null}
             {routingHint?.unprefixedStatus === 'prefix-only' ? (
-              <Badge variant="outline" className="text-[9px] h-4 px-1">
+              <Badge variant="outline" className="text-[11px] h-4 px-1">
                 {t('providerModelSelector.prefixOnly')}
               </Badge>
             ) : null}
@@ -562,7 +562,7 @@ export function FlexibleModelSelector({
         triggerContent: (
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-xs">{value}</span>
-            <Badge variant="outline" className="text-[9px] h-4 px-1">
+            <Badge variant="outline" className="text-[11px] h-4 px-1">
               {t('providerModelSelector.current')}
             </Badge>
           </div>
@@ -570,7 +570,7 @@ export function FlexibleModelSelector({
         itemContent: (
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-xs">{value}</span>
-            <Badge variant="outline" className="text-[9px] h-4 px-1">
+            <Badge variant="outline" className="text-[11px] h-4 px-1">
               {t('providerModelSelector.current')}
             </Badge>
           </div>
@@ -611,7 +611,7 @@ export function FlexibleModelSelector({
     <div className="space-y-1.5">
       <div>
         <label className="text-xs font-medium">{label}</label>
-        {description && <p className="text-[10px] text-muted-foreground">{description}</p>}
+        {description && <p className="text-[11px] text-muted-foreground">{description}</p>}
       </div>
       <div className="flex gap-2">
         <SearchableSelect
@@ -662,7 +662,7 @@ export function FlexibleModelSelector({
                   {
                     key: 'codex-fast',
                     label: (
-                      <span className="text-xs text-amber-600">
+                      <span className="text-xs text-warning">
                         {t('providerModelSelector.codexFastVariants')}
                       </span>
                     ),
@@ -742,7 +742,7 @@ export function FlexibleModelSelector({
             'rounded-md border px-2.5 py-2 text-[11px]',
             selectedRoutingHint.unprefixedStatus === 'safe'
               ? 'border-border/70 bg-muted/25 text-muted-foreground'
-              : 'border-amber-300/60 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/25 dark:text-amber-100'
+              : 'border-warning/60 bg-warning/10 text-warning'
           )}
         >
           <div className="font-medium">
@@ -759,7 +759,7 @@ export function FlexibleModelSelector({
         </div>
       ) : null}
       {value && !selectedRoutingHint && normalizeModelValue(value, routing) !== value ? (
-        <div className="rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/25 dark:text-amber-100">
+        <div className="rounded-md border border-warning/35 bg-warning/10 px-2.5 py-2 text-[11px] text-foreground">
           {t('providerModelSelector.pinnedModelNotAdvertised', { model: value })}
         </div>
       ) : null}

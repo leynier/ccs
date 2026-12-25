@@ -215,7 +215,7 @@ export function EntryInspector({
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="truncate text-lg font-semibold">{entry.label}</h3>
                   <EntrySecretBadge configured={entry.secretConfigured} />
-                  <Badge variant="outline" className="uppercase">
+                  <Badge variant="outline" className="">
                     {family.authMode}
                   </Badge>
                 </div>
@@ -275,7 +275,7 @@ export function EntryInspector({
           >
             <ScrollArea className="h-full">
               <div className="space-y-6 p-5">
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="text-sm font-medium">Workspace presets</div>
@@ -327,13 +327,13 @@ export function EntryInspector({
                 </div>
 
                 {missingRequiredFields.length > 0 ? (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900">
+                  <div className="rounded-lg border border-warning/35 bg-warning/10 p-4 text-sm text-foreground">
                     Missing required fields:{' '}
                     <span className="font-mono">{missingRequiredFields.join(', ')}</span>
                   </div>
                 ) : null}
 
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="mb-4 flex items-center gap-2 text-sm font-medium">
                     <KeyRound className="h-4 w-4 text-primary" />
                     Connection
@@ -453,7 +453,7 @@ export function EntryInspector({
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <Workflow className="h-4 w-4 text-primary" />
@@ -491,7 +491,7 @@ export function EntryInspector({
                   ) : null}
                 </div>
 
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <SlidersHorizontal className="h-4 w-4 text-primary" />
@@ -531,7 +531,7 @@ export function EntryInspector({
                         />
                       </EntryEditorField>
                     ) : (
-                      <div className="rounded-xl border border-dashed bg-muted/10 p-4 text-sm text-muted-foreground">
+                      <div className="rounded-lg border border-dashed bg-muted/10 p-4 text-sm text-muted-foreground">
                         OpenAI-compatible connectors keep advanced routing lean. Add headers or
                         model mappings first before introducing extra route layers elsewhere.
                       </div>
@@ -548,7 +548,7 @@ export function EntryInspector({
           >
             <ScrollArea className="h-full">
               <div className="space-y-4 p-5">
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Route className="h-4 w-4 text-primary" />
                     How this route behaves
@@ -571,7 +571,7 @@ export function EntryInspector({
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Info className="h-4 w-4 text-primary" />
                     When API Profiles fits better
@@ -581,7 +581,7 @@ export function EntryInspector({
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-background p-4">
+                <div className="rounded-lg border bg-background p-4">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Editing rule of thumb

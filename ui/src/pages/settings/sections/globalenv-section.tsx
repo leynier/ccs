@@ -58,7 +58,7 @@ export default function GlobalEnvSection() {
     <>
       {/* Toast-style alerts */}
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -71,7 +71,7 @@ export default function GlobalEnvSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-green-200 bg-green-50 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-success/35 bg-success/10 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{t('settings.saved')}</span>
           </div>
@@ -79,8 +79,8 @@ export default function GlobalEnvSection() {
       </div>
 
       {/* Scrollable Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-5 space-y-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">{t('settingsGlobalEnv.description')}</p>
 
           {/* Enable/Disable Toggle */}
@@ -95,7 +95,11 @@ export default function GlobalEnvSection() {
                   : t('settingsGlobalEnv.disabledDesc')}
               </p>
             </div>
-            <Switch checked={config?.enabled ?? true} onCheckedChange={toggleGlobalEnv} />
+            <Switch
+              aria-label={t('settingsGlobalEnv.envVars')}
+              checked={config?.enabled ?? true}
+              onCheckedChange={toggleGlobalEnv}
+            />
           </div>
 
           {/* Current Environment Variables */}
@@ -115,6 +119,7 @@ export default function GlobalEnvSection() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      aria-label={t('settings.removeItem', { name: key })}
                       onClick={() => removeEnvVar(key)}
                       disabled={saving}
                       className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
@@ -135,6 +140,7 @@ export default function GlobalEnvSection() {
               <h4 className="text-sm font-medium mb-3">{t('settingsGlobalEnv.addNew')}</h4>
               <div className="flex gap-2">
                 <Input
+                  aria-label={t('settingsGlobalEnv.keyName')}
                   value={newEnvKey}
                   onChange={(e) => setNewEnvKey(e.target.value.toUpperCase())}
                   placeholder={t('settingsGlobalEnv.keyName')}
@@ -143,6 +149,7 @@ export default function GlobalEnvSection() {
                 />
                 <span className="flex items-center text-muted-foreground">=</span>
                 <Input
+                  aria-label={t('settingsGlobalEnv.value')}
                   value={newEnvValue}
                   onChange={(e) => setNewEnvValue(e.target.value)}
                   placeholder={t('settingsGlobalEnv.value')}
@@ -201,7 +208,7 @@ export default function GlobalEnvSection() {
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t bg-background">
+      <div className="flex shrink-0 justify-end gap-2 border-t bg-card px-4 py-2 sm:px-5">
         <Button
           variant="outline"
           size="sm"
@@ -210,9 +217,8 @@ export default function GlobalEnvSection() {
             fetchRawConfig();
           }}
           disabled={loading || saving}
-          className="w-full"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           {t('settings.refresh')}
         </Button>
       </div>

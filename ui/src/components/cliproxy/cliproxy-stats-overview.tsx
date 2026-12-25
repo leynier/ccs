@@ -130,12 +130,12 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
 
   // Define color palette for models
   const modelColors = [
-    'bg-blue-500',
-    'bg-purple-500',
-    'bg-amber-500',
-    'bg-emerald-500',
-    'bg-rose-500',
-    'bg-cyan-500',
+    'bg-muted',
+    'bg-muted',
+    'bg-warning',
+    'bg-success',
+    'bg-destructive',
+    'bg-muted',
   ];
 
   return (
@@ -153,7 +153,7 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
         </div>
         <Badge
           variant="outline"
-          className="w-fit gap-1.5 text-green-600 border-green-200 bg-green-50 dark:bg-green-900/10 dark:border-green-800"
+          className="w-fit gap-1.5 text-success border-success/35 bg-success/10"
         >
           <Zap className="h-3.5 w-3.5" />
           {t('cliproxyStatsOverview.running')}
@@ -171,15 +171,15 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
                   {t('cliproxyStatsOverview.totalRequests')}
                 </p>
                 <p className="text-2xl font-bold">{formatNumber(totalRequests)}</p>
-                <div className="flex items-center gap-1.5 text-[10px]">
-                  <CheckCircle2 className="h-3 w-3 text-green-500" />
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <CheckCircle2 className="h-3 w-3 text-success" />
                   <span className="text-muted-foreground">
                     {t('cliproxyStatsOverview.successCount', { count: successRequests })}
                   </span>
                 </div>
               </div>
-              <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                <TrendingUp className="h-4 w-4 text-blue-600" />
+              <div className="p-2 rounded-lg bg-muted">
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
           </CardContent>
@@ -198,7 +198,7 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
                   <div
                     className={cn(
                       'h-full rounded-full transition-all',
-                      successRate >= 90 ? 'bg-green-500' : 'bg-amber-500'
+                      successRate >= 90 ? 'bg-success' : 'bg-warning'
                     )}
                     style={{ width: `${successRate}%` }}
                   />
@@ -207,15 +207,13 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
               <div
                 className={cn(
                   'p-2 rounded-lg',
-                  successRate >= 90
-                    ? 'bg-green-100 dark:bg-green-900/20'
-                    : 'bg-amber-100 dark:bg-amber-900/20'
+                  successRate >= 90 ? 'bg-success/10' : 'bg-warning/10'
                 )}
               >
                 {successRate >= 90 ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-amber-600" />
+                  <XCircle className="h-4 w-4 text-warning" />
                 )}
               </div>
             </div>
@@ -235,7 +233,7 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
                 </p>
                 <p
                   className={cn(
-                    'text-[10px] text-muted-foreground',
+                    'text-[11px] text-muted-foreground',
                     privacyMode && PRIVACY_BLUR_CLASS
                   )}
                 >
@@ -244,8 +242,8 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
                   })}
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                <Coins className="h-4 w-4 text-purple-600" />
+              <div className="p-2 rounded-lg bg-muted">
+                <Coins className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
           </CardContent>
@@ -260,12 +258,12 @@ export function CliproxyStatsOverview({ className }: CliproxyStatsOverviewProps)
                   {t('cliproxyStatsOverview.modelsUsed')}
                 </p>
                 <p className="text-2xl font-bold">{models.length}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {models.length > 0 ? formatModelName(models[0][0]) : 'None'}
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-cyan-100 dark:bg-cyan-900/20">
-                <Cpu className="h-4 w-4 text-cyan-600" />
+              <div className="p-2 rounded-lg bg-muted">
+                <Cpu className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
           </CardContent>

@@ -103,7 +103,7 @@ export function SyncDialog({ open, onOpenChange }: SyncDialogProps) {
               <Button
                 onClick={handleSync}
                 disabled={isSyncing || (preview?.count ?? 0) === 0}
-                className={cn('gap-2', isSuccess && 'bg-green-600 hover:bg-green-700')}
+                className={cn('gap-2', isSuccess && 'bg-success hover:bg-success')}
               >
                 {isSyncing ? (
                   <>

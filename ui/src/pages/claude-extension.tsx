@@ -1,3 +1,4 @@
+import { MasterDetail } from '@/components/layout/master-detail';
 import { useState } from 'react';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +49,7 @@ export function ClaudeExtensionPage() {
 
   const [isCreating, setIsCreating] = useState(false);
   const [selectedBindingId, setSelectedBindingId] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [draft, setDraft] = useState<BindingDraft>(() => createEmptyDraft('default'));
 
   const creating = isCreating || bindings.length === 0;
@@ -160,136 +162,137 @@ export function ClaudeExtensionPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden">
-      <BindingEditorSidebar
-        bindings={bindings}
-        profiles={profiles}
-        hosts={hosts}
-        selectedHost={selectedHost}
-        selectedProfile={selectedProfile}
-        creating={creating}
-        effectiveSelectedBindingId={effectiveSelectedBindingId}
-        currentDraft={currentDraft}
-        canPersist={canPersist}
-        isSaving={isSaving}
-        isDeleting={deleteBinding.isPending}
-        onStartCreateMode={startCreateMode}
-        onUpdateDraft={updateDraft}
-        onSave={handleSave}
-        onDelete={handleDelete}
-        onSelectBinding={(binding) => {
-          setIsCreating(false);
-          setSelectedBindingId(binding.id);
-          setDraft(bindingToDraft(binding));
-        }}
-      />
-
-      <div className="min-w-0 flex-1">
-        <ScrollArea className="h-full">
-          <div className="w-full space-y-6 p-6 xl:p-7 2xl:p-8">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {selectedProfile ? (
-                    <Badge variant="outline">{selectedProfile.label}</Badge>
-                  ) : null}
-                  {selectedHost ? <Badge variant="outline">{selectedHost.label}</Badge> : null}
-                  {creating ? (
-                    <Badge variant="secondary">{t('settingsPage.thinkingSection.draft')}</Badge>
-                  ) : null}
-                  {status?.sharedSettings &&
-                  isPlainStatusActive(status.sharedSettings) &&
-                  isPlainStatusActive(status.ideSettings) ? (
-                    <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                      {t('settingsPage.thinkingSection.inSync')}
-                    </Badge>
-                  ) : null}
-                </div>
-                <div className="max-w-5xl">
-                  <h2 className="text-2xl font-semibold tracking-tight">
-                    {selectedBinding?.name ||
-                      t('claudeExtensionPage.defaultBindingName', {
-                        defaultValue: 'Claude extension binding',
-                      })}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t('claudeExtensionPage.bindingDescription', {
-                      defaultValue:
-                        'Manage the shared Claude settings file and the IDE-local settings file as two scoped targets.',
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => void statusQuery.refetch()}
-                  disabled={creating || statusQuery.isFetching}
-                >
-                  {statusQuery.isFetching ? (
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                  )}
-                  {t('claudeExtensionPage.verify', { defaultValue: 'Verify' })}
-                </Button>
-                {setup ? (
-                  <CopyButton value={setup.sharedSettings.command} label="Copy persist command" />
+    <MasterDetail
+      listClassName="lg:w-[340px]"
+      detailOpen={detailOpen}
+      onBack={() => setDetailOpen(false)}
+      onOpen={() => setDetailOpen(true)}
+      list={
+        <BindingEditorSidebar
+          bindings={bindings}
+          profiles={profiles}
+          hosts={hosts}
+          selectedHost={selectedHost}
+          selectedProfile={selectedProfile}
+          creating={creating}
+          effectiveSelectedBindingId={effectiveSelectedBindingId}
+          currentDraft={currentDraft}
+          canPersist={canPersist}
+          isSaving={isSaving}
+          isDeleting={deleteBinding.isPending}
+          onStartCreateMode={startCreateMode}
+          onUpdateDraft={updateDraft}
+          onSave={handleSave}
+          onDelete={handleDelete}
+          onSelectBinding={(binding) => {
+            setIsCreating(false);
+            setSelectedBindingId(binding.id);
+            setDraft(bindingToDraft(binding));
+            setDetailOpen(true);
+          }}
+        />
+      }
+    >
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="w-full space-y-5 p-4 sm:p-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProfile ? <Badge variant="outline">{selectedProfile.label}</Badge> : null}
+                {selectedHost ? <Badge variant="outline">{selectedHost.label}</Badge> : null}
+                {creating ? (
+                  <Badge variant="secondary">{t('settingsPage.thinkingSection.draft')}</Badge>
                 ) : null}
+                {status?.sharedSettings &&
+                isPlainStatusActive(status.sharedSettings) &&
+                isPlainStatusActive(status.ideSettings) ? (
+                  <Badge className="bg-success hover:bg-success">
+                    {t('settingsPage.thinkingSection.inSync')}
+                  </Badge>
+                ) : null}
+              </div>
+              <div className="max-w-5xl">
+                <h2 className="text-lg font-semibold">
+                  {selectedBinding?.name ||
+                    t('claudeExtensionPage.defaultBindingName', {
+                      defaultValue: 'Claude extension binding',
+                    })}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t('claudeExtensionPage.bindingDescription', {
+                    defaultValue:
+                      'Manage the shared Claude settings file and the IDE-local settings file as two scoped targets.',
+                  })}
+                </p>
               </div>
             </div>
 
-            {activeError ? (
-              <Card className="border-destructive/40 bg-destructive/5">
-                <CardContent className="flex items-start gap-3 pt-6 text-sm text-destructive">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <div>{activeError.message}</div>
-                </CardContent>
-              </Card>
-            ) : null}
-
-            {!activeError ? (
-              <Tabs defaultValue="overview" className="flex flex-col gap-6">
-                <TabsList className="w-full justify-start">
-                  <TabsTrigger value="overview">
-                    {t('claudeExtensionPage.overview', { defaultValue: 'Overview' })}
-                  </TabsTrigger>
-                  <TabsTrigger value="advanced">
-                    {t('settingsPage.thinkingSection.advanced')}
-                  </TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="overview" className="mt-0 space-y-6">
-                  <BindingOverviewTab
-                    selectedHost={selectedHost}
-                    currentDraft={currentDraft}
-                    setup={setup}
-                    status={status}
-                    creating={creating}
-                    isBusyShared={isBusyShared}
-                    isBusyIde={isBusyIde}
-                    isApplyingAll={
-                      applyBinding.isPending && applyBinding.variables?.target === 'all'
-                    }
-                    isResettingAll={resetBinding.isPending}
-                    onRunBindingAction={runBindingAction}
-                  />
-                </TabsContent>
-
-                <TabsContent value="advanced" className="mt-0 space-y-6">
-                  <BindingAdvancedTab
-                    setup={setup}
-                    status={status}
-                    selectedHost={selectedHost}
-                    currentDraft={currentDraft}
-                  />
-                </TabsContent>
-              </Tabs>
-            ) : null}
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => void statusQuery.refetch()}
+                disabled={creating || statusQuery.isFetching}
+              >
+                {statusQuery.isFetching ? (
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                )}
+                {t('claudeExtensionPage.verify', { defaultValue: 'Verify' })}
+              </Button>
+              {setup ? (
+                <CopyButton value={setup.sharedSettings.command} label="Copy persist command" />
+              ) : null}
+            </div>
           </div>
-        </ScrollArea>
-      </div>
-    </div>
+
+          {activeError ? (
+            <Card className="border-destructive/40 bg-destructive/5">
+              <CardContent className="flex items-start gap-3 pt-6 text-sm text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>{activeError.message}</div>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {!activeError ? (
+            <Tabs defaultValue="overview" className="flex flex-col gap-6">
+              <TabsList className="w-full justify-start">
+                <TabsTrigger value="overview">
+                  {t('claudeExtensionPage.overview', { defaultValue: 'Overview' })}
+                </TabsTrigger>
+                <TabsTrigger value="advanced">
+                  {t('settingsPage.thinkingSection.advanced')}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="overview" className="mt-0 space-y-6">
+                <BindingOverviewTab
+                  selectedHost={selectedHost}
+                  currentDraft={currentDraft}
+                  setup={setup}
+                  status={status}
+                  creating={creating}
+                  isBusyShared={isBusyShared}
+                  isBusyIde={isBusyIde}
+                  isApplyingAll={applyBinding.isPending && applyBinding.variables?.target === 'all'}
+                  isResettingAll={resetBinding.isPending}
+                  onRunBindingAction={runBindingAction}
+                />
+              </TabsContent>
+
+              <TabsContent value="advanced" className="mt-0 space-y-6">
+                <BindingAdvancedTab
+                  setup={setup}
+                  status={status}
+                  selectedHost={selectedHost}
+                  currentDraft={currentDraft}
+                />
+              </TabsContent>
+            </Tabs>
+          ) : null}
+        </div>
+      </ScrollArea>
+    </MasterDetail>
   );
 }

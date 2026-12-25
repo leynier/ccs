@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Copy, Check, Terminal } from 'lucide-react';
@@ -42,8 +43,8 @@ export function QuickCommands({ snippets = defaultSnippets }: QuickCommandsProps
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const { t } = useTranslation();
 
-  const copyToClipboard = async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+  const copyCommand = async (text: string, index: number) => {
+    if (!(await copyToClipboard(text))) return;
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
   };
@@ -76,11 +77,11 @@ export function QuickCommands({ snippets = defaultSnippets }: QuickCommandsProps
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={() => copyToClipboard(snippet.command, index)}
+                onClick={() => copyCommand(snippet.command, index)}
                 title={snippet.description}
               >
                 {copiedIndex === index ? (
-                  <Check className="h-4 w-4 text-green-600" />
+                  <Check className="h-4 w-4 text-success" />
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}

@@ -18,28 +18,28 @@ export interface LevelToken {
 
 export const LEVEL_TOKENS: Record<LogsLevel, LevelToken> = {
   error: {
-    bg: 'bg-red-500/10',
-    fg: 'text-red-700 dark:text-red-300',
-    border: 'border-red-500/30',
-    dot: 'bg-red-500',
+    bg: 'bg-destructive/10',
+    fg: 'text-destructive',
+    border: 'border-destructive/30',
+    dot: 'bg-destructive',
   },
   warn: {
-    bg: 'bg-amber-500/10',
-    fg: 'text-amber-800 dark:text-amber-200',
-    border: 'border-amber-500/30',
-    dot: 'bg-amber-500',
+    bg: 'bg-warning/10',
+    fg: 'text-warning',
+    border: 'border-warning/30',
+    dot: 'bg-warning',
   },
   info: {
-    bg: 'bg-sky-500/10',
-    fg: 'text-sky-800 dark:text-sky-200',
-    border: 'border-sky-500/30',
-    dot: 'bg-sky-500',
+    bg: 'bg-muted',
+    fg: 'text-muted-foreground',
+    border: 'border-border',
+    dot: 'bg-muted-foreground',
   },
   debug: {
-    bg: 'bg-zinc-500/10',
-    fg: 'text-zinc-700 dark:text-zinc-300',
-    border: 'border-zinc-500/30',
-    dot: 'bg-zinc-500',
+    bg: 'bg-muted',
+    fg: 'text-muted-foreground',
+    border: 'border-border',
+    dot: 'bg-muted-foreground',
   },
 };
 

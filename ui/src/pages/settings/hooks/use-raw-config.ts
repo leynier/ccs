@@ -2,6 +2,7 @@
  * Raw Config Hook
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useCallback, useState } from 'react';
 import { useSettingsContext, useSettingsActions } from './context-hooks';
 
@@ -27,15 +28,10 @@ export function useRawConfig() {
     }
   }, [actions]);
 
-  const copyToClipboard = useCallback(async () => {
-    if (!state.rawConfig) return;
-    try {
-      await navigator.clipboard.writeText(state.rawConfig);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Silent fail
-    }
+  const copyRawConfig = useCallback(async () => {
+    if (!state.rawConfig || !(await copyToClipboard(state.rawConfig))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }, [state.rawConfig]);
 
   return {
@@ -43,6 +39,6 @@ export function useRawConfig() {
     loading: state.rawConfigLoading,
     copied,
     fetchRawConfig,
-    copyToClipboard,
+    copyToClipboard: copyRawConfig,
   };
 }

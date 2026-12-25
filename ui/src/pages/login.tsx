@@ -1,6 +1,5 @@
 /**
  * Login Page - Dashboard authentication form
- * Uses shadcn/ui Card and Input components.
  */
 
 import { useState, useEffect } from 'react';
@@ -9,22 +8,11 @@ import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CopyButton } from '@/components/ui/copy-button';
 import { useTheme } from '@/hooks/use-theme';
 import { cn } from '@/lib/utils';
-import {
-  AlertCircle,
-  Command,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  MonitorSmartphone,
-  Moon,
-  ShieldCheck,
-  Sun,
-} from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useTranslation } from 'react-i18next';
 
 export function LoginPage() {
@@ -40,7 +28,6 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isSetupState = accessMode === 'setup';
-  const heroLabel = isSetupState ? t('auth.remoteGuardLabel') : t('auth.protectedAccessLabel');
   const heroDescription = isSetupState
     ? authEnabled
       ? t('auth.incompleteSetupDescription')
@@ -48,7 +35,8 @@ export function LoginPage() {
     : t('auth.loginDescription');
 
   // Get redirect destination (default to home)
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
+  const target = (location.state as { from?: { pathname: string; search?: string } })?.from;
+  const from = target ? `${target.pathname}${target.search ?? ''}` : '/';
 
   // Redirect if already authenticated or auth not required (via useEffect to avoid render side effects)
   useEffect(() => {
@@ -63,11 +51,12 @@ export function LoginPage() {
   // Show nothing while redirecting
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-        <div className="flex items-center gap-3 rounded-full border border-border/80 bg-card/90 px-5 py-3 text-sm text-muted-foreground shadow-sm">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          {t('auth.loading')}
-        </div>
+      <div
+        role="status"
+        className="flex min-h-[100dvh] items-center justify-center gap-3 px-4 text-sm text-muted-foreground"
+      >
+        <Loader2 className="size-4 animate-spin" />
+        {t('auth.loading')}
       </div>
     );
   }
@@ -92,227 +81,137 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-background">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(167,85,52,0.16),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(39,39,42,0.12),transparent_48%)]" />
-      <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(rgba(127,117,107,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(127,117,107,0.14)_1px,transparent_1px)] [background-size:24px_24px]" />
+    <main className="flex min-h-[100dvh] flex-col bg-background px-4 py-6">
+      <div className="mx-auto flex w-full max-w-5xl justify-end">
+        <div className="flex gap-1 rounded-lg bg-muted p-1">
+          {(
+            [
+              { value: 'light', label: t('auth.lightMode'), icon: Sun, active: !isDark },
+              { value: 'dark', label: t('auth.darkMode'), icon: Moon, active: isDark },
+            ] as const
+          ).map(({ value, label, icon: Icon, active }) => (
+            <Button
+              key={value}
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn('h-7 px-2.5 text-xs', active && 'bg-card shadow-sm hover:bg-card')}
+              aria-pressed={active}
+              onClick={() => setTheme(value)}
+            >
+              <Icon className="size-3.5" />
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
 
-      <div className="relative mx-auto flex min-h-[100dvh] max-w-6xl items-center px-4 py-8 sm:px-6">
-        <div className="grid w-full items-stretch gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,430px)]">
-          <section className="flex flex-col justify-between rounded-[28px] border border-border/70 bg-card/85 p-6 shadow-[0_24px_80px_-48px_rgba(68,48,34,0.55)] backdrop-blur sm:p-8">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-background/75 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-                  <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-                  {heroLabel}
-                </span>
+      <div className="flex flex-1 items-center justify-center py-8">
+        <div className={cn('w-full space-y-6', isSetupState ? 'max-w-xl' : 'max-w-sm')}>
+          <div className="space-y-3">
+            <img src="/logo/ccs-logo-256.png" alt="" className="size-12" />
+            <div className="space-y-1.5">
+              <h1 className="text-2xl font-semibold">
+                {isSetupState ? t('auth.remoteSetupTitle') : t('auth.dashboardTitle')}
+              </h1>
+              <p className="text-sm text-muted-foreground">{heroDescription}</p>
+            </div>
+          </div>
 
-                <div className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/75 p-1 shadow-sm backdrop-blur">
+          {isSetupState ? (
+            <ol className="divide-y rounded-lg border bg-card">
+              <li className="space-y-2 p-4">
+                <h2 className="text-sm font-semibold">{t('auth.hostStepTitle')}</h2>
+                <p className="text-sm text-muted-foreground">{t('auth.hostStepDescription')}</p>
+                <SetupCommand command="ccs config auth setup" />
+                <p className="text-sm text-muted-foreground">{t('auth.dockerStepDescription')}</p>
+                <SetupCommand command="docker exec -it ccs-cliproxy ccs config auth setup" />
+              </li>
+              <li className="space-y-1 p-4">
+                <h2 className="text-sm font-semibold">{t('auth.localStepTitle')}</h2>
+                <p className="text-sm text-muted-foreground">{t('auth.localStepDescription')}</p>
+              </li>
+            </ol>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border bg-card p-5">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="size-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="username">{t('auth.username')}</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  className="h-10"
+                  disabled={submitting}
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="password">{t('auth.password')}</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    className="h-10 pr-11"
+                    disabled={submitting}
+                    required
+                  />
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
-                    className={cn(
-                      'rounded-full px-3 text-xs font-semibold',
-                      !isDark && 'bg-card text-foreground shadow-sm'
-                    )}
-                    aria-pressed={!isDark}
-                    onClick={() => setTheme('light')}
+                    size="icon-sm"
+                    className="absolute right-1 top-1 text-muted-foreground"
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((value) => !value)}
+                    disabled={submitting}
                   >
-                    <Sun className="h-3.5 w-3.5" />
-                    {t('auth.lightMode')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                      'rounded-full px-3 text-xs font-semibold',
-                      isDark && 'bg-card text-foreground shadow-sm'
-                    )}
-                    aria-pressed={isDark}
-                    onClick={() => setTheme('dark')}
-                  >
-                    <Moon className="h-3.5 w-3.5" />
-                    {t('auth.darkMode')}
+                    {showPassword ? <EyeOff /> : <Eye />}
                   </Button>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <h1 className="max-w-xl text-4xl font-semibold tracking-[-0.04em] text-balance text-foreground sm:text-5xl">
-                  {isSetupState ? t('auth.remoteSetupTitle') : t('auth.dashboardTitle')}
-                </h1>
-                <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                  {heroDescription}
-                </p>
-              </div>
-            </div>
+              <Button type="submit" className="h-10 w-full" disabled={submitting}>
+                {submitting && <Loader2 className="animate-spin" />}
+                {submitting ? t('auth.signingIn') : t('auth.signIn')}
+              </Button>
+            </form>
+          )}
 
-            <div className="mt-8 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
-              <div className="rounded-2xl border border-border/70 bg-background/70 p-4">
-                <MonitorSmartphone className="mb-3 h-4 w-4 text-accent" />
-                <p>{t('auth.safetyNoteRemote')}</p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/70 p-4">
-                <Lock className="mb-3 h-4 w-4 text-accent" />
-                <p>{t('auth.safetyNoteLocal')}</p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/70 p-4">
-                <ShieldCheck className="mb-3 h-4 w-4 text-accent" />
-                <p>{t('auth.safetyNoteSession')}</p>
-              </div>
-            </div>
-          </section>
-
-          <Card className="justify-center rounded-[28px] border-border/70 bg-card/95 py-0 shadow-[0_24px_90px_-54px_rgba(34,24,16,0.62)]">
-            <CardHeader className="space-y-3 border-b border-border/70 px-6 py-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/20 bg-accent/10">
-                {isSetupState ? (
-                  <MonitorSmartphone className="h-5 w-5 text-accent" />
-                ) : (
-                  <Lock className="h-5 w-5 text-accent" />
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <CardTitle className="text-2xl tracking-[-0.03em]">
-                  {isSetupState ? t('auth.remoteSetupTitle') : t('auth.dashboardTitle')}
-                </CardTitle>
-                <CardDescription className="text-sm leading-6 text-muted-foreground">
-                  {isSetupState ? heroDescription : t('auth.credentialsHint')}
-                </CardDescription>
-              </div>
-            </CardHeader>
-
-            <CardContent className="space-y-5 px-6 py-6">
-              {isSetupState ? (
-                <>
-                  <Alert
-                    variant="warning"
-                    className="rounded-2xl border-yellow-300/70 bg-yellow-50/80"
-                  >
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>{t('auth.noDefaultCredentials')}</AlertTitle>
-                    <AlertDescription>{t('auth.credentialsHint')}</AlertDescription>
-                  </Alert>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-border/70 bg-background/75 p-4">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <Command className="h-4 w-4 text-accent" />
-                        {t('auth.hostStepTitle')}
-                      </div>
-                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        {t('auth.hostStepDescription')}
-                      </p>
-                      <code className="mt-4 block rounded-xl border border-border/70 bg-muted/60 px-3 py-2 font-mono text-[13px] text-foreground">
-                        ccs config auth setup
-                      </code>
-                      <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                        {t('auth.dockerStepDescription')}
-                      </p>
-                      <code className="mt-2 block rounded-xl border border-border/70 bg-muted/60 px-3 py-2 font-mono text-[13px] text-foreground">
-                        docker exec -it ccs-cliproxy ccs config auth setup
-                      </code>
-                    </div>
-
-                    <div className="rounded-2xl border border-border/70 bg-background/75 p-4">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <ShieldCheck className="h-4 w-4 text-accent" />
-                        {t('auth.localStepTitle')}
-                      </div>
-                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        {t('auth.localStepDescription')}
-                      </p>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  {error && (
-                    <Alert variant="destructive" className="rounded-2xl">
-                      <AlertCircle className="h-4 w-4" />
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
-
-                  <Alert variant="info" className="rounded-2xl border-blue-200/80 bg-blue-50/80">
-                    <ShieldCheck className="h-4 w-4" />
-                    <AlertTitle>{t('auth.noDefaultCredentials')}</AlertTitle>
-                    <AlertDescription>{t('auth.credentialsHint')}</AlertDescription>
-                  </Alert>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="username" className="text-sm font-semibold">
-                      {t('auth.username')}
-                    </Label>
-                    <Input
-                      id="username"
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder={t('auth.usernamePlaceholder')}
-                      autoComplete="username"
-                      className="h-12 rounded-2xl border-border/80 bg-background/85 px-4 text-base md:text-base"
-                      disabled={submitting}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-semibold">
-                      {t('auth.password')}
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={t('auth.passwordPlaceholder')}
-                        autoComplete="current-password"
-                        className="h-12 rounded-2xl border-border/80 bg-background/85 px-4 pr-14 text-base md:text-base"
-                        disabled={submitting}
-                        required
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute inset-y-1 right-1 h-auto rounded-xl px-3 text-muted-foreground hover:text-foreground"
-                        aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                        aria-pressed={showPassword}
-                        onClick={() => setShowPassword((value) => !value)}
-                        disabled={submitting}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    className="h-12 w-full rounded-2xl text-sm font-semibold"
-                    disabled={submitting}
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t('auth.signingIn')}
-                      </>
-                    ) : (
-                      t('auth.signIn')
-                    )}
-                  </Button>
-                </form>
-              )}
-            </CardContent>
-          </Card>
+          {!isSetupState && (
+            <details className="text-sm text-muted-foreground">
+              <summary className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {t('auth.noDefaultCredentials')}
+              </summary>
+              <p className="mt-2">{t('auth.credentialsHint')}</p>
+            </details>
+          )}
         </div>
       </div>
+    </main>
+  );
+}
+
+function SetupCommand({ command }: { command: string }) {
+  return (
+    <div className="flex items-center gap-1 rounded-md bg-muted py-0.5 pl-3 pr-0.5">
+      <code className="min-w-0 flex-1 break-all text-xs">{command}</code>
+      <CopyButton value={command} variant="ghost" className="size-8" />
     </div>
   );
 }

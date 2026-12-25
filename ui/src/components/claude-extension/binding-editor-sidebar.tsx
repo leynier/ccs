@@ -1,6 +1,5 @@
-import { Loader2, Plus, Save, Sparkles, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -59,37 +58,17 @@ export function BindingEditorSidebar({
   const bindingCountLabel = `${bindings.length} saved`;
 
   return (
-    <div className="flex w-[348px] shrink-0 flex-col border-r bg-muted/30 xl:w-[372px]">
-      <div className="border-b bg-background p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="rounded-lg border bg-muted/40 p-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="font-semibold">{t('claudeExtensionPage.title')}</h1>
-                <p className="text-xs text-muted-foreground">
-                  {t('claudeExtensionPage.savedBindingsSubtitle', {
-                    defaultValue: 'Saved IDE bindings for CCS profiles',
-                  })}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary">{bindingCountLabel}</Badge>
-              {selectedHost ? <Badge variant="outline">{selectedHost.label}</Badge> : null}
-            </div>
-          </div>
-          <Button size="sm" onClick={onStartCreateMode} className="gap-1.5">
-            <Plus className="h-3.5 w-3.5" />
-            {t('claudeExtensionPage.new', { defaultValue: 'New' })}
-          </Button>
-        </div>
+    <>
+      <div className="flex items-center justify-between gap-3 border-b p-3">
+        <p className="min-w-0 truncate text-xs text-muted-foreground">{bindingCountLabel}</p>
+        <Button size="sm" onClick={onStartCreateMode}>
+          <Plus />
+          {t('claudeExtensionPage.new', { defaultValue: 'New' })}
+        </Button>
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="space-y-4 p-5">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="space-y-4 p-3">
           <Card className="border-border/60 bg-card/80">
             <CardHeader>
               <CardTitle className="text-base">
@@ -110,6 +89,7 @@ export function BindingEditorSidebar({
                   {t('settingsPage.thinkingSection.bindingName')}
                 </div>
                 <Input
+                  aria-label={t('settingsPage.thinkingSection.bindingName')}
                   value={currentDraft.name}
                   onChange={(event) => onUpdateDraft('name', event.target.value)}
                   placeholder={t('claudeExtensionPage.bindingNamePlaceholder', {
@@ -179,6 +159,7 @@ export function BindingEditorSidebar({
                   {t('settingsPage.thinkingSection.ideSettingsPath')}
                 </div>
                 <Input
+                  aria-label={t('settingsPage.thinkingSection.ideSettingsPath')}
                   value={currentDraft.ideSettingsPath}
                   onChange={(event) => onUpdateDraft('ideSettingsPath', event.target.value)}
                   placeholder={
@@ -199,6 +180,7 @@ export function BindingEditorSidebar({
               <div className="space-y-2">
                 <div className="text-sm font-medium">{t('settingsPage.thinkingSection.notes')}</div>
                 <Input
+                  aria-label={t('settingsPage.thinkingSection.notes')}
                   value={currentDraft.notes}
                   onChange={(event) => onUpdateDraft('notes', event.target.value)}
                   placeholder={t('claudeExtensionPage.notesPlaceholder', {
@@ -242,7 +224,7 @@ export function BindingEditorSidebar({
           </Card>
 
           <div className="space-y-2">
-            <div className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="px-1 text-xs font-medium text-muted-foreground">
               {t('claudeExtensionPage.savedBindings', { defaultValue: 'Saved bindings' })}
             </div>
             <div className="space-y-2">
@@ -269,6 +251,6 @@ export function BindingEditorSidebar({
           </div>
         </div>
       </ScrollArea>
-    </div>
+    </>
   );
 }

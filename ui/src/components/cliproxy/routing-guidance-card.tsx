@@ -136,7 +136,7 @@ export function RoutingGuidanceCard({
       <div className={cn('group/routing mt-1 space-y-2 -mx-1 rounded-lg p-1', className)}>
         <div className="flex items-center justify-between rounded-lg transition-colors hover:bg-primary/5">
           <div className="flex items-center gap-2 px-1 text-xs font-medium text-foreground">
-            <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-background border border-border/60 text-muted-foreground shadow-sm overflow-hidden transition-all duration-300 group-hover/routing:border-primary/40 group-hover/routing:text-primary group-hover/routing:shadow-[0_0_12px_rgba(59,130,246,0.15)] dark:group-hover/routing:shadow-[0_0_12px_rgba(59,130,246,0.1)]">
+            <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-background border border-border/60 text-muted-foreground shadow-sm overflow-hidden transition-all duration-300 group-hover/routing:border-primary/40 group-hover/routing:text-primary ">
               <div className="absolute inset-0 bg-primary/10 translate-y-full group-hover/routing:translate-y-0 transition-transform duration-300 ease-out" />
               <ArrowRightLeft className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover/routing:scale-110" />
             </div>
@@ -146,12 +146,12 @@ export function RoutingGuidanceCard({
             {isSaving && <RefreshCw className="ml-1 h-3 w-3 shrink-0 animate-spin text-primary" />}
           </div>
 
-          <div className="relative grid grid-cols-2 p-0.5 gap-0.5 rounded-lg border border-border/60 bg-muted/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)] transition-colors duration-300 group-hover/routing:border-primary/20 group-hover/routing:bg-primary/5">
+          <div className="relative grid grid-cols-2 p-0.5 gap-0.5 rounded-lg border border-border/60 bg-muted/30 transition-colors duration-300 group-hover/routing:border-primary/20 group-hover/routing:bg-primary/5">
             <div
               className={cn(
-                'absolute inset-y-0.5 left-0.5 w-[calc(50%-0.1875rem)] rounded bg-background shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/5 dark:ring-white/10 transition-all duration-300',
+                'absolute inset-y-0.5 left-0.5 w-[calc(50%-0.1875rem)] rounded bg-background ring-1 ring-black/5 dark:ring-white/10 transition-all duration-300',
                 selected === 'fill-first' ? 'translate-x-[calc(100%+0.125rem)]' : 'translate-x-0',
-                'group-hover/routing:shadow-[0_0_8px_rgba(59,130,246,0.15)] dark:group-hover/routing:shadow-[0_0_8px_rgba(59,130,246,0.1)] group-hover/routing:ring-primary/30'
+                'group-hover/routing:ring-primary/30'
               )}
               style={{ transitionTimingFunction: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
             />
@@ -166,10 +166,10 @@ export function RoutingGuidanceCard({
                   key={strategy}
                   type="button"
                   className={cn(
-                    'relative z-10 flex items-center justify-center rounded px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors duration-200',
+                    'relative z-10 flex items-center justify-center rounded px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200',
                     active
                       ? 'text-foreground group-hover/routing:text-primary'
-                      : 'text-muted-foreground/70 hover:text-foreground/90 group-hover/routing:text-muted-foreground/90'
+                      : 'text-muted-foreground hover:text-foreground/90 group-hover/routing:text-muted-foreground'
                   )}
                   onClick={() => handleApply(strategy)}
                   disabled={isLoading || isSaving || !!error}
@@ -185,7 +185,7 @@ export function RoutingGuidanceCard({
         {poolEnabled && poolManageable ? (
           <div
             role="status"
-            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-[10px] leading-4 text-amber-700 dark:text-amber-300"
+            className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] leading-4 text-foreground"
           >
             {t('routingGuidance.poolRoutingApplyWarning')}
           </div>
@@ -193,10 +193,10 @@ export function RoutingGuidanceCard({
 
         <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5">
           <div className="min-w-0">
-            <div className="text-[10px] font-medium text-foreground">
+            <div className="text-[11px] font-medium text-foreground">
               {t('routingGuidance.poolRouting')}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-[11px] text-muted-foreground">
               {poolLocalOnly
                 ? poolLocalOnlyMessage
                 : poolEnabled
@@ -226,10 +226,10 @@ export function RoutingGuidanceCard({
 
         <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5">
           <div className="min-w-0">
-            <div className="text-[10px] font-medium text-foreground">
+            <div className="text-[11px] font-medium text-foreground">
               {t('routingGuidance.sessionAffinity')}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-[11px] text-muted-foreground">
               {sessionAffinityManageable
                 ? t('routingGuidance.ttlBadge', { ttl: currentAffinityTtl })
                 : t('routingGuidance.localOnlySetting')}
@@ -239,7 +239,7 @@ export function RoutingGuidanceCard({
             {sessionAffinityManageable ? (
               <input
                 aria-label="Session affinity TTL"
-                className="h-6 w-14 rounded border border-border/70 bg-background px-2 text-[10px] text-foreground"
+                className="h-6 w-14 rounded border border-border/70 bg-background px-2 text-[11px] text-foreground"
                 value={selectedAffinityTtl}
                 onChange={(event) => setSelectedAffinityTtl(event.target.value)}
                 onBlur={handleAffinityTtlBlur}
@@ -250,7 +250,7 @@ export function RoutingGuidanceCard({
               type="button"
               aria-label={affinityActionLabel}
               className={cn(
-                'rounded border px-2 py-1 text-[10px] font-medium transition-colors',
+                'rounded border px-2 py-1 text-[11px] font-medium transition-colors',
                 sessionAffinityManageable
                   ? 'border-border/70 bg-background text-foreground hover:border-primary/40 hover:text-primary'
                   : 'border-border/60 bg-muted/40 text-muted-foreground'
@@ -272,7 +272,7 @@ export function RoutingGuidanceCard({
         </div>
 
         {sessionAffinityState?.message ? (
-          <div className="rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5 text-[10px] text-muted-foreground">
+          <div className="rounded-lg border border-border/60 bg-muted/20 px-2 py-1.5 text-[11px] text-muted-foreground">
             {sessionAffinityState.message}
           </div>
         ) : null}
@@ -284,7 +284,7 @@ export function RoutingGuidanceCard({
   }
 
   return (
-    <section className={cn('rounded-xl border border-border/70 bg-background', className)}>
+    <section className={cn('rounded-lg border border-border/70 bg-background', className)}>
       <div className="grid gap-3 px-4 py-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -374,10 +374,7 @@ export function RoutingGuidanceCard({
             </Button>
           </div>
           {poolEnabled && poolManageable ? (
-            <p
-              role="status"
-              className="max-w-xs text-[11px] leading-4 text-amber-700 dark:text-amber-400 xl:text-right"
-            >
+            <p role="status" className="max-w-xs text-[11px] leading-4 text-warning xl:text-right">
               {t('routingGuidance.poolRoutingApplyWarning')}
             </p>
           ) : null}

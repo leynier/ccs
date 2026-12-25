@@ -71,7 +71,7 @@ export function ClaudePoolPolicyControl({
   const accountsById = new Map(
     accountsQuery.data?.accounts.map((account) => [account.id, account])
   );
-  const textSize = compact ? 'text-[10px]' : 'text-xs';
+  const textSize = compact ? 'text-[11px]' : 'text-xs';
 
   return (
     <section aria-label={t('claudePoolPolicy.title')} className={cn('space-y-1.5', textSize)}>
@@ -94,9 +94,7 @@ export function ClaudePoolPolicyControl({
       <div className="flex flex-wrap items-center justify-between gap-1 px-1">
         <Badge
           variant={status === 'active' ? 'secondary' : 'outline'}
-          className={cn(
-            status === 'degraded' && 'border-amber-500/50 text-amber-700 dark:text-amber-300'
-          )}
+          className={cn(status === 'degraded' && 'border-warning/50 text-warning')}
         >
           {t(`claudePoolPolicy.status.${status}`)}
         </Badge>

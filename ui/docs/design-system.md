@@ -1,8 +1,8 @@
 # CCS Dashboard Design System
 
-A page-level design system extracted from the **canonical reference pages** — `home` and `cliproxy` — that already prove the patterns work in production. New pages should adapt to these references, not the other way around.
+A page-level design system for the dashboard. The current references are `pages/cliproxy.tsx` (list plus detail), `pages/home.tsx` (monitor) and `pages/health.tsx` (report). New pages adapt to these references, not the other way around.
 
-Some pages legitimately need a bespoke design (the redesigned `health` page is the current example) — when content shape demands custom hierarchy, the system should step out of the way rather than force the page into a wrong-fit archetype.
+The v2 revision in [`design-decisions.md`](./design-decisions.md) replaced the palette, the page identity rules and several primitives. Where an older revision note disagrees with this document, this document wins.
 
 > Live preview in dev: `bun run dev` then visit `/_styleguide`.
 
@@ -10,31 +10,23 @@ Some pages legitimately need a bespoke design (the redesigned `health` page is t
 
 ## 0. Layout invariants (NEVER VIOLATE)
 
-These rules precede archetype choice. When an archetype seems to require violating them, the archetype is wrong, not the rule. Code review rejects PRs that break §0.
+These rules precede archetype choice. When an archetype seems to require violating them, the archetype is wrong, not the rule.
 
-### 0a. Two-column shell, full viewport height
+### 0a. The topbar owns page identity
 
-Every Config page is a strict two-column shell:
+`components/layout/topbar.tsx` renders the group, the page title as the only `<h1>`, and `document.title`. All three come from `lib/navigation.ts`, which also feeds the sidebar and the command palette. Pages do not repeat their name in a rail, a hero or a heading. Register a new route there once.
 
-- **Left column** is the unified identity pane (rail / list). It owns page identity (brand, primary CTA, entity selector, status footer).
-- **Left column width is content-fit, not fixed.** The rail is unified in *style* and *primitives* across every Config page, but the actual width adapts to its header content (`w-fit min-w-[240px] max-w-[360px]`). The rail must never overflow or wrap its title — if the rail can't fit "API Profiles" + a "+ New" button on one line at 240px, it grows up to 360px. Beyond that, list-item labels truncate per-item. Pages MUST NOT override this envelope; if a page legitimately needs a wider rail, raise it as a system-wide envelope change (one PR adjusts the cap for everyone).
-- **Right column** is the main content (form, or form + json). It fills the remaining width.
-- Both columns share the **same top edge**, flush against the global topbar.
-- Together they fill `100vh` minus the global topbar — no scrolled-up blank band above either pane, no "first page-height is just header".
+### 0b. Nothing promotional in the chrome
 
-### 0b. No horizontal strip below the global topbar
+The topbar holds navigation, connection state, search, privacy, theme and the More menu. Outbound links and sponsorship live in the More menu. Announcements do not get a banner above page content.
 
-The only horizontal strip allowed at the top of the viewport is the **global topbar** (logo, ClaudeKit / Sponsor badges, connection status, locale, theme).
+### 0c. The list always keeps its room
 
-You MUST NOT stack a second strip below it — no `PageHeader`, no breadcrumb row, no description band, no KPI ribbon — when the body is a `ConfigLayout`. Identity for Config pages lives **inside the left rail**, where it costs zero vertical real estate.
+In a list plus detail page the list is the reason the rail exists. Secondary widgets below it start collapsed and scroll inside their own bounded area, so they can never push the list to zero height.
 
-### 0c. Pane top alignment
+### 0d. One pane at a time on narrow screens
 
-Within a `ConfigLayout`, all panes (left rail, form, json) share the **same top edge**. A tab bar inside the form pane MUST NOT push the json pane down — they are sibling columns, not parent/child. Tabs belong **inside** the form pane's own scroll area.
-
-### 0d. The cliproxy page is the canonical Config reference
-
-When a Config page disagrees with `pages/cliproxy.tsx` on layout shape, the page is wrong. Anything that produces a blank band above either column, a duplicated identity strip, or a top offset between sibling panes is a §0 violation regardless of which §1 pattern was claimed.
+List plus detail pages use `MasterDetail` (`components/layout/master-detail.tsx`): side by side from `lg`, two steps with a back button below it. Never render a second copy of the page tree for mobile; two mounted trees mean duplicate requests, ids and state.
 
 ### 0e. Form and JSON panes are user-resizable
 
@@ -51,106 +43,15 @@ This satisfies the recurring need to widen one pane to inspect a long env block 
 
 ---
 
-## 1. Identity-strip patterns (pick one per page)
+## 1. Page shapes
 
-Three patterns cover every page in the dashboard. The choice depends on what your page already has.
-
-### 1a. `HeroBar` — single-row dense hero
-
-**Canonical reference:** `pages/home.tsx`
-
-```
-┌────────────────────────────────────────────────────────────────────┐
-│ [logo]  Title  [version]   ┃  [Stat] [Stat] [Stat] [Stat]          │
-└────────────────────────────────────────────────────────────────────┘
-```
-
-One row packs logo + title + version + ≤4 inline stats. Optional subtle dotted-pattern background. Stats are clickable when they double as navigation entry points.
-
-**Use it when:**
-- The page is a dashboard / monitor with a clear product identity
-- ≤4 hero stats summarize the page in numbers
-- Vertical real estate matters (this is half the height of a stacked PageHeader + KpiRow)
-
-**Building blocks:**
-- `<HeroSection version={…}/>` — logo + title + subtitle from `components/layout/hero-section.tsx`
-- `<InlineStat title value icon variant onClick/>` — clickable stat tile (extracted from `home.tsx`); promote to a shared primitive when a 2nd page adopts it
-
-### 1b. Rail-anchored identity — no top chrome
-
-**Canonical reference:** `pages/cliproxy.tsx`
-
-```
-┌──────────┬─────────────────────────────────────────────────────────┐
-│ ⚡ Brand  │                                                         │
-│ subtitle │                                                         │
-│ [QSetup] │  full-height 3-pane body                                │
-│          │                                                         │
-│ • prov A │  (form + raw json fill the entire viewport)             │
-│ • prov B │                                                         │
-│  …       │                                                         │
-│ [status] │                                                         │
-└──────────┴─────────────────────────────────────────────────────────┘
-```
-
-Page identity (brand + page-level CTA + status) lives **inside the left rail**. Zero top chrome — the body archetype gets the full vertical viewport.
-
-**Use it when:**
-- The page is a multi-entity Config (3-pane: list / form / json)
-- The rail naturally carries the page name (you'd duplicate it in a top header)
-- Vertical real estate is at a premium because the body has dense form content
-
-**Building blocks:**
-- The left rail's own header section (in-place markup, no extracted primitive yet — keep it bespoke until a 2nd page adopts the pattern)
-- Recommended order in the rail: brand strip → primary CTA → entity list → status widget → footer summary
-
-### 1c. `PageHeader` — title-row chrome (Monitor-only)
-
-**Canonical reference:** none yet (was `health.tsx` until its bespoke redesign — see §1d).
-
-```
-┌────────────────────────────────────────────────────────────────────┐
-│ Title  [v-badge]                              [action] [action]    │
-│ Description / last-update / status info                            │
-└────────────────────────────────────────────────────────────────────┘
-```
-
-Traditional title row with description and trailing actions.
-
-**MUST NOT use:** above any `ConfigLayout`. See §0b. This includes single-entity Config, multi-entity Config, and any list/form/json layout. Use **§1b Rail-anchored** instead — the rail owns identity, the body fills the viewport.
-
-**Use it when (Monitor only):**
-- The body archetype is **Monitor** (KPI row + grid) and the page has **no left rail**
-- The description carries genuinely non-redundant context (last refresh, page hierarchy, filter state, version)
-- A `HeroBar` (§1a) does not fit because the page has more than 4 hero numbers or no clean inline-stat shape
-
-**API:** `<PageHeader title description status actions />` — title + description on left, status badges + action buttons on right.
-
-### 1d. Bespoke — full custom design
-
-**Canonical reference:** `pages/health.tsx`
-
-When a page's content shape demands its own hierarchy (priority-driven sections, dynamic backgrounds tied to status, custom card primitives like `HealthStatusRibbon` / `HealthPriorityCard`), the design system gets out of the way. Bespoke pages still respect global concerns (privacy mode, theme, sidebar) but build their own layout from scratch.
-
-**Use it when:**
-- None of the three patterns above fits without distorting the content
-- The page's information hierarchy is genuinely unique (e.g. severity-driven priority surfaces with secondary audit lists)
-- A bespoke implementation will be clearly better than forcing a fit
-
-**Cost:** higher LOC, no reuse, no consistency — only justified when content demands it.
-
-### Decision table
-
-| Page shape | Identity strip |
-|------------|---------------|
-| Dashboard / overview with ≤4 hero stats | **HeroBar** (home pattern) |
-| Single-entity Config (rail + form + optional json) | **Rail-anchored** (cliproxy pattern, no top chrome) |
-| Multi-entity Config (3-pane: list/form/json) | **Rail-anchored** (cliproxy pattern, no top chrome) |
-| Monitor with a hero viz **and no left rail** | **PageHeader** + Monitor body |
-| Severity / priority-driven page with custom hierarchy | **Bespoke** (health pattern) |
-| Wizard / login / dialog | None — bespoke shell |
-
-> **Rule of thumb:** if your page has a left rail at all, it uses §1b Rail-anchored. `PageHeader` is reserved for the narrow case of a Monitor without a rail.
+| Page shape | Reference | Structure |
+|------------|-----------|-----------|
+| List plus detail | `pages/cliproxy.tsx`, `pages/api.tsx` | `MasterDetail` with actions above the list |
+| Monitor | `pages/home.tsx`, `pages/analytics` | Centered column, one figure strip, then sections ordered by the question they answer |
+| Report | `pages/health.tsx` | Verdict, items that need action with their fix visible, then everything else collapsed |
+| Records | `pages/accounts.tsx` | Records first, one primary action per row, the rest in a row menu, reference material in a closed `<details>` |
+| Sections | `pages/settings` | Section rail with full labels; the raw file is an opt-in side panel |
 
 ---
 
@@ -215,89 +116,43 @@ Left rail = `ListPane` (multi-entity) or `SectionRail` (single-entity, with `Int
 
 ## 3. Composing a new page
 
-**Config page (default for any provider / profile / account / api management page):**
-
-```tsx
-<PageShell>
-  <ConfigLayout
-    left={<ListPane … />}     // rail owns identity (§1b) — brand, CTA, list, status
-    form={<FormPane …/>}      // tabs (if any) live INSIDE this pane's scroll area
-    json={<JsonPane …/>}      // optional; same top edge as form (§0c)
-  />
-</PageShell>
-```
-
-No `PageHeader`. No description band. The rail header carries the brand and section name; the rail footer carries status / counts.
-
-**Dashboard / home page (no rail):**
-
-```tsx
-<PageShell>
-  <HeroBar … />               // §1a — one row, ≤4 inline stats
-  <MonitorLayout … />         // optional grid below
-</PageShell>
-```
-
-**Monitor page without a rail:**
-
-```tsx
-<PageShell>
-  <PageHeader title description actions /> {/* §1c — only valid here */}
-  <MonitorLayout kpis={<KpiRow … />}>
-    <MonitorGrid>…</MonitorGrid>
-  </MonitorLayout>
-</PageShell>
-```
-
-Target LOC for a new page: **~80** for typical config, **~120** for monitor with hero strip. Target LOC for an outlier rewrite: **<400**.
+1. Add the route to `App.tsx` and to `lib/navigation.ts`.
+2. Pick a page shape from §1 and copy its container: `mx-auto max-w-* space-y-5 p-4 sm:p-6` for scrolling pages, `MasterDetail` for list plus detail.
+3. Cover loading, empty and error states. An empty state names what is missing and offers the action that fixes it.
+4. Add strings to every locale. The parity test fails otherwise.
 
 ---
 
 ## 4. Anti-patterns (REJECT IN REVIEW)
 
-### 4a. `PageHeader` stacked above `ConfigLayout`
-
-❌ DO NOT:
-
-```tsx
-<PageShell>
-  <PageHeader title="API Profiles" description="Premium APIs, local runtimes, custom endpoints" />
-  <ConfigLayout left={…} form={…} json={…} />
-</PageShell>
-```
-
-The PageHeader steals ~80px from the body, duplicates identity the rail already carries, and pushes the form + json panes below the fold. Use rail-anchored identity (§1b) — move the title into the rail header and remove the description band entirely. See §0b.
-
-### 4b. Tab bar offsetting sibling panes
-
-❌ DO NOT place a tab bar (e.g. `Environment / Info & Usage`) at the top of the form pane such that the json pane on the right starts ~40–60px lower. Form and json are **siblings** sharing one top edge (§0c). Tabs belong **inside** the form pane's scroll area, not above it as a separate row.
-
-### 4c. Description bands that repeat the rail
-
-❌ DO NOT add a description below the title that simply restates what the left rail's items already convey ("Premium APIs, local runtimes, custom endpoints" when the rail already lists those entities). If the rail shows it, the band is noise.
-
-### 4d. Blank vertical band above either column
-
-❌ DO NOT introduce padding, spacing, or a wrapper that produces a >24px blank band between the global topbar and the top of either column. The two columns of a `ConfigLayout` are flush against the global topbar (§0a). If a wrapper requires that band, the wrapper is wrong.
+- A page title inside the page, or a second identity strip under the topbar.
+- Truncated navigation labels. If labels do not fit, the container is wrong.
+- Uppercase or letter-spaced labels, text under 11px, and `text-muted-foreground` with an opacity modifier. The muted token is already the contrast floor.
+- Explanations above the records they explain.
+- `window.confirm`, `window.prompt`, or a destructive action without `ConfirmDialog`.
+- `navigator.clipboard` directly. Use `lib/clipboard.ts`: the API does not exist when the dashboard is served over plain HTTP on a LAN or VPN address.
+- Icon-only buttons, switches or inputs without an accessible name.
+- Hover-only controls. Reveal on hover must also reveal on focus and stay visible on touch layouts.
+- Two y-axes on one chart, or a truncated or rounded number that hides its unit.
 
 ---
 
 ## 5. Color & accent usage
 
-The CCS palette is **Pampas (warm cream) + Crail (terracotta orange)**, defined in `src/index.css` as CSS variables. **Never introduce new hues.** Every visual decision routes through these tokens:
+The palette is cool graphite neutrals plus the ember orange of the CCS mark, defined as CSS variables in `src/index.css` for both themes. Every color goes through these tokens:
 
 | Token | Role | When to use |
 |-------|------|-------------|
-| `--background` (Pampas) | Page canvas | Outermost shell only |
-| `--card` | Elevated surface | FormPane shell, JSON header bar, cards |
-| `--card/60`, `--card/80` | Soft elevation | FormSection bg, gradient header tails |
-| `--muted/20`, `--muted/30`, `--muted/40` | Pane wash, footer anchor, JSON shell | Differentiating sibling panes without a hard border |
-| `--accent` (Crail) | Identity / focus | Section dot, top-edge 1px strip, primary CTA, status pill on key chrome |
-| `--accent/30`, `--accent/40` | Whisper accent | Vertical stripe on FormSection edge, top-edge strip on header bars |
-| `--accent/10` | Tint background | Status pill bg ("editable", "sensitive", "connected") |
-| `--muted-foreground` | Secondary text | Field labels, descriptions, hint copy |
-| `--destructive` | Error / danger | Form errors, "delete account" buttons, anti-pattern callouts |
-| `--ring` | Focus outlines | NEVER override per-component — let `focus-visible:ring-*` use the token |
+| `--background` | Page canvas | Behind everything |
+| `--card` | Surface | Panels, rails, topbar, inputs |
+| `--muted` | Hover, selected row, meter track | The only hover fill; never `--accent` |
+| `--muted-foreground` | Secondary text | Labels, hints, metadata |
+| `--primary` | Main action | One per view |
+| `--accent` (ember) | Selected, focused, brand | Active navigation icon, switches, focus rings |
+| `--success`, `--warning`, `--destructive` | State | Dots, icons, borders, short labels. Body copy in a tinted notice stays `--foreground` |
+| `--chart-1` to `--chart-4` | Chart series | Fixed order, validated for color vision deficiency in each theme |
+
+Healthy is quiet: quota meters are neutral until a window is at 20% or less (`warning`) or exhausted (`destructive`), so color always means "look here".
 
 ### 5a. The 1-accent-dot rule
 
@@ -318,12 +173,12 @@ Inside the JSON pane, the `<pre>` block uses `bg-card/80` with `shadow-inner` so
 
 ### 5c. Status pills
 
-Use small uppercase pills (10px font, `tracking-wider`, `rounded`, 1px border) for status. Two tones:
+Use small sentence-case pills (11px font, `rounded`, 1px border) for status. Two tones:
 
 - **Active / accent**: `border-accent/40 bg-accent/10 text-accent` — for `editable`, `connected`, `sensitive`, `default`
 - **Neutral / muted**: `border-border bg-muted/60 text-muted-foreground` — for `read only`, `unset`, `disabled`
 
-Do not use `bg-emerald-*` / `bg-amber-*` / `bg-blue-*` for status unless the semantic IS the color (e.g. health severity tiers in §1d Bespoke). Default to the palette tokens.
+Do not use `bg-emerald-*` / `bg-amber-*` / `bg-blue-*`. The status tokens carry both themes, so a raw color also needs a `dark:` twin and drifts.
 
 ### 5d. Errors and danger
 
@@ -389,4 +244,4 @@ These remain bespoke and are out of scope:
 
 ## 7. Decisions
 
-See [`design-decisions.md`](./design-decisions.md) for the resolved open questions and the v1.1 / v1.2 / v1.3 / v1.4 / v1.5 / v1.6 / v1.7 / v1.8 revision rationale.
+See [`design-decisions.md`](./design-decisions.md) for the resolved open questions and the rationale of every revision.

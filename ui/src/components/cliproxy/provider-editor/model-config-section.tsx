@@ -97,16 +97,16 @@ export function ModelConfigSection({
         key: 'free',
         label: 'Free Tier',
         description: 'Available on free or paid plans',
-        badgeClassName: 'text-[10px] bg-green-100 text-green-700 border-green-200',
-        iconClassName: 'text-green-600',
+        badgeClassName: 'text-[11px] bg-success/10 text-success border-success/35',
+        iconClassName: 'text-success',
         models: presetModels.filter((model) => model.tier !== 'paid'),
       },
       {
         key: 'paid',
         label: 'Paid Tier',
         description: 'Requires paid access',
-        badgeClassName: 'text-[10px] bg-amber-100 text-amber-700 border-amber-200',
-        iconClassName: 'text-amber-700',
+        badgeClassName: 'text-[11px] bg-warning/10 text-warning border-warning/35',
+        iconClassName: 'text-warning',
         models: presetModels.filter((model) => model.tier === 'paid'),
       },
     ].filter((group) => group.models.length > 0);
@@ -133,7 +133,7 @@ export function ModelConfigSection({
                     <Badge variant="outline" className={group.badgeClassName}>
                       {group.label}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground">{group.description}</span>
+                    <span className="text-[11px] text-muted-foreground">{group.description}</span>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">

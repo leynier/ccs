@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { AiProviderEntryView, AiProviderFamilyId } from '../../../src/cliproxy/ai-providers';
 import { ProviderLogo } from '@/components/cliproxy/provider-logo';
+import { MasterDetail } from '@/components/layout/master-detail';
 import { ProxyStatusWidget } from '@/components/monitoring/proxy-status-widget';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +26,7 @@ import {
   useDeleteCliproxyAiProviderEntry,
   useUpdateCliproxyAiProviderEntry,
 } from '@/hooks/use-cliproxy-ai-providers';
-import { AlertCircle, Check, ExternalLink, ListFilter, Plus, RefreshCw, Zap } from 'lucide-react';
+import { AlertCircle, ListFilter, Plus, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export function CliproxyAiProvidersPage() {
@@ -37,6 +38,7 @@ export function CliproxyAiProvidersPage() {
   const updateMutation = useUpdateCliproxyAiProviderEntry();
   const deleteMutation = useDeleteCliproxyAiProviderEntry();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(() => location.search.includes('family='));
   const [editingEntry, setEditingEntry] = useState<AiProviderEntryView | null>(null);
   const [deleteEntry, setDeleteEntry] = useState<AiProviderEntryView | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -74,6 +76,7 @@ export function CliproxyAiProvidersPage() {
 
   const handleFamilySelect = (family: AiProviderFamilyId) => {
     navigate({ pathname: location.pathname, search: `?family=${family}` }, { replace: true });
+    setDetailOpen(true);
   };
 
   const openCreateDialog = () => {
@@ -98,7 +101,7 @@ export function CliproxyAiProvidersPage() {
 
     return (
       <div className="flex h-full min-h-0 items-center justify-center bg-muted/10 p-6">
-        <div className="w-full max-w-2xl rounded-xl border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-2xl rounded-lg border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-destructive/10">
               <AlertCircle className="h-5 w-5 text-destructive" />
@@ -130,19 +133,16 @@ export function CliproxyAiProvidersPage() {
   }
 
   const configuredEntries = selectedFamilyState.entries.filter((entry) => entry.secretConfigured);
-  const readyFamilies = families.filter((family) => family.status === 'ready').length;
   const selectedEntry =
     selectedFamilyState.entries.find((entry) => entry.id === effectiveSelectedEntryId) ?? null;
   const hasMultipleEntries = selectedFamilyState.entries.length > 1;
   const statusBadge = getFamilyStatusBadge(selectedFamilyState.status);
   const hasEntries = selectedFamilyState.entries.length > 0;
   const setupStatusCard = (
-    <div className="rounded-xl border bg-background p-4">
+    <div className="rounded-lg border bg-background p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Setup status
-          </div>
+          <div className="text-[11px] text-muted-foreground">Setup status</div>
           <div className="mt-1 text-sm font-medium">{selectedFamilyState.routePath}</div>
         </div>
         <Badge variant="secondary" className={statusBadge.className}>
@@ -170,72 +170,48 @@ export function CliproxyAiProvidersPage() {
     </div>
   );
 
-  return (
-    <div className="flex h-full min-h-0 overflow-hidden">
-      <div className="flex w-80 flex-col border-r bg-muted/30">
-        <div className="border-b bg-background p-4">
-          <div className="mb-1 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="h-5 w-5 text-primary" />
-              <h1 className="font-semibold">CLIProxy Plus</h1>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              type="button"
-              onClick={() => void refetch()}
-              disabled={isFetching}
-            >
-              <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
-            </Button>
-          </div>
-          <p className="mb-3 text-xs text-muted-foreground">AI Providers</p>
-
-          <Button
-            variant="default"
-            size="sm"
-            className="w-full gap-2"
-            type="button"
-            onClick={openCreateDialog}
-          >
-            <Plus className="h-4 w-4" />
+  const list = (
+    <>
+      <div className="flex gap-2 border-b p-3">
+        <Button size="sm" className="min-w-0 flex-1" type="button" onClick={openCreateDialog}>
+          <Plus />
+          <span className="truncate">
             {selectedFamilyState.supportsNamedEntries
-              ? 'Create Connector'
-              : `Add ${selectedFamilyState.displayName} Entry`}
-          </Button>
-        </div>
-
-        <ScrollArea className="flex-1">
-          <div className="p-2">
-            <div className="px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Provider Families
-            </div>
-            <FamilyRail
-              families={families}
-              selectedFamily={selectedFamily}
-              onSelect={handleFamilySelect}
-            />
-          </div>
-        </ScrollArea>
-
-        <div className="border-t p-3">
-          <ProxyStatusWidget />
-        </div>
-
-        <div className="border-t bg-background p-3 text-xs text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span>{families.length} families</span>
-            <span className="flex items-center gap-1">
-              <Check className="h-3 w-3 text-emerald-600" />
-              {readyFamilies} ready
-            </span>
-          </div>
-        </div>
+              ? t('aiProvidersPage.createConnector')
+              : t('aiProvidersPage.addEntry', { name: selectedFamilyState.displayName })}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          type="button"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          aria-label={t('aiProvidersPage.refresh')}
+          title={t('aiProvidersPage.refresh')}
+        >
+          <RefreshCw className={cn(isFetching && 'animate-spin')} />
+        </Button>
       </div>
+      <ScrollArea className="min-h-40 flex-1">
+        <div className="p-2">
+          <FamilyRail
+            families={families}
+            selectedFamily={selectedFamily}
+            onSelect={handleFamilySelect}
+          />
+        </div>
+      </ScrollArea>
+      <div className="max-h-[60%] shrink-0 overflow-y-auto border-t p-2">
+        <ProxyStatusWidget defaultCollapsed />
+      </div>
+    </>
+  );
 
-      <div className="flex min-w-0 flex-1 flex-col bg-background">
-        <div className="shrink-0 border-b bg-background px-6 py-4">
+  return (
+    <>
+      <MasterDetail list={list} detailOpen={detailOpen} onBack={() => setDetailOpen(false)}>
+        <div className="shrink-0 border-b bg-card px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <ProviderLogo
@@ -244,11 +220,11 @@ export function CliproxyAiProvidersPage() {
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-semibold">{selectedFamilyState.displayName}</h2>
+                  <h2 className="text-base font-semibold">{selectedFamilyState.displayName}</h2>
                   <Badge variant="secondary" className={statusBadge.className}>
                     {statusBadge.label}
                   </Badge>
-                  <Badge variant="outline" className="uppercase">
+                  <Badge variant="outline" className="">
                     {selectedFamilyState.authMode}
                   </Badge>
                   <Badge variant="outline" className="font-mono text-[11px]">
@@ -264,23 +240,19 @@ export function CliproxyAiProvidersPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void refetch()}
-                disabled={isFetching}
-              >
-                <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
-              </Button>
-              <Button
-                type="button"
                 variant="outline"
+                size="sm"
                 onClick={() => navigate('/cliproxy/control-panel')}
               >
                 Control Panel
               </Button>
-              <Button type="button" variant="outline" onClick={() => navigate('/providers')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/providers')}
+              >
                 API Profiles
-                <ExternalLink className="ml-1 h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
@@ -290,7 +262,7 @@ export function CliproxyAiProvidersPage() {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="shrink-0 border-b bg-muted/5 px-6 py-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <ListFilter className="h-3 w-3" />
                   {hasMultipleEntries ? 'Saved entries' : 'Saved entry'}
                 </div>
@@ -312,9 +284,9 @@ export function CliproxyAiProvidersPage() {
                       type="button"
                       onClick={() => setSelectedEntryId(entry.id)}
                       className={cn(
-                        'min-w-[220px] max-w-[280px] flex-1 rounded-xl border bg-background px-4 py-3 text-left transition-colors',
+                        'min-w-[220px] max-w-[280px] flex-1 rounded-lg border bg-background px-4 py-3 text-left transition-colors',
                         entry.id === effectiveSelectedEntryId
-                          ? 'border-primary/30 bg-primary/5 shadow-sm'
+                          ? 'border-transparent bg-muted'
                           : 'border-border/60 hover:bg-muted/50'
                       )}
                     >
@@ -326,15 +298,15 @@ export function CliproxyAiProvidersPage() {
                         {entry.baseUrl || selectedFamilyState.routePath}
                       </div>
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[11px]">
                           {getRoutingMode(entry)}
                         </Badge>
                         {entry.models.length > 0 ? (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-[11px]">
                             {renderModelRuleSummary(entry.models)}
                           </Badge>
                         ) : null}
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[11px]">
                           {entry.headers.length} hdr
                         </Badge>
                       </div>
@@ -342,7 +314,7 @@ export function CliproxyAiProvidersPage() {
                   ))}
                 </div>
               ) : selectedEntry ? (
-                <div className="rounded-xl border bg-background px-4 py-3">
+                <div className="rounded-lg border bg-background px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -354,15 +326,15 @@ export function CliproxyAiProvidersPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[11px]">
                         {getRoutingMode(selectedEntry)}
                       </Badge>
                       {selectedEntry.models.length > 0 ? (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[11px]">
                           {renderModelRuleSummary(selectedEntry.models)}
                         </Badge>
                       ) : null}
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[11px]">
                         {selectedEntry.headers.length} hdr
                       </Badge>
                     </div>
@@ -403,7 +375,7 @@ export function CliproxyAiProvidersPage() {
             </div>
           </ScrollArea>
         )}
-      </div>
+      </MasterDetail>
 
       <ProviderEntryDialog
         key={`${selectedFamily}:${editingEntry?.id ?? 'new'}:${dialogOpen ? 'open' : 'closed'}`}
@@ -448,6 +420,6 @@ export function CliproxyAiProvidersPage() {
         }}
         onCancel={() => setDeleteEntry(null)}
       />
-    </div>
+    </>
   );
 }

@@ -33,20 +33,20 @@ const boundedLayoutContracts = [
   {
     file: 'src/components/profiles/editor/index.tsx',
     snippets: [
-      'min-h-0 flex-1 grid grid-cols-[40%_60%] divide-x overflow-hidden',
+      'grid min-h-0 flex-1 max-xl:auto-rows-min',
       'flex min-h-0 min-w-0 flex-col overflow-hidden',
     ],
   },
   {
     file: 'src/components/cliproxy/provider-editor/index.tsx',
     snippets: [
-      'min-h-0 flex-1 grid grid-cols-[40%_60%] divide-x overflow-hidden',
+      'grid min-h-0 flex-1 overflow-hidden',
       'flex min-h-0 min-w-0 flex-col overflow-hidden',
     ],
   },
   {
-    file: 'src/pages/api.tsx',
-    snippets: ['flex min-h-0 flex-1 flex-col min-w-0 overflow-hidden'],
+    file: 'src/components/layout/master-detail.tsx',
+    snippets: ['flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'],
   },
 ] as const;
 

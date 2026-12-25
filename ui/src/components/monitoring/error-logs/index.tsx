@@ -18,7 +18,12 @@ import { useTranslation } from 'react-i18next';
 import { ErrorLogItem } from './error-log-item';
 import { LogContentPanel } from './log-content-panel';
 
-export function ErrorLogsMonitor() {
+export function ErrorLogsMonitor({
+  initialLogName = null,
+}: {
+  /** Preselect a log, for example from a deep link. */
+  initialLogName?: string | null;
+}) {
   const { t } = useTranslation();
   const { data: status, isLoading: isStatusLoading } = useCliproxyStatus();
   const { data: logs, isLoading, error } = useCliproxyErrorLogs(status?.running ?? false);
@@ -100,7 +105,7 @@ export function ErrorLogsMonitor() {
   const defaultLogName = useMemo(() => logs?.[0]?.name ?? null, [logs]);
 
   // Use controlled selection that defaults to first log
-  const [selectedLog, setSelectedLog] = useState<string | null>(null);
+  const [selectedLog, setSelectedLog] = useState<string | null>(initialLogName);
 
   // Effective selection: use user selection if available, otherwise default
   const effectiveSelection = selectedLog ?? defaultLogName;
@@ -117,7 +122,7 @@ export function ErrorLogsMonitor() {
   if (!status?.running) return null;
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-border overflow-hidden font-mono text-sm bg-card/50 dark:bg-zinc-900/60 backdrop-blur-sm h-[500px]">
+      <div className="rounded-lg border border-border overflow-hidden font-mono text-sm bg-card/50 h-[500px]">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-20" />
@@ -137,13 +142,13 @@ export function ErrorLogsMonitor() {
   return (
     <div
       ref={containerRef}
-      className="rounded-xl border border-border overflow-hidden font-mono text-sm text-foreground bg-card/50 dark:bg-zinc-900/60 backdrop-blur-sm flex flex-col shadow-sm transition-[height] duration-0 ease-linear relative group/container"
+      className="rounded-lg border border-border overflow-hidden font-mono text-sm text-foreground bg-card/50 flex flex-col shadow-sm transition-[height] duration-0 ease-linear relative group/container"
       style={{ height }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-gradient-to-r from-amber-500/10 via-transparent to-transparent dark:from-amber-500/15 shrink-0">
+      <div className="bg-warning/5 flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-500" />
+          <AlertTriangle className="w-4 h-4 text-warning" />
           <span className="text-sm font-semibold tracking-tight">{t('errorLogs.title')}</span>
           <span className="text-xs text-muted-foreground ml-1">
             {t('errorLogs.failedRequests', { count: errorCount })}
@@ -176,7 +181,7 @@ export function ErrorLogsMonitor() {
                 ))}
               </div>
               {logs.length > 50 && (
-                <div className="px-3 py-3 text-center text-[10px] text-muted-foreground border-t border-border/50">
+                <div className="px-3 py-3 text-center text-[11px] text-muted-foreground border-t border-border/50">
                   {t('errorLogs.showingCount', { total: logs.length })}
                 </div>
               )}

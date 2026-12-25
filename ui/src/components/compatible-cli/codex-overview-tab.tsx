@@ -193,7 +193,7 @@ export function CodexOverviewTab({ diagnostics }: CodexOverviewTabProps) {
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-sm">{t('codex.userConfig')}</span>
                 {diagnostics.file.exists ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
                   <XCircle className="h-4 w-4 text-muted-foreground" />
                 )}
@@ -206,7 +206,7 @@ export function CodexOverviewTab({ diagnostics }: CodexOverviewTabProps) {
                 value={formatTimestamp(diagnostics.file.mtimeMs)}
               />
               {diagnostics.file.parseError && (
-                <p className="text-xs text-amber-600">
+                <p className="text-xs text-warning">
                   {t('codex.tomlWarning')}: {diagnostics.file.parseError}
                 </p>
               )}
@@ -276,12 +276,10 @@ export function CodexOverviewTab({ diagnostics }: CodexOverviewTabProps) {
             </div>
             {diagnostics.config.topLevelKeys.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t('codex.userLayerKeysPresent')}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('codex.userLayerKeysPresent')}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {diagnostics.config.topLevelKeys.map((key) => (
-                    <Badge key={key} variant="secondary" className="font-mono text-[10px]">
+                    <Badge key={key} variant="secondary" className="font-mono text-[11px]">
                       {key}
                     </Badge>
                   ))}
@@ -401,16 +399,16 @@ export function CodexOverviewTab({ diagnostics }: CodexOverviewTabProps) {
         </Card>
 
         {diagnostics.warnings.length > 0 && (
-          <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20">
+          <Card className="border-warning/35 bg-warning/10">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertTriangle className="h-4 w-4 text-warning" />
                 {t('codex.warningsTitle')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1.5">
               {diagnostics.warnings.map((warning) => (
-                <p key={warning} className="text-sm text-amber-800 dark:text-amber-300">
+                <p key={warning} className="text-sm text-warning">
                   - {warning}
                 </p>
               ))}

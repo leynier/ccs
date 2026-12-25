@@ -355,7 +355,7 @@ export function CliproxyEditDialog({ variant, open, onOpenChange }: CliproxyEdit
                         placeholder={t('cliproxyDialog.placeholderModelId')}
                       />
                       {compositeForm.formState.errors.tiers?.[tier]?.model && (
-                        <span className="text-xs text-red-500">
+                        <span className="text-xs text-destructive">
                           {compositeForm.formState.errors.tiers[tier]?.model?.message}
                         </span>
                       )}

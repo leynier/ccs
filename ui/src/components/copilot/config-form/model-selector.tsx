@@ -23,7 +23,7 @@ export function FlexibleModelSelector({
     <div className="space-y-1.5">
       <div>
         <label className="text-xs font-medium">{label}</label>
-        {description && <p className="text-[10px] text-muted-foreground">{description}</p>}
+        {description && <p className="text-[11px] text-muted-foreground">{description}</p>}
       </div>
       <SearchableSelect
         value={value || undefined}
@@ -50,7 +50,7 @@ export function FlexibleModelSelector({
               {model.minPlan && (
                 <Badge
                   variant="outline"
-                  className={`text-[9px] px-1 py-0 h-4 ${getPlanBadgeStyle(model.minPlan)}`}
+                  className={`text-[11px] px-1 py-0 h-4 ${getPlanBadgeStyle(model.minPlan)}`}
                 >
                   {model.minPlan}
                 </Badge>
@@ -63,18 +63,18 @@ export function FlexibleModelSelector({
               {model.minPlan && (
                 <Badge
                   variant="outline"
-                  className={`text-[9px] px-1 py-0 h-4 ${getPlanBadgeStyle(model.minPlan)}`}
+                  className={`text-[11px] px-1 py-0 h-4 ${getPlanBadgeStyle(model.minPlan)}`}
                 >
                   {model.minPlan}
                 </Badge>
               )}
               {model.multiplier !== undefined && (
-                <span className="text-[9px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {getMultiplierDisplay(model.multiplier)}
                 </span>
               )}
               {model.preview && (
-                <Badge variant="secondary" className="text-[9px] px-1 py-0 h-4">
+                <Badge variant="secondary" className="text-[11px] px-1 py-0 h-4">
                   {t('componentModelSelector.preview')}
                 </Badge>
               )}

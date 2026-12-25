@@ -58,12 +58,12 @@ function StatusItem({
       </div>
       <div className="flex items-center gap-1.5">
         {ok ? (
-          <CheckCircle2 className="h-4 w-4 text-green-500" />
+          <CheckCircle2 className="h-4 w-4 text-success" />
         ) : (
           <XCircle className="h-4 w-4 text-muted-foreground" />
         )}
         <span
-          className={cn('text-xs', ok ? 'text-green-500' : 'text-muted-foreground')}
+          className={cn('text-xs', ok ? 'text-success' : 'text-muted-foreground')}
           title={detail}
         >
           {detail}
@@ -119,49 +119,29 @@ export function CursorSidebar({
   const { t } = useTranslation();
 
   return (
-    <div className="w-80 border-r flex flex-col bg-muted/30 shrink-0">
-      <div className="p-4 border-b bg-background">
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex items-center gap-2">
-            <img
-              src="/assets/sidebar/cursor.svg"
-              alt=""
-              className="w-5 h-5 object-contain shrink-0"
-            />
-            <h1 className="font-semibold">{t('cursorPage.title')}</h1>
-            <Badge
-              variant="outline"
-              className="h-5 border-red-500/50 bg-red-500/10 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 dark:text-red-300"
-            >
-              {t('cursorPage.deprecated')}
-            </Badge>
-            {integrationBadge}
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={onRefetchStatus}
-            disabled={statusLoading}
-            aria-label={t('cursorPage.refreshStatus')}
-            title={t('cursorPage.refreshStatus')}
-          >
-            <RefreshCw className={cn('w-4 h-4', statusLoading && 'animate-spin')} />
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">{t('cursorPage.subtitle')}</p>
+    <>
+      <div className="flex items-center justify-between gap-2 border-b p-3">
+        <div className="flex min-w-0 items-center gap-2">{integrationBadge}</div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onRefetchStatus}
+          disabled={statusLoading}
+          aria-label={t('cursorPage.refreshStatus')}
+          title={t('cursorPage.refreshStatus')}
+        >
+          <RefreshCw className={cn(statusLoading && 'animate-spin')} />
+        </Button>
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="p-3 space-y-4">
-          <div className="rounded-md border border-yellow-500/50 bg-yellow-500/15 p-3 space-y-1.5">
+          <div className="rounded-md border border-warning/35 bg-warning/10 p-3 space-y-1.5">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400 shrink-0" />
-              <span className="text-xs font-semibold text-yellow-800 dark:text-yellow-200">
-                {t('cursorPage.unofficialTitle')}
-              </span>
+              <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
+              <span className="text-xs font-semibold">{t('cursorPage.unofficialTitle')}</span>
             </div>
-            <ul className="text-[11px] text-yellow-700 dark:text-yellow-300 space-y-0.5 pl-6 list-disc">
+            <ul className="text-xs text-muted-foreground space-y-0.5 pl-6 list-disc">
               <li>{t('cursorPage.unofficialItem1')}</li>
               <li>{t('cursorPage.unofficialItem2')}</li>
               <li>{t('cursorPage.unofficialItem3')}</li>
@@ -170,7 +150,7 @@ export function CursorSidebar({
 
           <div className="rounded-md border border-border/70 bg-background/90 p-3 space-y-3">
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 {t('cursorPage.supportedPathTitle')}
               </p>
               <p className="text-xs text-muted-foreground">{t('cursorPage.supportedPathDesc')}</p>
@@ -223,18 +203,17 @@ export function CursorSidebar({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Code2 className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="text-xs font-semibold text-muted-foreground">
                   {t('cursorPage.liveProbe')}
                 </span>
               </div>
               <Badge
                 variant={visibleProbeResult ? 'outline' : 'secondary'}
                 className={cn(
-                  visibleProbeResult?.ok &&
-                    'border-green-500/40 text-green-600 dark:text-green-300',
+                  visibleProbeResult?.ok && 'border-success/40 text-success',
                   visibleProbeResult &&
                     !visibleProbeResult.ok &&
-                    'border-red-500/40 text-red-600 dark:text-red-300'
+                    'border-destructive/40 text-destructive'
                 )}
               >
                 {visibleProbeResult
@@ -249,7 +228,7 @@ export function CursorSidebar({
               <div className="space-y-1 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-muted-foreground">{t('cursorPage.probeStage')}</span>
-                  <span className="font-mono uppercase">{visibleProbeResult.stage}</span>
+                  <span className="font-mono">{visibleProbeResult.stage}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-muted-foreground">{t('cursorPage.probeHttpStatus')}</span>
@@ -284,9 +263,7 @@ export function CursorSidebar({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              {t('cursorPage.actions')}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{t('cursorPage.actions')}</p>
 
             {status?.enabled ? (
               <Button
@@ -385,6 +362,6 @@ export function CursorSidebar({
           <span>{status?.port ?? configPort ?? DEFAULT_CURSOR_PORT}</span>
         </div>
       </div>
-    </div>
+    </>
   );
 }

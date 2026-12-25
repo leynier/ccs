@@ -93,18 +93,18 @@ export function ConfigLayout({ left, form, json, storageKey, className }: Config
           // truncation inside ListPane handles overflow beyond that.
           // `w-fit` lets the rail expand to the largest atomic header element
           // (title + buttons) so titles never break across two lines.
-          <aside className="w-fit min-w-[240px] max-w-[360px] shrink-0 overflow-hidden rounded-xl border bg-card">
+          <aside className="w-fit min-w-[240px] max-w-[360px] shrink-0 overflow-hidden rounded-lg border bg-card">
             {left}
           </aside>
         )}
         <PanelGroup direction="horizontal" autoSaveId={effectiveKey} className="min-w-0 flex-1">
           <Panel defaultSize={json ? 45 : 100} minSize={json ? 30 : 100} order={1}>
-            <main className="h-full overflow-hidden rounded-xl border bg-card">{form}</main>
+            <main className="h-full overflow-hidden rounded-lg border bg-card">{form}</main>
           </Panel>
           {json && <ResizeDivider />}
           {json && (
             <Panel defaultSize={55} minSize={30} order={2}>
-              <aside className="h-full overflow-hidden rounded-xl border bg-card">{json}</aside>
+              <aside className="h-full overflow-hidden rounded-lg border bg-card">{json}</aside>
             </Panel>
           )}
         </PanelGroup>
@@ -180,7 +180,7 @@ function MobileTabs({
           ))}
         </TabsList>
         {tabs.map((t) => (
-          <TabsContent key={t.id} value={t.id} className="rounded-xl border bg-card">
+          <TabsContent key={t.id} value={t.id} className="rounded-lg border bg-card">
             {t.node}
           </TabsContent>
         ))}

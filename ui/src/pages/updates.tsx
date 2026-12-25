@@ -1,5 +1,6 @@
+import { MasterDetail } from '@/components/layout/master-detail';
 import { useEffect, useMemo, useState } from 'react';
-import { Megaphone, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -44,6 +45,7 @@ function noticeMatchesQuery(notice: SupportNotice, queryValue: string): boolean 
 }
 
 export function UpdatesPage() {
+  const [detailOpen, setDetailOpen] = useState(false);
   const { t } = useTranslation();
   const notices = useMemo(
     () => [...getSupportNotices()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
@@ -102,77 +104,67 @@ export function UpdatesPage() {
   );
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden">
-      <div className="w-80 border-r bg-muted/30 flex flex-col overflow-hidden">
-        <div className="p-4 border-b bg-background space-y-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-primary" />
-              <h1 className="font-semibold">{t('updates.inboxTitle')}</h1>
+    <MasterDetail
+      listClassName="lg:w-80"
+      detailOpen={detailOpen}
+      onBack={() => setDetailOpen(false)}
+      list={
+        <>
+          <div className="space-y-2 border-b p-3">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('updates.searchPlaceholder')}
+                aria-label={t('updates.searchPlaceholder')}
+                className="h-9 pl-8"
+              />
             </div>
-            <p className="text-xs text-muted-foreground">{t('updates.inboxSubtitle')}</p>
-          </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-md border bg-background px-2 py-1.5">
-              <p className="text-muted-foreground">{t('updates.needsAction')}</p>
-              <p className="text-base font-semibold">{pendingCount}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'inbox' as const, label: `${t('updates.actionRequired')} (${pendingCount})` },
+                { id: 'done' as const, label: `${t('updates.done')} (${doneCount})` },
+                { id: 'all' as const, label: t('updates.all') },
+              ].map((mode) => (
+                <Button
+                  key={mode.id}
+                  size="sm"
+                  variant={viewMode === mode.id ? 'default' : 'outline'}
+                  onClick={() => setViewMode(mode.id)}
+                >
+                  {mode.label}
+                </Button>
+              ))}
             </div>
-            <div className="rounded-md border bg-background px-2 py-1.5">
-              <p className="text-muted-foreground">{t('updates.doneCount')}</p>
-              <p className="text-base font-semibold">{doneCount}</p>
+          </div>
+
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="space-y-2 p-2">
+              {visibleNotices.length === 0 ? (
+                <div className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+                  {t('updates.noNotices')}
+                </div>
+              ) : (
+                visibleNotices.map((notice) => (
+                  <UpdatesInboxItem
+                    key={notice.id}
+                    notice={notice}
+                    progress={getNoticeProgress(notice, progressMap)}
+                    selected={selectedNotice?.id === notice.id}
+                    onSelect={() => {
+                      handleSelectNotice(notice);
+                      setDetailOpen(true);
+                    }}
+                  />
+                ))
+              )}
             </div>
-          </div>
-
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('updates.searchPlaceholder')}
-              className="h-9 pl-8"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { id: 'inbox' as const, label: t('updates.actionRequired') },
-              { id: 'done' as const, label: t('updates.done') },
-              { id: 'all' as const, label: t('updates.all') },
-            ].map((mode) => (
-              <Button
-                key={mode.id}
-                size="sm"
-                variant={viewMode === mode.id ? 'default' : 'outline'}
-                onClick={() => setViewMode(mode.id)}
-              >
-                {mode.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <ScrollArea className="flex-1">
-          <div className="space-y-2 p-2">
-            {visibleNotices.length === 0 ? (
-              <div className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
-                {t('updates.noNotices')}
-              </div>
-            ) : (
-              visibleNotices.map((notice) => (
-                <UpdatesInboxItem
-                  key={notice.id}
-                  notice={notice}
-                  progress={getNoticeProgress(notice, progressMap)}
-                  selected={selectedNotice?.id === notice.id}
-                  onSelect={() => handleSelectNotice(notice)}
-                />
-              ))
-            )}
-          </div>
-        </ScrollArea>
-      </div>
-
+          </ScrollArea>
+        </>
+      }
+    >
       <UpdatesDetailsPanel
         notice={selectedNotice}
         progress={selectedNotice ? getNoticeProgress(selectedNotice, progressMap) : null}
@@ -182,6 +174,6 @@ export function UpdatesPage() {
           setProgressMap((previous) => ({ ...previous, [selectedNotice.id]: nextState }));
         }}
       />
-    </div>
+    </MasterDetail>
   );
 }

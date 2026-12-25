@@ -14,7 +14,7 @@ export function InlineStatsBadge({ success, failure }: InlineStatsBadgeProps) {
   const { t } = useTranslation();
   if (success === 0 && failure === 0) {
     return (
-      <span className="text-[9px] text-muted-foreground/50 font-mono">
+      <span className="text-[11px] text-muted-foreground font-mono">
         {t('authMonitorLive.noActivity')}
       </span>
     );
@@ -23,15 +23,15 @@ export function InlineStatsBadge({ success, failure }: InlineStatsBadgeProps) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex items-center gap-0.5">
-        <CheckCircle2 className="w-3 h-3 text-emerald-700 dark:text-emerald-500" />
-        <span className="text-[10px] font-mono font-medium text-emerald-700 dark:text-emerald-500">
+        <CheckCircle2 className="w-3 h-3 text-success" />
+        <span className="text-[11px] font-mono font-medium text-success">
           {success.toLocaleString()}
         </span>
       </div>
       {failure > 0 && (
         <div className="flex items-center gap-0.5">
-          <XCircle className="w-3 h-3 text-red-700 dark:text-red-500" />
-          <span className="text-[10px] font-mono font-medium text-red-700 dark:text-red-500">
+          <XCircle className="w-3 h-3 text-destructive" />
+          <span className="text-[11px] font-mono font-medium text-destructive">
             {failure.toLocaleString()}
           </span>
         </div>

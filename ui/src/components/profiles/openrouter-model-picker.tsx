@@ -245,8 +245,8 @@ function ModelItem({
       onClick={onClick}
       className={cn(
         'group flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors',
-        'hover:bg-accent hover:text-accent-foreground',
-        isSelected && 'bg-accent text-accent-foreground'
+        'hover:bg-muted hover:text-foreground',
+        isSelected && 'bg-accent/10 font-medium'
       )}
     >
       <span className="flex-1 min-w-0 truncate font-medium">{model.name}</span>
@@ -262,7 +262,7 @@ function ModelItem({
           <Badge
             variant="outline"
             className={cn(
-              'text-[10px] px-1',
+              'text-[11px] px-1',
               isSelected
                 ? 'border-accent-foreground/30 text-accent-foreground/80'
                 : 'text-accent border-accent/30 group-hover:text-accent-foreground/80 group-hover:border-accent-foreground/30'
@@ -275,7 +275,7 @@ function ModelItem({
           <Badge
             variant="secondary"
             className={cn(
-              'text-[10px] px-1',
+              'text-[11px] px-1',
               isSelected
                 ? 'bg-accent-foreground/20 text-accent-foreground'
                 : 'group-hover:bg-accent-foreground/20 group-hover:text-accent-foreground'
@@ -288,7 +288,7 @@ function ModelItem({
             <Badge
               variant="outline"
               className={cn(
-                'text-[10px] px-1 border-emerald-500/50 text-emerald-600',
+                'text-[11px] px-1 border-success/50 text-success',
                 isSelected
                   ? 'border-accent-foreground/30 text-accent-foreground/80'
                   : 'group-hover:border-accent-foreground/30 group-hover:text-accent-foreground/80'

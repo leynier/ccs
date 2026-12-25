@@ -3,6 +3,7 @@
  * Dedicated dashboard surface for Cursor integration.
  */
 
+import { MasterDetail } from '@/components/layout/master-detail';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +27,7 @@ import {
 } from '@/components/cursor/cursor-utils';
 
 export function CursorPage() {
+  const [detailOpen, setDetailOpen] = useState(false);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -391,129 +393,129 @@ export function CursorPage() {
 
   return (
     <>
-      <div className="flex h-full min-h-0 overflow-hidden">
-        <CursorSidebar
-          status={status}
-          configPort={config?.port}
-          statusLoading={statusLoading}
-          integrationBadge={integrationBadge}
-          visibleProbeResult={visibleProbeResult}
-          canStart={canStart}
-          isUpdatingConfig={isUpdatingConfig}
-          isAutoDetectingAuth={isAutoDetectingAuth}
-          isRunningProbe={isRunningProbe}
-          isStartingDaemon={isStartingDaemon}
-          isStoppingDaemon={isStoppingDaemon}
-          onRefetchStatus={() => refetchStatus()}
-          onNavigateCliproxyAuth={() => navigate('/cliproxy?provider=cursor&action=auth')}
-          onNavigateCliproxyCursor={() => navigate('/cliproxy?provider=cursor')}
-          onToggleEnabled={handleToggleEnabled}
-          onAutoDetectAuth={handleAutoDetectAuth}
-          onOpenManualAuth={() => setManualAuthOpen(true)}
-          onRunProbe={handleRunProbe}
-          onStartDaemon={handleStartDaemon}
-          onStopDaemon={handleStopDaemon}
-        />
-
-        <div className="flex-1 flex flex-col min-w-0 bg-background overflow-hidden">
-          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b bg-background flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-semibold">{t('cursorPage.configuration')}</h2>
-                    {rawSettings && (
-                      <Badge variant="outline" className="text-xs">
-                        cursor.settings.json
-                      </Badge>
-                    )}
-                  </div>
+      <MasterDetail
+        detailOpen={detailOpen}
+        onBack={() => setDetailOpen(false)}
+        onOpen={() => setDetailOpen(true)}
+        list={
+          <CursorSidebar
+            status={status}
+            configPort={config?.port}
+            statusLoading={statusLoading}
+            integrationBadge={integrationBadge}
+            visibleProbeResult={visibleProbeResult}
+            canStart={canStart}
+            isUpdatingConfig={isUpdatingConfig}
+            isAutoDetectingAuth={isAutoDetectingAuth}
+            isRunningProbe={isRunningProbe}
+            isStartingDaemon={isStartingDaemon}
+            isStoppingDaemon={isStoppingDaemon}
+            onRefetchStatus={() => refetchStatus()}
+            onNavigateCliproxyAuth={() => navigate('/cliproxy?provider=cursor&action=auth')}
+            onNavigateCliproxyCursor={() => navigate('/cliproxy?provider=cursor')}
+            onToggleEnabled={handleToggleEnabled}
+            onAutoDetectAuth={handleAutoDetectAuth}
+            onOpenManualAuth={() => setManualAuthOpen(true)}
+            onRunProbe={handleRunProbe}
+            onStartDaemon={handleStartDaemon}
+            onStopDaemon={handleStopDaemon}
+          />
+        }
+      >
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 sm:px-5">
+            <div className="flex items-center gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-semibold">{t('cursorPage.configuration')}</h2>
                   {rawSettings && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {t('cursorPage.lastModified')}{' '}
-                      {rawSettings.exists
-                        ? new Date(rawSettings.mtime).toLocaleString()
-                        : t('cursorPage.neverSaved')}
-                    </p>
+                    <Badge variant="outline" className="text-xs">
+                      cursor.settings.json
+                    </Badge>
                   )}
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleHeaderRefresh}
-                  disabled={statusLoading || rawSettingsLoading}
-                  aria-label={t('cursorPage.refreshConfiguration')}
-                  title={t('cursorPage.refreshConfiguration')}
-                >
-                  <RefreshCw
-                    className={cn(
-                      'w-4 h-4',
-                      (statusLoading || rawSettingsLoading) && 'animate-spin'
-                    )}
-                  />
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={handleSaveAll}
-                  disabled={isUpdatingConfig || isSavingRawSettings || !hasChanges || !canSave}
-                >
-                  {isUpdatingConfig || isSavingRawSettings ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                      {t('cursorPage.saving')}
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4 mr-1" />
-                      {t('cursorPage.save')}
-                    </>
-                  )}
-                </Button>
+                {rawSettings && (
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {t('cursorPage.lastModified')}{' '}
+                    {rawSettings.exists
+                      ? new Date(rawSettings.mtime).toLocaleString()
+                      : t('cursorPage.neverSaved')}
+                  </p>
+                )}
               </div>
             </div>
-
-            <div className="flex-1 min-h-0 flex divide-x overflow-hidden">
-              <CursorConfigTabs
-                modelsLoading={modelsLoading}
-                modelsCount={models.length}
-                orderedModels={orderedModels}
-                currentModel={currentModel}
-                rawSettingsPath={rawSettings?.path}
-                effectivePort={effectivePort}
-                effectiveAutoStart={effectiveAutoStart}
-                effectiveGhostMode={effectiveGhostMode}
-                effectiveModel={effectiveModel}
-                effectiveOpusModel={effectiveOpusModel}
-                effectiveSonnetModel={effectiveSonnetModel}
-                effectiveHaikuModel={effectiveHaikuModel}
-                onApplyPreset={applyPreset}
-                onUpdateConfigDraft={updateConfigDraft}
-              />
-
-              <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-                <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
-                  <Code2 className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {t('cursorPage.rawConfiguration')}
-                  </span>
-                </div>
-                <RawEditorSection
-                  rawJsonContent={effectiveRawConfigText}
-                  isRawJsonValid={isRawJsonValid}
-                  rawJsonEdits={rawConfigDirty ? rawConfigText : null}
-                  rawSettingsEnv={rawSettings?.settings?.env}
-                  onChange={(value) => {
-                    setRawConfigDirty(true);
-                    setRawConfigText(value);
-                  }}
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleHeaderRefresh}
+                disabled={statusLoading || rawSettingsLoading}
+                aria-label={t('cursorPage.refreshConfiguration')}
+                title={t('cursorPage.refreshConfiguration')}
+              >
+                <RefreshCw
+                  className={cn('w-4 h-4', (statusLoading || rawSettingsLoading) && 'animate-spin')}
                 />
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSaveAll}
+                disabled={isUpdatingConfig || isSavingRawSettings || !hasChanges || !canSave}
+              >
+                {isUpdatingConfig || isSavingRawSettings ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                    {t('cursorPage.saving')}
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 mr-1" />
+                    {t('cursorPage.save')}
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex min-h-0 flex-1 max-xl:flex-col max-xl:overflow-y-auto xl:divide-x xl:overflow-hidden">
+            <CursorConfigTabs
+              modelsLoading={modelsLoading}
+              modelsCount={models.length}
+              orderedModels={orderedModels}
+              currentModel={currentModel}
+              rawSettingsPath={rawSettings?.path}
+              effectivePort={effectivePort}
+              effectiveAutoStart={effectiveAutoStart}
+              effectiveGhostMode={effectiveGhostMode}
+              effectiveModel={effectiveModel}
+              effectiveOpusModel={effectiveOpusModel}
+              effectiveSonnetModel={effectiveSonnetModel}
+              effectiveHaikuModel={effectiveHaikuModel}
+              onApplyPreset={applyPreset}
+              onUpdateConfigDraft={updateConfigDraft}
+            />
+
+            <div className="flex min-w-0 flex-1 flex-col overflow-hidden max-xl:h-[32rem] max-xl:flex-none">
+              <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
+                <Code2 className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium text-muted-foreground">
+                  {t('cursorPage.rawConfiguration')}
+                </span>
               </div>
+              <RawEditorSection
+                rawJsonContent={effectiveRawConfigText}
+                isRawJsonValid={isRawJsonValid}
+                rawJsonEdits={rawConfigDirty ? rawConfigText : null}
+                rawSettingsEnv={rawSettings?.settings?.env}
+                onChange={(value) => {
+                  setRawConfigDirty(true);
+                  setRawConfigText(value);
+                }}
+              />
             </div>
           </div>
         </div>
-      </div>
+      </MasterDetail>
 
       <CursorManualAuthDialog
         open={manualAuthOpen}

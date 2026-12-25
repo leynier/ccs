@@ -186,7 +186,7 @@ describe('CliproxyPage add-account catalog gating', () => {
 
     render(<CliproxyPage />);
 
-    await userEvent.click(screen.getByRole('button', { name: /gemini-parallel/i }));
+    await userEvent.click(screen.getByText('gemini-parallel'));
     await userEvent.click(screen.getByRole('button', { name: /add account/i }));
 
     expect(screen.getByTestId('add-account-dialog')).toHaveAttribute('data-provider', 'gemini');

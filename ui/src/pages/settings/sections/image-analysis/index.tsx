@@ -333,7 +333,7 @@ export default function ImageAnalysisSection() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
-        className={`absolute left-5 right-5 top-20 z-10 transition-all duration-200 ease-out ${
+        className={`absolute left-5 right-5 top-14 z-10 transition-all duration-200 ease-out ${
           error || success
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-2 opacity-0'
@@ -346,7 +346,7 @@ export default function ImageAnalysisSection() {
           </Alert>
         )}
         {success && (
-          <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-green-700 shadow-lg dark:border-green-900/50 dark:bg-green-900/90 dark:text-green-300">
+          <div className="flex items-center gap-2 rounded-md border border-success/35 bg-success/10 px-3 py-2 text-success shadow-lg">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="text-sm font-medium">{success}</span>
           </div>
@@ -354,21 +354,13 @@ export default function ImageAnalysisSection() {
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-6 p-5">
-          <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-background via-background to-muted/30 p-4 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-primary/70 via-primary/20 to-transparent" />
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.035]"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(0deg, transparent, transparent 2px, currentColor 2px, currentColor 3px)',
-              }}
-            />
+        <div className="max-w-4xl space-y-6 p-4 sm:p-5">
+          <div className="rounded-lg border bg-card p-4">
             <div className="relative">
               <div className="mb-3 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-primary/20 bg-primary/8 text-primary">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/8 text-primary">
                       <ImageIcon className="h-4 w-4" />
                     </div>
                     <p className="text-sm font-semibold tracking-tight">
@@ -395,19 +387,15 @@ export default function ImageAnalysisSection() {
               </div>
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <div className="rounded-[18px] border bg-background/72 px-3 py-2.5 backdrop-blur-sm">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                    Active routes
-                  </div>
+                <div className="rounded-lg border bg-background/72 px-3 py-2.5">
+                  <div className="text-[11px] font-medium text-muted-foreground">Active routes</div>
                   <div className="mt-1.5 text-xl font-semibold text-foreground">
                     {data.summary.activeProfileCount}
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">Current target path</p>
                 </div>
-                <div className="rounded-[18px] border bg-background/72 px-3 py-2.5 backdrop-blur-sm">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                    Native path
-                  </div>
+                <div className="rounded-lg border bg-background/72 px-3 py-2.5">
+                  <div className="text-[11px] font-medium text-muted-foreground">Native path</div>
                   <div className="mt-1.5 text-xl font-semibold text-foreground">
                     {data.summary.nativeProfileCount}
                   </div>

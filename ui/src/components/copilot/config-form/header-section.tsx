@@ -60,7 +60,14 @@ export function HeaderSection({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={rawSettingsLoading}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onRefresh}
+          disabled={rawSettingsLoading}
+          aria-label={t('providerEditor.reload')}
+          title={t('providerEditor.reload')}
+        >
           <RefreshCw className={`w-4 h-4 ${rawSettingsLoading ? 'animate-spin' : ''}`} />
         </Button>
         <Button

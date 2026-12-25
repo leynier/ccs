@@ -165,9 +165,7 @@ export function CodexDocsTab({ diagnostics }: CodexDocsTabProps) {
             )}
             <Separator />
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                {t('codex.codexDocs')}
-              </p>
+              <p className="text-xs text-muted-foreground">{t('codex.codexDocs')}</p>
               <div className="space-y-1.5">
                 {docsLinks.map((link) => (
                   <a
@@ -182,7 +180,7 @@ export function CodexDocsTab({ diagnostics }: CodexDocsTabProps) {
                       <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{link.description}</p>
-                    <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground/90 underline underline-offset-2">
+                    <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground underline underline-offset-2">
                       {link.url}
                     </p>
                   </a>
@@ -191,7 +189,7 @@ export function CodexDocsTab({ diagnostics }: CodexDocsTabProps) {
             </div>
             <Separator />
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {/* TODO i18n: missing key codex.providerBridgeReference */}
                 Provider / bridge reference
               </p>
@@ -211,7 +209,7 @@ export function CodexDocsTab({ diagnostics }: CodexDocsTabProps) {
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       provider: {providerDoc.provider} | format: {providerDoc.apiFormat}
                     </p>
-                    <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground/90 underline underline-offset-2">
+                    <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground underline underline-offset-2">
                       {providerDoc.url}
                     </p>
                   </a>

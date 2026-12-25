@@ -50,36 +50,36 @@ export function AccountRouteGuideCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <section className="rounded-md border bg-blue-50/50 p-3 text-sm dark:bg-blue-900/10">
+          <section className="rounded-md border bg-muted p-3 text-sm">
             <div className="flex items-center gap-2 font-semibold">
-              <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
               {t('accountRouteGuide.cards.isolated.title')}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {t('accountRouteGuide.cards.isolated.desc')}
             </p>
           </section>
-          <section className="rounded-md border bg-emerald-50/50 p-3 text-sm dark:bg-emerald-900/10">
+          <section className="rounded-md border bg-success/10 p-3 text-sm">
             <div className="flex items-center gap-2 font-semibold">
-              <UserRoundCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <UserRoundCheck className="h-4 w-4 text-success" />
               {t('accountRouteGuide.cards.select.title')}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {t('accountRouteGuide.cards.select.desc')}
             </p>
           </section>
-          <section className="rounded-md border bg-sky-50/50 p-3 text-sm dark:bg-sky-900/10">
+          <section className="rounded-md border bg-muted p-3 text-sm">
             <div className="flex items-center gap-2 font-semibold">
-              <Settings2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <Settings2 className="h-4 w-4 text-muted-foreground" />
               {t('accountRouteGuide.cards.settings.title')}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {t('accountRouteGuide.cards.settings.desc')}
             </p>
           </section>
-          <section className="rounded-md border bg-indigo-50/50 p-3 text-sm dark:bg-indigo-900/10">
+          <section className="rounded-md border bg-muted p-3 text-sm">
             <div className="flex items-center gap-2 font-semibold">
-              <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Link2 className="h-4 w-4 text-muted-foreground" />
               {t('accountRouteGuide.cards.sync.title')}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -90,7 +90,7 @@ export function AccountRouteGuideCard({
 
         <div className="grid gap-3 lg:grid-cols-2">
           <div className="rounded-md border bg-background p-3">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Terminal className="h-3.5 w-3.5" />
               {t('accountRouteGuide.commands.isolated')}
             </div>
@@ -107,7 +107,7 @@ export function AccountRouteGuideCard({
             )}
           </div>
           <div className="rounded-md border bg-background p-3">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Waves className="h-3.5 w-3.5" />
               {t('accountRouteGuide.commands.sync')}
             </div>

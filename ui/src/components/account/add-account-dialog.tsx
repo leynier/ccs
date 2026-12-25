@@ -7,6 +7,7 @@
  * For Kiro: Also shows "Import from IDE" option.
  */
 
+import { copyToClipboard } from '@/lib/clipboard';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Dialog,
@@ -294,7 +295,7 @@ export function AddAccountDialog({
 
   const handleCopyUrl = async () => {
     if (authFlow.authUrl) {
-      await navigator.clipboard.writeText(authFlow.authUrl);
+      if (!(await copyToClipboard(authFlow.authUrl))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -438,7 +439,7 @@ export function AddAccountDialog({
           )}
 
           {supportsPowerUserMode && powerUserModeEnabled && !showAuthUI && (
-            <div className="rounded-lg border border-amber-400/35 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-amber-100">
+            <div className="rounded-lg border border-warning/35 bg-warning/10 p-3 text-xs text-foreground">
               <div className="mb-1.5 flex items-center gap-1.5 font-semibold">
                 <ShieldAlert className="h-3.5 w-3.5" />
                 {t('addAccountDialog.powerUserEnabled')}

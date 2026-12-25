@@ -39,44 +39,24 @@ export interface ProviderCardProps {
 
 const PROVIDER_TONE_STYLES = {
   green: {
-    accent: 'from-emerald-500 via-lime-400 to-transparent',
-    badge: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',
-    glow: 'bg-emerald-500/18 dark:bg-emerald-500/22',
-    surface:
-      'border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-background to-background dark:from-emerald-500/14',
-    switchFrame: 'border-emerald-500/20 bg-emerald-500/10',
+    badge: 'border-success/25 bg-success/10 text-success',
+    surface: 'bg-success/5 border-success/30',
   },
   blue: {
-    accent: 'from-sky-500 via-blue-500 to-transparent',
-    badge: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
-    glow: 'bg-sky-500/18 dark:bg-sky-500/22',
-    surface:
-      'border-sky-500/30 bg-gradient-to-br from-sky-500/10 via-background to-background dark:from-sky-500/14',
-    switchFrame: 'border-sky-500/20 bg-sky-500/10',
+    badge: 'border-border bg-muted text-muted-foreground',
+    surface: 'border-border',
   },
   amber: {
-    accent: 'from-amber-500 via-orange-500 to-transparent',
-    badge: 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-200',
-    glow: 'bg-amber-500/18 dark:bg-amber-500/22',
-    surface:
-      'border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-background to-background dark:from-amber-500/14',
-    switchFrame: 'border-amber-500/20 bg-amber-500/10',
+    badge: 'border-warning/25 bg-warning/10 text-warning',
+    surface: 'bg-warning/5 border-warning/30',
   },
   cyan: {
-    accent: 'from-cyan-500 via-teal-400 to-transparent',
-    badge: 'border-cyan-500/25 bg-cyan-500/10 text-cyan-800 dark:text-cyan-200',
-    glow: 'bg-cyan-500/18 dark:bg-cyan-500/22',
-    surface:
-      'border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 via-background to-background dark:from-cyan-500/14',
-    switchFrame: 'border-cyan-500/20 bg-cyan-500/10',
+    badge: 'border-border bg-muted text-muted-foreground',
+    surface: 'border-border',
   },
   slate: {
-    accent: 'from-slate-500 via-slate-400 to-transparent',
-    badge: 'border-slate-500/20 bg-slate-500/10 text-slate-700 dark:text-slate-300',
-    glow: 'bg-slate-500/18 dark:bg-slate-500/22',
-    surface:
-      'border-slate-400/30 bg-gradient-to-br from-slate-500/8 via-background to-background dark:from-slate-500/12',
-    switchFrame: 'border-slate-400/20 bg-slate-500/10',
+    badge: 'border-border bg-muted text-muted-foreground',
+    surface: 'border-border',
   },
 } as const;
 
@@ -84,13 +64,13 @@ function getStatusToneStyles(tone: ProviderCardProps['statusTone']) {
   switch (tone) {
     case 'ready':
       return {
-        chip: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',
-        dot: 'bg-emerald-500',
+        chip: 'border-success/25 bg-success/10 text-success',
+        dot: 'bg-success',
       };
     case 'setup':
       return {
-        chip: 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-200',
-        dot: 'bg-amber-500',
+        chip: 'border-warning/25 bg-warning/10 text-warning',
+        dot: 'bg-warning',
       };
     case 'idle':
       return {
@@ -122,37 +102,14 @@ export function ProviderCard({
   const status = getStatusToneStyles(statusTone);
 
   return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-2xl border px-4 py-4 shadow-sm transition-all duration-200',
-        enabled
-          ? tone.surface
-          : 'border-border/70 bg-gradient-to-br from-background via-background to-muted/25',
-        enabled && 'shadow-[0_18px_40px_-28px_rgba(15,23,42,0.55)]'
-      )}
-    >
-      <div className={cn('absolute inset-x-0 top-0 h-px bg-gradient-to-r', tone.accent)} />
-      <div
-        className={cn(
-          'pointer-events-none absolute -right-6 -top-8 h-28 w-28 rounded-full blur-3xl',
-          tone.glow
-        )}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.045]"
-        style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)',
-          backgroundSize: '22px 22px',
-        }}
-      />
-
+    <div className={cn('rounded-lg border bg-card p-4', enabled && tone.surface)}>
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-sm font-semibold tracking-tight">{title}</p>
             <span
               className={cn(
-                'rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em]',
+                'rounded-full border px-2 py-0.5 text-[11px] font-semibold',
                 tone.badge
               )}
             >
@@ -160,7 +117,7 @@ export function ProviderCard({
             </span>
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium',
                 status.chip
               )}
             >
@@ -173,18 +130,16 @@ export function ProviderCard({
             {detail && <p className="text-xs leading-5 text-muted-foreground">{detail}</p>}
           </div>
         </div>
-        <div
-          className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-background/75 backdrop-blur-sm',
-            enabled ? tone.switchFrame : 'border-border/70'
-          )}
-        >
-          <Switch checked={enabled} onCheckedChange={onToggle} disabled={saving} />
-        </div>
+        <Switch
+          aria-label={t('settings.enableItem', { name: title })}
+          checked={enabled}
+          onCheckedChange={onToggle}
+          disabled={saving}
+        />
       </div>
 
       {enabled && fields.length > 0 && (
-        <div className="relative mt-4 rounded-xl border border-border/65 bg-background/70 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-sm">
+        <div className="relative mt-4 rounded-lg border border-border/65 bg-background/70 p-3 ">
           <div className="grid gap-3 md:grid-cols-2">
             {fields.map((field) => (
               <div key={field.id} className="space-y-1.5">
@@ -196,7 +151,7 @@ export function ProviderCard({
                     {field.label}
                   </Label>
                   {field.saved && (
-                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[11px] font-medium text-success">
                       {t('settings.saved')}
                     </span>
                   )}
@@ -222,13 +177,13 @@ export function ProviderCard({
       )}
 
       {enabled && children && (
-        <div className="relative mt-4 rounded-xl border border-border/65 bg-background/70 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-sm">
+        <div className="relative mt-4 rounded-lg border border-border/65 bg-background/70 p-3 ">
           {children}
         </div>
       )}
 
       {(footerNote || installCommand || docsUrl) && (
-        <div className="relative mt-4 space-y-2 rounded-xl border border-border/65 bg-muted/30 p-3">
+        <div className="relative mt-4 space-y-2 rounded-lg border border-border/65 bg-muted/30 p-3">
           {footerNote && <p className="text-xs text-muted-foreground">{footerNote}</p>}
           {installCommand && (
             <code className="block rounded-lg border border-border/60 bg-background/85 px-2.5 py-2 text-[11px] text-muted-foreground">

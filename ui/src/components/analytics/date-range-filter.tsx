@@ -59,6 +59,8 @@ export function DateRangeFilter({
 
   // Helper to check if a preset is currently selected
   const isPresetSelected = (presetRange: DateRange) => {
+    // Open-ended ranges ("all time") only match an open-ended selection.
+    if (!presetRange.from) return Boolean(value && !value.from && value.to);
     if (!value || !value.from || !value.to || !presetRange.from || !presetRange.to) {
       return false;
     }
@@ -87,13 +89,14 @@ export function DateRangeFilter({
         <PopoverTrigger asChild>
           <Button
             id="date"
-            variant={'outline'}
+            variant="outline"
+            size="sm"
             className={cn(
-              'w-auto min-w-[200px] sm:min-w-[240px] justify-start text-left font-normal',
+              'justify-start text-left font-normal tabular-nums',
               !value && 'text-muted-foreground'
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="h-4 w-4" />
             {value?.from ? (
               value.to ? (
                 <>

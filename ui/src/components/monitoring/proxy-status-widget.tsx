@@ -79,12 +79,13 @@ type PendingInstallRisk = 'faulty' | 'experimental';
 
 const WIDGET_COLLAPSED_STORAGE_KEY = 'cliproxy-status-widget-collapsed';
 
-function readCollapsedPreference(): boolean {
-  if (typeof window === 'undefined') return false;
+function readCollapsedPreference(fallback: boolean): boolean {
+  if (typeof window === 'undefined') return fallback;
   try {
-    return window.localStorage.getItem(WIDGET_COLLAPSED_STORAGE_KEY) === 'true';
+    const stored = window.localStorage.getItem(WIDGET_COLLAPSED_STORAGE_KEY);
+    return stored === 'true' || stored === 'false' ? stored === 'true' : fallback;
   } catch {
-    return false;
+    return fallback;
   }
 }
 
@@ -173,7 +174,12 @@ function IconButton({
   );
 }
 
-export function ProxyStatusWidget() {
+export function ProxyStatusWidget({
+  defaultCollapsed = false,
+}: {
+  /** Initial state until the user picks one; rails pass true to keep their list visible. */
+  defaultCollapsed?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const { data: status, isLoading } = useProxyStatus();
   const { data: updateCheck } = useCliproxyUpdateCheck();
@@ -206,7 +212,9 @@ export function ProxyStatusWidget() {
   const [selectedVersion, setSelectedVersion] = useState<string>('');
 
   // Whole-widget collapse so the sidebar provider list keeps the vertical space
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(readCollapsedPreference);
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() =>
+    readCollapsedPreference(defaultCollapsed)
+  );
 
   const handleToggleCollapsed = () => {
     const next = !isCollapsed;
@@ -356,25 +364,20 @@ export function ProxyStatusWidget() {
   // Remote mode: show remote server info
   if (isRemoteMode) {
     return (
-      <div
-        className={cn(
-          'rounded-lg border p-3 transition-colors',
-          'border-blue-500/30 bg-blue-500/5'
-        )}
-      >
+      <div className={cn('rounded-lg border p-3 transition-colors', 'bg-card')}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-blue-500" />
+            <Globe className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium">{t('proxyStatusWidget.remoteProxy')}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] h-4 px-1.5 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+              className="text-[11px] h-4 px-1.5 bg-muted text-muted-foreground"
             >
               {t('proxyStatusWidget.active')}
             </Badge>
           </div>
           <div className="flex items-center gap-1">
-            <Activity className="w-3 h-3 text-blue-600" />
+            <Activity className="w-3 h-3 text-muted-foreground" />
             <Button
               variant="ghost"
               size="sm"
@@ -398,7 +401,7 @@ export function ProxyStatusWidget() {
               <div className="flex items-center gap-1 mb-1">
                 <span className="font-mono">{remoteDisplayHost}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground/70 leading-tight">
+              <p className="text-[11px] text-muted-foreground leading-tight">
                 {t('proxyStatusWidget.trafficAutoRouted')}
               </p>
             </div>
@@ -424,21 +427,13 @@ export function ProxyStatusWidget() {
   // Local mode: Two-state widget (collapsed/expanded)
   return (
     <TooltipProvider delayDuration={300}>
-      <div
-        className={cn(
-          'rounded-lg border p-3 transition-colors',
-          isRunning ? 'border-green-500/30 bg-green-500/5' : 'border-muted bg-muted/30'
-        )}
-      >
+      <div className={cn('rounded-lg border p-3 transition-colors', 'bg-card')}>
         {/* Header row: Status dot, title, icon buttons */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {/* Status indicator */}
             <div
-              className={cn(
-                'w-2 h-2 rounded-full',
-                isRunning ? 'bg-green-500 animate-pulse' : 'bg-muted-foreground/30'
-              )}
+              className={cn('w-2 h-2 rounded-full', isRunning ? 'bg-success' : 'bg-destructive')}
             />
             <span className="text-sm font-medium">{updateCheck?.backendLabel ?? 'CLIProxy'}</span>
           </div>
@@ -498,7 +493,7 @@ export function ProxyStatusWidget() {
             <span
               className={cn(
                 'text-xs font-mono text-muted-foreground',
-                isUnstable && 'text-amber-600 dark:text-amber-400'
+                isUnstable && 'text-warning'
               )}
             >
               v{currentVersion}
@@ -507,10 +502,10 @@ export function ProxyStatusWidget() {
               <Badge
                 variant="secondary"
                 className={cn(
-                  'text-[10px] h-4 px-1.5 gap-0.5 cursor-pointer transition-colors',
+                  'text-[11px] h-4 px-1.5 gap-0.5 cursor-pointer transition-colors',
                   isUnstable
-                    ? 'bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50'
-                    : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 dark:hover:bg-green-900/50',
+                    ? 'bg-warning/10 text-warning hover:bg-warning/10'
+                    : 'bg-success/10 text-success hover:bg-success/10',
                   installVersion.isPending && 'cursor-wait opacity-80'
                 )}
                 aria-busy={installVersion.isPending}
@@ -565,14 +560,14 @@ export function ProxyStatusWidget() {
             {/* Sync status row */}
             <div className="mt-2 flex items-center gap-1.5 text-xs">
               {isSyncConfigured ? (
-                <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
+                <Check className="w-3 h-3 text-success" />
               ) : (
                 <AlertCircle className="w-3 h-3 text-muted-foreground" />
               )}
               <span
                 className={cn(
                   'text-xs',
-                  isSyncConfigured ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'
+                  isSyncConfigured ? 'text-success' : 'text-muted-foreground'
                 )}
               >
                 {syncStatusText}
@@ -592,6 +587,18 @@ export function ProxyStatusWidget() {
               onApplyAffinity={(data) => updateSessionAffinity.mutate(data)}
             />
           </>
+        )}
+
+        {isCollapsed && !isExpanded && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-2 w-full justify-between px-2 text-xs font-normal text-muted-foreground"
+            onClick={handleToggleCollapsed}
+          >
+            {t('proxyStatusWidget.routingSettings')}
+            <ChevronUp />
+          </Button>
         )}
 
         {/* Expanded section: Version Management (available even when not running) */}
@@ -630,12 +637,10 @@ export function ProxyStatusWidget() {
                         <span className="flex items-center gap-2">
                           v{v}
                           {v === versionsData.latestStable && (
-                            <span className="text-green-600 dark:text-green-400">
-                              {t('proxyStatusWidget.stable')}
-                            </span>
+                            <span className="text-success">{t('proxyStatusWidget.stable')}</span>
                           )}
                           {(vIsFaulty || vIsExperimental) && (
-                            <span className="text-amber-600 dark:text-amber-400">⚠</span>
+                            <span className="text-warning">⚠</span>
                           )}
                         </span>
                       </SelectItem>
@@ -665,7 +670,7 @@ export function ProxyStatusWidget() {
             {selectedVersion &&
               versionsData?.maxStableVersion &&
               isCliproxyVersionExperimental(selectedVersion, versionsData.maxStableVersion) && (
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-warning">
                   <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>
                     {t('proxyStatusWidget.versionsAboveUnstable', {
@@ -682,7 +687,7 @@ export function ProxyStatusWidget() {
                 versionsData.faultyRange.min,
                 versionsData.faultyRange.max
               ) && (
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-warning">
                   <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>
                     {t('proxyStatusWidget.versionsKnownIssues', {
@@ -694,7 +699,7 @@ export function ProxyStatusWidget() {
 
             {/* Sync time */}
             {updateCheck?.checkedAt && (
-              <div className="mt-2 text-[10px] text-muted-foreground/60">
+              <div className="mt-2 text-[11px] text-muted-foreground">
                 {t('proxyStatusWidget.lastChecked', {
                   time: formatTimeAgo(updateCheck.checkedAt, t),
                 })}
@@ -731,7 +736,7 @@ export function ProxyStatusWidget() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <AlertTriangle className="w-5 h-5 text-warning" />
                 {pendingInstallRisk === 'faulty'
                   ? t('proxyStatusWidget.installFaultyTitle')
                   : t('proxyStatusWidget.installUnstableTitle')}
@@ -760,7 +765,7 @@ export function ProxyStatusWidget() {
                     />
                   </p>
                 )}
-                <p className="text-amber-600 dark:text-amber-400">
+                <p className="text-warning">
                   {pendingInstallRisk === 'faulty'
                     ? t('proxyStatusWidget.installFaultyWarning')
                     : t('proxyStatusWidget.installUnstableWarning')}
@@ -774,7 +779,7 @@ export function ProxyStatusWidget() {
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleConfirmUnstableInstall}
-                className="bg-amber-500 hover:bg-amber-600 text-white"
+                className="bg-warning text-background hover:bg-warning/90"
               >
                 {t('proxyStatusWidget.installAnyway')}
               </AlertDialogAction>

@@ -20,7 +20,7 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
   const { t } = useTranslation();
   if (events.length === 0) {
     return (
-      <div className="h-full flex items-center justify-center rounded-xl bg-muted/20 dark:bg-zinc-900/40 border border-border/30 dark:border-white/[0.05]">
+      <div className="h-full flex items-center justify-center rounded-lg bg-muted/20 border border-border/30">
         <div className="text-xs text-muted-foreground font-mono">
           {t('flowViz.noRecentConnections')}
         </div>
@@ -33,7 +33,7 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
       {/* Header */}
       <div className="flex items-center gap-2 mb-3 px-2">
         <Activity className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+        <span className="text-[11px] text-muted-foreground font-medium">
           {t('flowViz.connectionTimeline')}
         </span>
       </div>
@@ -41,14 +41,14 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
       {/* Timeline container */}
       <div
         className={cn(
-          'flex-1 rounded-xl p-4 overflow-y-auto',
-          'bg-muted/20 dark:bg-zinc-900/40 backdrop-blur-sm',
-          'border border-border/30 dark:border-white/[0.05]'
+          'flex-1 rounded-lg p-4 overflow-y-auto',
+          'bg-muted/20',
+          'border border-border/30'
         )}
       >
         <div className="relative">
           {/* Vertical line */}
-          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-border/50 dark:bg-white/[0.08]" />
+          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-border/50" />
 
           {/* Events */}
           <div className="space-y-3">
@@ -66,7 +66,7 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
                   <div
                     className={cn(
                       'relative z-10 w-3.5 h-3.5 rounded-full flex-shrink-0 mt-0.5',
-                      'ring-2 ring-background dark:ring-zinc-950'
+                      'ring-2 ring-background '
                     )}
                     style={{ backgroundColor: statusColor }}
                   />
@@ -76,20 +76,20 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={cn(
-                          'text-[10px] font-mono text-foreground truncate',
+                          'text-[11px] font-mono text-foreground truncate',
                           privacyMode && PRIVACY_BLUR_CLASS
                         )}
                       >
                         {event.accountNickname?.trim() || cleanEmail(event.accountEmail)}
                       </span>
-                      <span className="text-[9px] text-muted-foreground font-mono flex-shrink-0">
+                      <span className="text-[11px] text-muted-foreground font-mono flex-shrink-0">
                         {formatTimelineTime(event.timestamp)}
                       </span>
                     </div>
                     {event.accountNickname?.trim() && (
                       <div
                         className={cn(
-                          'text-[9px] text-muted-foreground truncate',
+                          'text-[11px] text-muted-foreground truncate',
                           privacyMode && PRIVACY_BLUR_CLASS
                         )}
                       >
@@ -97,10 +97,7 @@ export function ConnectionTimeline({ events, privacyMode }: ConnectionTimelinePr
                       </div>
                     )}
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span
-                        className="text-[9px] font-medium uppercase"
-                        style={{ color: statusColor }}
-                      >
+                      <span className="text-[11px] font-medium" style={{ color: statusColor }}>
                         {event.status}
                       </span>
                     </div>

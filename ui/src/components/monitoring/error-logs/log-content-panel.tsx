@@ -88,7 +88,7 @@ export function LogContentPanel({ name, absolutePath }: LogContentPanelProps) {
               className="text-muted-foreground hover:text-foreground"
             />
           )}
-          <span className="text-[10px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded border border-border/50">
+          <span className="text-[11px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded border border-border/50">
             {parsed.method}
           </span>
         </div>

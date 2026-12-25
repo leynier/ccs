@@ -26,7 +26,7 @@ export function AccountStep({
   return (
     <div className="space-y-4">
       {/* Existing accounts header */}
-      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+      <div className="text-xs font-medium text-muted-foreground">
         {t('setupWizard.accountStep.selectAccount', { count: accounts.length })}
       </div>
 
@@ -67,13 +67,13 @@ export function AccountStep({
                       <Badge
                         variant="outline"
                         className={cn(
-                          'text-[10px] h-4 px-1.5 border-transparent',
+                          'text-[11px] h-4 px-1.5 border-transparent',
                           privacyMode && PRIVACY_BLUR_CLASS,
                           codexBadge.audience === 'business'
-                            ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                            ? 'bg-muted text-muted-foreground'
                             : codexBadge.audience === 'free'
-                              ? 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                              : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                              ? 'bg-muted text-muted-foreground'
+                              : 'bg-success/12 text-success'
                         )}
                       >
                         {codexBadge.label}
@@ -82,13 +82,13 @@ export function AccountStep({
                       <Badge
                         variant="outline"
                         className={cn(
-                          'text-[10px] h-4 px-1.5 border-transparent',
+                          'text-[11px] h-4 px-1.5 border-transparent',
                           privacyMode && PRIVACY_BLUR_CLASS,
                           identity.audience === 'business'
-                            ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                            ? 'bg-muted text-muted-foreground'
                             : identity.audience === 'free'
-                              ? 'bg-slate-200/70 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                              : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                              ? 'bg-muted text-muted-foreground'
+                              : 'bg-success/12 text-success'
                         )}
                       >
                         {identity.audienceLabel}
@@ -97,7 +97,7 @@ export function AccountStep({
                     {!codexBadge?.label && identity.detailLabel && (
                       <Badge
                         variant="outline"
-                        className={cn('text-[10px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
+                        className={cn('text-[11px] h-4 px-1.5', privacyMode && PRIVACY_BLUR_CLASS)}
                       >
                         {identity.detailLabel}
                       </Badge>
@@ -121,7 +121,7 @@ export function AccountStep({
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
+        <div className="relative flex justify-center text-xs">
           <span className="bg-background px-2 text-muted-foreground">
             {t('setupWizard.accountStep.or')}
           </span>

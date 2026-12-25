@@ -36,12 +36,12 @@ export function getFamilyStatusBadge(status: 'empty' | 'partial' | 'ready') {
     case 'ready':
       return {
         label: 'Ready',
-        className: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50',
+        className: 'bg-success/10 text-success hover:bg-success/10',
       };
     case 'partial':
       return {
         label: 'Needs attention',
-        className: 'bg-amber-50 text-amber-700 hover:bg-amber-50',
+        className: 'bg-warning/10 text-warning hover:bg-warning/10',
       };
     default:
       return {

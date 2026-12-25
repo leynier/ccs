@@ -62,7 +62,7 @@ export function InfoTab({ rawSettings }: InfoTabProps) {
                       variant="outline"
                       className={
                         rawSettings.exists
-                          ? 'w-fit text-green-600 border-green-200 bg-green-50'
+                          ? 'w-fit text-success border-success/35 bg-success/10'
                           : 'w-fit text-muted-foreground'
                       }
                     >

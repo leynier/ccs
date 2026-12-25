@@ -33,7 +33,7 @@ export function CursorModelSelector({
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-mono text-xs">{model.name || model.id}</span>
           {model.provider && (
-            <Badge variant="outline" className="text-[9px] h-4 px-1 capitalize">
+            <Badge variant="outline" className="text-[11px] h-4 px-1 capitalize">
               {model.provider}
             </Badge>
           )}
@@ -42,7 +42,7 @@ export function CursorModelSelector({
       itemContent: (
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-xs font-mono">{model.name || model.id}</span>
-          <Badge variant="outline" className="text-[9px] h-4 px-1 capitalize">
+          <Badge variant="outline" className="text-[11px] h-4 px-1 capitalize">
             {model.provider}
           </Badge>
         </div>
@@ -69,7 +69,7 @@ export function CursorModelSelector({
     <div className="space-y-1.5">
       <div>
         <Label className="text-xs font-medium">{label}</Label>
-        <p className="text-[10px] text-muted-foreground">{description}</p>
+        <p className="text-[11px] text-muted-foreground">{description}</p>
       </div>
       <SearchableSelect
         value={selectorValue || undefined}

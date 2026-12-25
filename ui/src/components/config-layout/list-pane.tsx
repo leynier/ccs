@@ -97,7 +97,7 @@ export function ListPane({
                   {item.badge && (
                     <span
                       className={cn(
-                        'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums transition-colors',
+                        'shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums transition-colors',
                         selected ? 'bg-accent/15 text-accent' : 'bg-muted/60 text-muted-foreground'
                       )}
                     >

@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import { memo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Copy } from 'lucide-react';
 import type { LogsEntry } from '@/lib/api-client';
@@ -31,17 +32,6 @@ function formatHms(timestamp: string): string {
   });
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Insecure context or clipboard permission denied. Caller should NOT
-    // claim success in the UI when this returns false.
-    return false;
-  }
-}
-
 function LogsRowImpl({
   entry,
   isSelected,
@@ -72,7 +62,7 @@ function LogsRowImpl({
   const handleCopyRequestId = async (e: MouseEvent) => {
     e.stopPropagation();
     if (!entry.requestId) return;
-    const ok = await copyText(entry.requestId);
+    const ok = await copyToClipboard(entry.requestId);
     if (!ok) return;
     setJustCopied(true);
     window.setTimeout(() => setJustCopied(false), 1200);
@@ -95,7 +85,7 @@ function LogsRowImpl({
         ROW_DENSITY[density],
         ROW_INTERACTIVE,
         FOCUS_RING,
-        isSelected && 'bg-muted/60 shadow-[inset_2px_0_0_var(--ring)]'
+        isSelected && 'bg-muted/60'
       )}
     >
       {/* Leading 16px slot mirrors the trace-row chevron column so leaf
@@ -103,7 +93,7 @@ function LogsRowImpl({
       <span className="w-4 shrink-0" aria-hidden="true" />
       <span
         role="cell"
-        className={cn('w-[88px] shrink-0 truncate text-[12px] text-muted-foreground', MONO_NUMERIC)}
+        className={cn('w-[64px] shrink-0 truncate text-[12px] text-muted-foreground', MONO_NUMERIC)}
       >
         {formatHms(entry.timestamp)}
       </span>
@@ -112,7 +102,7 @@ function LogsRowImpl({
       </span>
       <span
         role="cell"
-        className="w-[120px] shrink-0 truncate text-[12px] font-medium text-foreground/80"
+        className="hidden w-[104px] shrink-0 truncate @[640px]:block text-[12px] font-medium text-foreground/80"
       >
         {moduleLabel}
       </span>
@@ -125,7 +115,7 @@ function LogsRowImpl({
             adding a dedicated stage column squeezed message to 0px at
             common list-panel widths. */}
         {stageHint ? (
-          <span className="inline-flex shrink-0 items-center rounded border border-border bg-muted/30 px-1.5 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center rounded border border-border bg-muted/30 px-1.5 py-0.5 text-[11px] text-muted-foreground">
             {stageHint}
           </span>
         ) : null}
@@ -142,7 +132,7 @@ function LogsRowImpl({
       <span
         role="cell"
         className={cn(
-          'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground sm:inline-block',
+          'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground @[480px]:inline-block',
           MONO_NUMERIC
         )}
       >
@@ -151,7 +141,7 @@ function LogsRowImpl({
       <span
         role="cell"
         className={cn(
-          'hidden w-[100px] shrink-0 items-center justify-end gap-1 text-right text-[12px] text-muted-foreground/80 lg:inline-flex',
+          'hidden w-[100px] shrink-0 items-center justify-end gap-1 text-right text-[12px] text-muted-foreground @[820px]:inline-flex',
           MONO_NUMERIC
         )}
       >
@@ -164,9 +154,9 @@ function LogsRowImpl({
               title={justCopied ? 'Copied' : 'Copy requestId'}
               onClick={handleCopyRequestId}
               className={cn(
-                'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground/50 opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100',
+                'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100',
                 FOCUS_RING,
-                justCopied && 'text-emerald-600 opacity-100'
+                justCopied && 'text-success opacity-100'
               )}
             >
               <Copy className="h-3 w-3" aria-hidden="true" />

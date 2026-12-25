@@ -5,8 +5,8 @@ function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="skeleton"
       className={cn(
-        'relative overflow-hidden bg-muted/50 before:absolute before:inset-0 before:-translate-x-full',
-        'before:bg-gradient-to-r before:from-transparent before:via-muted/30 before:to-transparent',
+        'relative overflow-hidden bg-muted before:absolute before:inset-0 before:-translate-x-full',
+        'before:bg-gradient-to-r before:from-transparent before:via-foreground/5 before:to-transparent',
         'before:animate-[shimmer_2s_infinite_ease-out] rounded-md',
         className
       )}

@@ -49,7 +49,7 @@ export function ValueMetrics() {
       value: '$127.50',
       change: 23,
       changeLabel: t('valueMetrics.vsLastMonth'),
-      icon: <DollarSignIcon className="w-4 h-4 text-green-600" />,
+      icon: <DollarSignIcon className="w-4 h-4 text-success" />,
       trend: 'up' as const,
     },
     {
@@ -57,7 +57,7 @@ export function ValueMetrics() {
       value: '2.4M',
       change: 18,
       changeLabel: t('valueMetrics.throughCaching'),
-      icon: <ZapIcon className="w-4 h-4 text-blue-600" />,
+      icon: <ZapIcon className="w-4 h-4 text-muted-foreground" />,
       trend: 'up' as const,
     },
     {
@@ -65,7 +65,7 @@ export function ValueMetrics() {
       value: '43%',
       change: 12,
       changeLabel: t('valueMetrics.averageSpeedup'),
-      icon: <TrendingUpIcon className="w-4 h-4 text-purple-600" />,
+      icon: <TrendingUpIcon className="w-4 h-4 text-muted-foreground" />,
       trend: 'up' as const,
     },
     {
@@ -73,7 +73,7 @@ export function ValueMetrics() {
       value: '-67%',
       change: 67,
       changeLabel: t('valueMetrics.withRetryLogic'),
-      icon: <TrendingDownIcon className="w-4 h-4 text-red-600" />,
+      icon: <TrendingDownIcon className="w-4 h-4 text-destructive" />,
       trend: 'down' as const,
     },
   ];

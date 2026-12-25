@@ -16,10 +16,9 @@ import {
   usePauseAccount,
   useResumeAccount,
 } from '@/hooks/use-cliproxy';
-import { Activity, AlertTriangle, CheckCircle2, XCircle, Radio } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 import { useAuthMonitorData } from './hooks';
-import { LivePulse } from './components/live-pulse';
 import { ProviderCard } from './components/provider-card';
 import { SummaryCard } from './components/summary-card';
 import { getSuccessRate } from './utils';
@@ -122,7 +121,7 @@ export function AuthMonitor() {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-border overflow-hidden font-mono text-[13px] bg-card/50 dark:bg-zinc-900/60 backdrop-blur-sm">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-20" />
@@ -144,63 +143,43 @@ export function AuthMonitor() {
   }
 
   return (
-    <div className="rounded-xl border border-border overflow-hidden font-mono text-[13px] text-foreground bg-card/50 dark:bg-zinc-900/60 backdrop-blur-sm">
-      {/* Enhanced Live Header with gradient glow */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-gradient-to-r from-emerald-500/5 via-transparent to-transparent dark:from-emerald-500/10">
-        <div className="flex items-center gap-2">
-          <LivePulse />
-          <span className="text-xs font-semibold tracking-tight text-foreground">
-            {t('authMonitorLive.live')}
-          </span>
-          <span className="text-[10px] text-muted-foreground">
-            {t('authMonitorLive.accountMonitor')}
-          </span>
-        </div>
-        <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Radio className="w-3 h-3 animate-pulse" />
-            <span>
-              {timeSinceUpdate
-                ? t('authMonitorLive.updated', { time: timeSinceUpdate })
-                : t('authMonitorLive.updatedNow')}
-            </span>
-          </div>
-          <span className="text-muted-foreground/50">|</span>
+    <section
+      aria-labelledby="traffic-title"
+      className="overflow-hidden rounded-lg border bg-card text-sm"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-3">
+        <h2 id="traffic-title" className="text-base font-semibold">
+          {t('authMonitor.trafficTitle')}
+        </h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground">
           <span>{t('authMonitor.accountsCount', { count: displayedAccountCount })}</span>
-          <span className="font-mono">
+          <span>
             {displayedTotalRequests.toLocaleString()} {t('authMonitorLive.requestsLabel')}
           </span>
+          <span>
+            {timeSinceUpdate
+              ? t('authMonitorLive.updated', { time: timeSinceUpdate })
+              : t('authMonitorLive.updatedNow')}
+          </span>
         </div>
-      </div>
+      </header>
 
       {/* Summary Stats Row */}
-      <div className="grid grid-cols-4 gap-3 p-4 border-b border-border bg-muted/20 dark:bg-zinc-900/30">
+      <div className="grid grid-cols-2 gap-px border-b bg-border sm:grid-cols-4">
+        <SummaryCard label={t('authMonitor.accounts')} value={displayedAccountCount} />
+        <SummaryCard label={t('authMonitor.success')} value={displayedSuccess.toLocaleString()} />
         <SummaryCard
-          icon={<Activity className="w-4 h-4" />}
-          label={t('authMonitor.accounts')}
-          value={displayedAccountCount}
-          color="var(--accent)"
-        />
-        <SummaryCard
-          icon={<CheckCircle2 className="w-4 h-4" />}
-          label={t('authMonitor.success')}
-          value={displayedSuccess.toLocaleString()}
-          color={STATUS_COLORS.success}
-        />
-        <SummaryCard
-          icon={<XCircle className="w-4 h-4" />}
           label={t('authMonitor.failed')}
           value={displayedFailure.toLocaleString()}
           color={displayedFailure > 0 ? STATUS_COLORS.failed : undefined}
         />
         <SummaryCard
-          icon={<Activity className="w-4 h-4" />}
           label={t('authMonitor.successRate')}
           value={`${displayedSuccessRate}%`}
           color={
-            displayedSuccessRate === 100
-              ? STATUS_COLORS.success
-              : displayedSuccessRate >= 95
+            displayedSuccessRate >= 95
+              ? undefined
+              : displayedSuccessRate >= 80
                 ? STATUS_COLORS.degraded
                 : STATUS_COLORS.failed
           }
@@ -208,8 +187,8 @@ export function AuthMonitor() {
       </div>
 
       {showHighFailureGuidance && (
-        <div className="flex items-start gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="flex items-start gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-xs">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <div className="space-y-1">
             <p className="font-semibold text-foreground">High CLIProxy failure rate detected</p>
             <p className="text-muted-foreground">
@@ -238,12 +217,8 @@ export function AuthMonitor() {
             }
           />
         ) : (
-          <div className="p-6">
-            {/* TODO i18n: missing key for "Request Distribution by Provider" */}
-            <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-4">
-              Request Distribution by Provider
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {providerStats.map((ps) => (
                 <ProviderCard
                   key={ps.provider}
@@ -259,7 +234,7 @@ export function AuthMonitor() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

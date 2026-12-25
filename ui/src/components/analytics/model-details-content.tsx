@@ -27,10 +27,10 @@ export function ModelDetailsContent({ model }: ModelDetailsContentProps) {
           </h4>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary" className="text-[10px] h-5 px-1.5">
+          <Badge variant="secondary" className="text-[11px] h-5 px-1.5">
             {model.percentage.toFixed(1)}% usage
           </Badge>
-          <Badge variant={ioRatioStatus.variant} className="text-[10px] h-5 px-1.5">
+          <Badge variant={ioRatioStatus.variant} className="text-[11px] h-5 px-1.5">
             {model.ioRatio.toFixed(0)}:1 I/O
           </Badge>
         </div>
@@ -42,23 +42,19 @@ export function ModelDetailsContent({ model }: ModelDetailsContentProps) {
           <p className={cn('text-lg font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
             ${model.cost.toFixed(2)}
           </p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-            {t('analyticsCards.totalCost')}
-          </p>
+          <p className="text-[11px] text-muted-foreground">{t('analyticsCards.totalCost')}</p>
         </div>
         <div className="p-2 rounded-md bg-muted/50 border text-center">
           <p className={cn('text-lg font-bold', privacyMode && PRIVACY_BLUR_CLASS)}>
             {formatCompactNumber(model.tokens)}
           </p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-            {totalTokensLabel}
-          </p>
+          <p className="text-[11px] text-muted-foreground">{totalTokensLabel}</p>
         </div>
       </div>
 
       {/* Token Breakdown */}
       <div className="space-y-2">
-        <h5 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+        <h5 className="text-[11px] font-medium text-muted-foreground">
           {/* TODO i18n: missing key for "Token Breakdown" */}
           Token Breakdown
         </h5>

@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { type ReactNode, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
@@ -6,7 +7,6 @@ import {
   CheckCircle2,
   ExternalLink,
   Folder,
-  GripVertical,
   Loader2,
   Server,
   ShieldCheck,
@@ -173,6 +173,7 @@ function DetailRow({
 }
 
 export function DroidPage() {
+  const isWide = useMediaQuery('(min-width: 1024px)');
   const { t } = useTranslation();
   const {
     diagnostics,
@@ -321,7 +322,7 @@ export function DroidPage() {
     return (
       <Tabs defaultValue="byok" className="h-full flex flex-col">
         <div className="px-4 pt-4 shrink-0">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="scrollbar-thin w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview">{t('droidPage.overview')}</TabsTrigger>
             <TabsTrigger value="byok">{t('droidPage.byok')}</TabsTrigger>
             <TabsTrigger value="docs">{t('droidPage.docs')}</TabsTrigger>
@@ -398,7 +399,7 @@ export function DroidPage() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium text-sm">{file.label}</span>
                           {file.exists ? (
-                            <CheckCircle2 className="h-4 w-4 text-green-600" />
+                            <CheckCircle2 className="h-4 w-4 text-success" />
                           ) : (
                             <XCircle className="h-4 w-4 text-muted-foreground" />
                           )}
@@ -414,7 +415,7 @@ export function DroidPage() {
                           value={formatTimestamp(file.mtimeMs)}
                         />
                         {file.parseError && (
-                          <p className="text-xs text-amber-600">
+                          <p className="text-xs text-warning">
                             {t('droidPage.parseWarning', { value: file.parseError })}
                           </p>
                         )}
@@ -429,16 +430,16 @@ export function DroidPage() {
                 </Card>
 
                 {diagnostics.warnings.length > 0 && (
-                  <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20">
+                  <Card className="border-warning/35 bg-warning/10">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-base flex items-center gap-2">
-                        <AlertTriangle className="h-4 w-4 text-amber-600" />
+                        <AlertTriangle className="h-4 w-4 text-warning" />
                         {t('droidPage.warnings')}
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-1.5">
                       {diagnostics.warnings.map((warning) => (
-                        <p key={warning} className="text-sm text-amber-800 dark:text-amber-300">
+                        <p key={warning} className="text-sm text-warning">
                           - {warning}
                         </p>
                       ))}
@@ -641,9 +642,7 @@ export function DroidPage() {
                     ))}
                     <Separator />
                     <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                        {t('droidPage.factoryDocs')}
-                      </p>
+                      <p className="text-xs text-muted-foreground">{t('droidPage.factoryDocs')}</p>
                       <div className="space-y-1.5">
                         {docsLinks.map((link) => (
                           <a
@@ -660,7 +659,7 @@ export function DroidPage() {
                             <p className="mt-0.5 text-[11px] text-muted-foreground">
                               {link.description}
                             </p>
-                            <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground/90 underline underline-offset-2">
+                            <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground underline underline-offset-2">
                               {link.url}
                             </p>
                           </a>
@@ -669,7 +668,7 @@ export function DroidPage() {
                     </div>
                     <Separator />
                     <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                      <p className="text-xs text-muted-foreground">
                         {t('droidPage.providerFactCheckDocs')}
                       </p>
                       <div className="space-y-1.5">
@@ -688,7 +687,7 @@ export function DroidPage() {
                             <p className="mt-0.5 text-[11px] text-muted-foreground">
                               provider: {providerDoc.provider} | format: {providerDoc.apiFormat}
                             </p>
-                            <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground/90 underline underline-offset-2">
+                            <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground underline underline-offset-2">
                               {providerDoc.url}
                             </p>
                           </a>
@@ -714,13 +713,11 @@ export function DroidPage() {
 
   return (
     <div className="h-full min-h-0 overflow-hidden">
-      <PanelGroup direction="horizontal" className="h-full">
+      <PanelGroup direction={isWide ? 'horizontal' : 'vertical'} className="h-full">
         <Panel defaultSize={45} minSize={35}>
-          <div className="h-full border-r bg-muted/20">{renderOverview()}</div>
+          <div className="h-full">{renderOverview()}</div>
         </Panel>
-        <PanelResizeHandle className="w-2 bg-border hover:bg-primary/20 transition-colors cursor-col-resize flex items-center justify-center group">
-          <GripVertical className="w-3 h-3 text-muted-foreground group-hover:text-primary" />
-        </PanelResizeHandle>
+        <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
         <Panel defaultSize={55} minSize={35}>
           <RawJsonSettingsEditorPanel
             title={t('droidPage.settingsTitle')}

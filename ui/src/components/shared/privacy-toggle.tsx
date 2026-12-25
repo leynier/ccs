@@ -19,11 +19,12 @@ export function PrivacyToggle() {
       <TooltipTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={togglePrivacyMode}
+          aria-pressed={privacyMode}
+          aria-label={t('commandPalette.hidePersonal')}
           className={cn(
-            'h-8 w-8 transition-colors',
-            privacyMode && 'text-amber-600 hover:text-amber-700 dark:text-amber-400'
+            privacyMode && 'bg-warning/15 text-warning hover:bg-warning/20 hover:text-warning'
           )}
         >
           {privacyMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

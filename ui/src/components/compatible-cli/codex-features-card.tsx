@@ -47,7 +47,7 @@ export function CodexFeaturesCard({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium">{feature.label}</p>
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="font-mono text-[11px]">
                     {feature.name}
                   </Badge>
                 </div>
@@ -78,7 +78,7 @@ export function CodexFeaturesCard({
       {configOnlyFeatures.length > 0 ? (
         <div className="space-y-2">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               {t('codex.configOnlyFlags')}
             </p>
             <p className="text-xs text-muted-foreground">{t('codex.configOnlyFlagsDesc')}</p>
@@ -91,7 +91,7 @@ export function CodexFeaturesCard({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium">{name}</p>
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-[11px]">
                     {t('codex.existing')}
                   </Badge>
                 </div>

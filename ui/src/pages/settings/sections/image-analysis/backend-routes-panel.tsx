@@ -39,12 +39,12 @@ export function BackendRoutesPanel({
       description="Model entry plus route health."
       icon={<Activity className="h-4 w-4" />}
       meta={
-        <Badge variant="outline" className="border-cyan-500/25 bg-cyan-500/10 text-[10px]">
+        <Badge variant="outline" className="border-border bg-muted text-[11px]">
           {orderedBackendIds.length} backends
         </Badge>
       }
     >
-      <div className="overflow-hidden rounded-[20px] border border-cyan-500/12 bg-background/65 shadow-sm backdrop-blur-sm">
+      <div className="overflow-hidden rounded-[20px] border border-border bg-background/65 shadow-sm">
         {orderedBackendIds.map((backendId, index) => {
           const backendStatus = backends.find((item) => item.backendId === backendId);
           const displayName = backendStatus?.displayName || backendId;
@@ -68,13 +68,13 @@ export function BackendRoutesPanel({
               key={backendId}
               className={cn(
                 'relative px-3 py-3 md:px-4',
-                index > 0 && 'border-t border-cyan-500/10',
+                index > 0 && 'border-t border-border',
                 getBackendRowClass(backendStatus?.state)
               )}
             >
               <div
                 className={cn(
-                  'absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-gradient-to-b',
+                  'absolute bottom-3 left-0 top-3 w-1 rounded-r-full',
                   getBackendRailClass(backendStatus?.state)
                 )}
               />
@@ -84,14 +84,11 @@ export function BackendRoutesPanel({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="text-sm font-semibold text-foreground">{displayName}</h4>
-                      <Badge variant="outline" className="font-mono text-[10px]">
+                      <Badge variant="outline" className="font-mono text-[11px]">
                         {backendId}
                       </Badge>
                       {backendStatus?.profilesUsing ? (
-                        <Badge
-                          variant="outline"
-                          className="border-cyan-500/20 bg-cyan-500/10 text-[10px]"
-                        >
+                        <Badge variant="outline" className="border-border bg-muted text-[11px]">
                           {backendStatus.profilesUsing} active
                         </Badge>
                       ) : null}
@@ -114,10 +111,11 @@ export function BackendRoutesPanel({
 
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <Input
-                    className="h-10 flex-1 border-cyan-500/15 bg-background/88 text-base"
+                    className="h-10 flex-1 border-border bg-background/88 text-base"
                     placeholder={t('imageAnalysisSection.setModel', {
                       defaultValue: 'Set model',
                     })}
+                    aria-label={t('settings.modelFor', { name: backendId })}
                     value={currentModel}
                     disabled={saving}
                     onChange={(event) => onProviderModelChange(backendId, event.target.value)}

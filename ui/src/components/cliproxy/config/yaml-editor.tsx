@@ -70,7 +70,7 @@ export function EditorStatusBar({
       <div className="flex items-center gap-4">
         {validation.valid ? (
           <span className="flex items-center gap-1 text-muted-foreground">
-            <CheckCircle2 className="w-3 h-3 text-green-500" />
+            <CheckCircle2 className="w-3 h-3 text-success" />
             Valid YAML
           </span>
         ) : (
@@ -81,7 +81,7 @@ export function EditorStatusBar({
           </span>
         )}
 
-        {isDirty && <span className="text-amber-500">{t('cliproxyConfig.unsavedChanges')}</span>}
+        {isDirty && <span className="text-warning">{t('cliproxyConfig.unsavedChanges')}</span>}
       </div>
 
       {cursorLine && cursorCol && (

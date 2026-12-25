@@ -49,18 +49,14 @@ export function CoreSetupPanel({
       description={t('settingsPage.imageAnalysisSection.description')}
       icon={<SlidersHorizontal className="h-4 w-4" />}
       meta={
-        <Badge variant="outline" className="border-amber-500/25 bg-amber-500/10 text-[10px]">
+        <Badge variant="outline" className="border-warning/25 bg-warning/10 text-[11px]">
           {configuredBackendIds.length} configured
         </Badge>
       }
     >
       <div className="grid gap-2 lg:grid-cols-3">
-        <div
-          className={cn('rounded-[18px] border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}
-        >
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700/75 dark:text-amber-300/75">
-            Enabled
-          </div>
+        <div className={cn('rounded-lg border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}>
+          <div className="text-[11px] font-semibold text-muted-foreground">Enabled</div>
           <div className="mt-2.5 flex items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="text-sm font-semibold text-foreground">
@@ -71,6 +67,7 @@ export function CoreSetupPanel({
               </p>
             </div>
             <Switch
+              aria-label={t('settings.imageTransformer')}
               checked={enabled}
               onCheckedChange={(checked) => {
                 void onEnabledChange(checked);
@@ -80,18 +77,15 @@ export function CoreSetupPanel({
           </div>
         </div>
 
-        <div
-          className={cn('rounded-[18px] border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}
-        >
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700/75 dark:text-amber-300/75">
-            Timeout
-          </div>
+        <div className={cn('rounded-lg border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}>
+          <div className="text-[11px] font-semibold text-muted-foreground">Timeout</div>
           <div className="mt-2.5 flex items-center gap-2">
             <Input
+              aria-label={t('settings.timeoutSeconds')}
               value={timeout}
               onChange={(event) => onTimeoutChange(event.target.value)}
               inputMode="numeric"
-              className="h-10 border-amber-500/15 bg-background/90 text-base"
+              className="h-10 border-warning/15 bg-background/90 text-base"
               disabled={saving}
               onBlur={(event) => {
                 void onCommitTimeout(event.currentTarget.value);
@@ -109,12 +103,8 @@ export function CoreSetupPanel({
           </p>
         </div>
 
-        <div
-          className={cn('rounded-[18px] border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}
-        >
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700/75 dark:text-amber-300/75">
-            Fallback backend
-          </div>
+        <div className={cn('rounded-lg border px-3.5 py-3 shadow-sm', getInsetPanelClass('amber'))}>
+          <div className="text-[11px] font-semibold text-muted-foreground">Fallback backend</div>
           <div className="mt-2.5">
             <Select
               value={fallbackBackend || NO_BACKEND}
@@ -123,7 +113,7 @@ export function CoreSetupPanel({
               }}
               disabled={saving}
             >
-              <SelectTrigger className="h-10 border-amber-500/15 bg-background/90">
+              <SelectTrigger className="h-10 border-warning/15 bg-background/90">
                 <SelectValue placeholder={t('settingsPage.thinkingSection.configureModelFirst')} />
               </SelectTrigger>
               <SelectContent>
@@ -148,13 +138,13 @@ export function CoreSetupPanel({
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <div className="rounded-full border border-amber-500/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
+        <div className="rounded-full border border-warning/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
           {completeMappingCount} overrides
         </div>
-        <div className="rounded-full border border-amber-500/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
+        <div className="rounded-full border border-warning/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
           {nativeReadCount} native
         </div>
-        <div className="rounded-full border border-amber-500/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
+        <div className="rounded-full border border-warning/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground">
           {fallbackBackend || 'No fallback'} fallback
         </div>
       </div>

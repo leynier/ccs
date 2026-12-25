@@ -13,6 +13,27 @@ The 6 open questions from the brainstorm phase, resolved before implementation.
 
 ---
 
+## v2 revision (2026-12-24) — usability overhaul
+
+An audit of every route at 1440px and 390px, in both themes, found that the system's own rules caused part of the damage:
+
+- The topbar gave its space to outbound badges and never named the page. Below 768px it forced every page to 705px of width and hid the only control that opened the sidebar.
+- The proxy widget in the CLIProxy rail left the provider list with no height.
+- Nine settings tabs shared one row and truncated to one letter, beside a config viewer that took more than half of the screen.
+- The accounts table sat under two explanatory cards and overflowed its container.
+- `--accent` was both the brand color and the hover fill, so every hover looked like a selection.
+- Copy buttons depended on `navigator.clipboard`, which plain HTTP origins do not have.
+
+**Decisions:**
+
+- Page identity moves to the topbar, from one navigation module shared with the sidebar, the document title and the command palette. This replaces the v1.1 to v1.3 identity-strip patterns.
+- Graphite neutrals replace Pampas. Ember stays for selection, focus and brand only. This replaces the v1.5 palette.
+- Home answers "which account can take a request, and when do the others return?" before anything else. Model-specific windows are shown but never decide availability, matching the backend quota contract.
+- `MasterDetail` replaces the parallel mobile trees.
+- One metric per chart. Tokens and cost have unrelated scales, so the reader switches between them.
+
+---
+
 ## v1.1 revision (2026-04-25) — identity-strip patterns
 
 Phase 2 attempted to migrate `home` and `cliproxy` to a one-size-fits-all `PageShell + PageHeader` chrome. Both regressed on density:

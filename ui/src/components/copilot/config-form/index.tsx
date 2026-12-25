@@ -103,9 +103,9 @@ export function CopilotConfigForm() {
       )}
 
       {/* Split Layout */}
-      <div className="flex-1 flex divide-x overflow-hidden">
+      <div className="flex min-h-0 flex-1 max-xl:flex-col max-xl:overflow-y-auto xl:divide-x xl:overflow-hidden">
         {/* Left Column: Friendly UI */}
-        <div className="w-[540px] shrink-0 flex flex-col overflow-hidden bg-muted/5">
+        <div className="flex shrink-0 flex-col xl:w-1/2 xl:overflow-hidden">
           <div className="h-full flex flex-col">
             <Tabs defaultValue="config" className="h-full flex flex-col">
               <div className="px-4 pt-4 shrink-0">
