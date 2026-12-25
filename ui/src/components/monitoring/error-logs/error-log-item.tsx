@@ -39,11 +39,12 @@ export function ErrorLogItem({
 
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'w-full px-2.5 py-2 flex items-center gap-2 text-left transition-colors',
-        'hover:bg-muted/40 border-l-[3px]',
-        isSelected ? 'bg-muted/50 border-l-red-500' : 'border-l-transparent'
+        'flex w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        isSelected && 'lg:bg-muted'
       )}
     >
       {/* Status Badge - prominent */}
@@ -67,17 +68,17 @@ export function ErrorLogItem({
       {/* Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Row 1: Endpoint */}
-        <span className="text-[11px] font-medium text-foreground truncate">
+        <span className="truncate text-sm font-medium text-foreground">
           {parsed.endpoint || 'unknown'}
         </span>
         {/* Row 2: Model (full name) */}
         {displayModel && (
-          <span className="text-[11px] text-muted-foreground truncate" title={displayModel}>
+          <span className="truncate text-xs text-muted-foreground" title={displayModel}>
             {displayModel}
           </span>
         )}
         {/* Row 3: Time */}
-        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Clock className="w-2.5 h-2.5" />
           <span>{formatRelativeTime(modified)}</span>
         </div>

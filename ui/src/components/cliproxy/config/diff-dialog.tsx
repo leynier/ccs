@@ -63,7 +63,7 @@ export function DiffDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh]">
+      <DialogContent className="max-w-4xl max-h-[80dvh]">
         <DialogHeader>
           <DialogTitle>{t('cliproxyConfig.reviewChanges')}</DialogTitle>
         </DialogHeader>

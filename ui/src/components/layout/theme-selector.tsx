@@ -29,7 +29,7 @@ export function ThemeSelector() {
           aria-checked={theme === value}
           onClick={() => setTheme(value)}
           className={cn(
-            'flex h-7 items-center justify-center gap-1.5 rounded-md text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            'flex h-7 pointer-coarse:h-9 items-center justify-center gap-1.5 rounded-md text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
             theme === value && 'bg-card font-medium text-foreground shadow-sm'
           )}
         >

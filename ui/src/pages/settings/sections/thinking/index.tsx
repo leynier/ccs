@@ -216,7 +216,7 @@ export default function ThinkingSection() {
               {(['auto', 'off', 'manual'] as ThinkingMode[]).map((mode) => (
                 <div
                   key={mode}
-                  className={`flex items-center justify-between p-4 rounded-lg cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between gap-4 p-4 rounded-lg cursor-pointer transition-colors ${
                     config.mode === mode
                       ? 'bg-primary/10 border border-primary/30'
                       : 'bg-muted/50 hover:bg-muted/80'
@@ -236,7 +236,7 @@ export default function ThinkingSection() {
                     </p>
                   </div>
                   <div
-                    className={`w-4 h-4 rounded-full border-2 ${
+                    className={`w-4 h-4 shrink-0 rounded-full border-2 ${
                       config.mode === mode
                         ? 'bg-primary border-primary'
                         : 'border-muted-foreground/50'
@@ -353,7 +353,7 @@ export default function ThinkingSection() {
           <div className="space-y-3">
             <button
               type="button"
-              className="flex items-center gap-2 text-base font-medium w-full text-left"
+              className="flex w-full items-center gap-2 pointer-coarse:min-h-10 text-left text-base font-medium"
               onClick={() =>
                 setProviderOverridesOpenOverride((prev) => !(prev ?? hasProviderOverrides))
               }

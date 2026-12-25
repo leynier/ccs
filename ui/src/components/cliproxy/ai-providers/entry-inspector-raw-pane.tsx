@@ -34,7 +34,7 @@ export function EntryInspectorRawPane({
   settingsPreviewEnv: Record<string, string>;
 }) {
   return (
-    <div className="min-h-0 overflow-hidden">
+    <div className="h-full min-h-0 overflow-hidden">
       <Tabs value={jsonTab} onValueChange={onJsonTabChange} className="flex h-full flex-col">
         <div className="border-b bg-background px-4 pt-4">
           <div className="mb-3 flex items-center justify-between gap-3">

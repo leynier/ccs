@@ -478,6 +478,10 @@ const translation = {
     syncNow: 'Đồng bộ ngay',
   },
   errorLogs: {
+    emptyTitle: 'Không có lỗi upstream',
+    emptyDescription: 'Các yêu cầu lỗi tới nhà cung cấp sẽ hiện ở đây kèm header và nội dung.',
+    proxyStopped: 'Khởi động CLIProxy để đọc nhật ký lỗi.',
+    backToList: 'Tất cả lỗi',
     title: 'Nhật ký lỗi',
     failedRequests_one: '{{count}} yêu cầu thất bại',
     failedRequests_other: '{{count}} yêu cầu thất bại',
@@ -812,6 +816,9 @@ const translation = {
     activeModels: 'Mô hình hoạt động',
   },
   authMonitor: {
+    backToProviders: 'Tất cả nhà cung cấp',
+    requestsCount: '{{count}} yêu cầu',
+    failedCount: '{{count}} lỗi',
     trafficTitle: 'Lưu lượng theo nhà cung cấp',
     accounts: 'Tài khoản',
     accountsCount: '{{count}} tài khoản',
@@ -952,6 +959,7 @@ const translation = {
     configFileNotFound: 'Không tìm thấy tập tin cấu hình',
   },
   settingsTabs: {
+    choose: 'Mục',
     browser: 'Trình duyệt',
     web: 'Tìm kiếm web',
     image: 'Phân tích ảnh',
@@ -1596,6 +1604,7 @@ const translation = {
     failedSave: 'Không lưu được cài đặt Droid',
   },
   sharedPage: {
+    backToList: 'Tất cả mục',
     runSync: 'Chạy ccs sync trên máy chủ CCS để cấu hình.',
     commands: 'Lệnh',
     skills: 'Kỹ năng',
@@ -2992,6 +3001,11 @@ const translation = {
     summary: '{{entries}} mục, {{traces}} trace',
     errors: '{{count}} lỗi',
     steps: '{{count}} bước',
+  },
+  splitView: {
+    settings: 'Cài đặt',
+    file: 'Tệp',
+    label: 'Chế độ xem',
   },
 } as const;
 

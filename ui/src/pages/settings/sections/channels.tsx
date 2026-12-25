@@ -290,7 +290,7 @@ export default function ChannelsSection() {
                 <p>{status.supportMessage}</p>
               </div>
               <details className="mt-3 rounded-lg border bg-background p-4">
-                <summary className="cursor-pointer text-sm font-medium">
+                <summary className="cursor-pointer text-sm font-medium pointer-coarse:py-2">
                   {t('settingsPage.channelsSection.advancedNotes', {
                     defaultValue: 'Advanced notes and scope',
                   })}
@@ -482,7 +482,7 @@ export default function ChannelsSection() {
                   )}
 
                   <details className="rounded-lg border bg-background p-4">
-                    <summary className="cursor-pointer text-sm font-medium">
+                    <summary className="cursor-pointer text-sm font-medium pointer-coarse:py-2">
                       {t('settingsPage.channelsSection.claudeSideSetupCommands', {
                         defaultValue: 'Claude-side setup commands',
                       })}

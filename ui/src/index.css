@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
+/* Landscape phones, and any phone while its keyboard is open. */
+@custom-variant short (@media (max-height: 480px));
 
 /*
  * Palette: cool graphite neutrals taken from the dark half of the CCS mark, plus
@@ -153,6 +155,8 @@
     margin: 0;
     font-size: 0.875rem;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
@@ -445,6 +449,30 @@
 
 .slide-in-from-bottom-2 {
   animation: enter 0.3s ease-out;
+}
+
+/*
+ * Touch input. iOS zooms the page when a focused field is under 16px, and the
+ * zoom sticks, so every editable surface meets that size on coarse pointers.
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select,
+  .cm-editor .cm-content {
+    font-size: 16px !important;
+  }
+}
+
+/* Horizontal strips scroll by swipe; the bar itself is only noise there. */
+.scroll-strip {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.scroll-strip::-webkit-scrollbar {
+  display: none;
 }
 
 /* Decorative motion is opt-in at the OS level; state still changes, instantly. */

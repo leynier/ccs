@@ -4,6 +4,7 @@
  */
 
 import { MasterDetail } from '@/components/layout/master-detail';
+import { SplitView } from '@/components/layout/split-view';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -423,13 +424,13 @@ export function CursorPage() {
         }
       >
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 sm:px-5">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-5">
             <div className="flex items-center gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-semibold">{t('cursorPage.configuration')}</h2>
                   {rawSettings && (
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-xs max-sm:hidden">
                       cursor.settings.json
                     </Badge>
                   )}
@@ -477,43 +478,47 @@ export function CursorPage() {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1 max-xl:flex-col max-xl:overflow-y-auto xl:divide-x xl:overflow-hidden">
-            <CursorConfigTabs
-              modelsLoading={modelsLoading}
-              modelsCount={models.length}
-              orderedModels={orderedModels}
-              currentModel={currentModel}
-              rawSettingsPath={rawSettings?.path}
-              effectivePort={effectivePort}
-              effectiveAutoStart={effectiveAutoStart}
-              effectiveGhostMode={effectiveGhostMode}
-              effectiveModel={effectiveModel}
-              effectiveOpusModel={effectiveOpusModel}
-              effectiveSonnetModel={effectiveSonnetModel}
-              effectiveHaikuModel={effectiveHaikuModel}
-              onApplyPreset={applyPreset}
-              onUpdateConfigDraft={updateConfigDraft}
-            />
-
-            <div className="flex min-w-0 flex-1 flex-col overflow-hidden max-xl:h-[32rem] max-xl:flex-none">
-              <div className="px-6 py-2 bg-muted/30 border-b flex items-center gap-2 shrink-0 h-[45px]">
-                <Code2 className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-muted-foreground">
-                  {t('cursorPage.rawConfiguration')}
-                </span>
-              </div>
-              <RawEditorSection
-                rawJsonContent={effectiveRawConfigText}
-                isRawJsonValid={isRawJsonValid}
-                rawJsonEdits={rawConfigDirty ? rawConfigText : null}
-                rawSettingsEnv={rawSettings?.settings?.env}
-                onChange={(value) => {
-                  setRawConfigDirty(true);
-                  setRawConfigText(value);
-                }}
+          <SplitView
+            narrowQuery="(max-width: 1279px)"
+            primary={
+              <CursorConfigTabs
+                modelsLoading={modelsLoading}
+                modelsCount={models.length}
+                orderedModels={orderedModels}
+                currentModel={currentModel}
+                rawSettingsPath={rawSettings?.path}
+                effectivePort={effectivePort}
+                effectiveAutoStart={effectiveAutoStart}
+                effectiveGhostMode={effectiveGhostMode}
+                effectiveModel={effectiveModel}
+                effectiveOpusModel={effectiveOpusModel}
+                effectiveSonnetModel={effectiveSonnetModel}
+                effectiveHaikuModel={effectiveHaikuModel}
+                onApplyPreset={applyPreset}
+                onUpdateConfigDraft={updateConfigDraft}
               />
-            </div>
-          </div>
+            }
+            secondary={
+              <>
+                <div className="flex h-10 shrink-0 items-center gap-2 border-b px-4 max-xl:hidden">
+                  <Code2 className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {t('cursorPage.rawConfiguration')}
+                  </span>
+                </div>
+                <RawEditorSection
+                  rawJsonContent={effectiveRawConfigText}
+                  isRawJsonValid={isRawJsonValid}
+                  rawJsonEdits={rawConfigDirty ? rawConfigText : null}
+                  rawSettingsEnv={rawSettings?.settings?.env}
+                  onChange={(value) => {
+                    setRawConfigDirty(true);
+                    setRawConfigText(value);
+                  }}
+                />
+              </>
+            }
+          />
         </div>
       </MasterDetail>
 

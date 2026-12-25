@@ -84,7 +84,7 @@ export default function GlobalEnvSection() {
           <p className="text-sm text-muted-foreground">{t('settingsGlobalEnv.description')}</p>
 
           {/* Enable/Disable Toggle */}
-          <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+          <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 p-4">
             <div>
               <p className="font-medium">
                 {config?.enabled ? t('settingsGlobalEnv.enabled') : t('settingsGlobalEnv.disabled')}
@@ -113,9 +113,15 @@ export default function GlobalEnvSection() {
                     key={key}
                     className="flex items-center gap-2 p-3 rounded-lg border bg-background"
                   >
-                    <code className="flex-1 font-mono text-sm truncate">{key}</code>
-                    <span className="text-muted-foreground">=</span>
-                    <code className="font-mono text-sm px-2 py-1 bg-muted rounded">{value}</code>
+                    <div className="min-w-0 flex-1 font-mono text-sm sm:flex sm:items-center sm:gap-2">
+                      <code className="block min-w-0 wrap-anywhere sm:flex-1">{key}</code>
+                      <span aria-hidden className="text-muted-foreground max-sm:hidden">
+                        =
+                      </span>
+                      <code className="mt-1 block min-w-0 text-muted-foreground wrap-anywhere sm:mt-0 sm:max-w-1/2 sm:rounded sm:bg-muted sm:px-2 sm:py-1 sm:text-foreground">
+                        {value}
+                      </code>
+                    </div>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -138,22 +144,24 @@ export default function GlobalEnvSection() {
             {/* Add New Variable */}
             <div className="p-4 rounded-lg border bg-muted/30">
               <h4 className="text-sm font-medium mb-3">{t('settingsGlobalEnv.addNew')}</h4>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
                   aria-label={t('settingsGlobalEnv.keyName')}
                   value={newEnvKey}
                   onChange={(e) => setNewEnvKey(e.target.value.toUpperCase())}
                   placeholder={t('settingsGlobalEnv.keyName')}
-                  className="flex-1 font-mono text-sm h-9"
+                  className="h-9 font-mono text-sm sm:flex-1"
                   disabled={saving}
                 />
-                <span className="flex items-center text-muted-foreground">=</span>
+                <span aria-hidden className="flex items-center text-muted-foreground max-sm:hidden">
+                  =
+                </span>
                 <Input
                   aria-label={t('settingsGlobalEnv.value')}
                   value={newEnvValue}
                   onChange={(e) => setNewEnvValue(e.target.value)}
                   placeholder={t('settingsGlobalEnv.value')}
-                  className="flex-1 font-mono text-sm h-9"
+                  className="h-9 font-mono text-sm sm:flex-1"
                   disabled={saving}
                 />
                 <Button

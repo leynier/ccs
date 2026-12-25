@@ -105,7 +105,7 @@ function CapacityRow({ row, now }: { row: BoardRow; now: number }) {
         )}
       </div>
 
-      <div className="order-last col-span-full grid grid-cols-2 gap-x-5 gap-y-1 sm:grid-cols-3 lg:order-none lg:col-span-1">
+      <div className="order-last col-span-full grid grid-cols-2 gap-x-3 gap-y-1 min-[360px]:grid-cols-3 sm:gap-x-5 lg:order-none lg:col-span-1">
         {capacity.windows.length > 0 ? (
           capacity.windows.map((window) => (
             <QuotaMeter
@@ -241,7 +241,7 @@ export function CapacityBoard() {
 
   return (
     <section aria-labelledby="capacity-title" className="rounded-lg border bg-card">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3">
+      <header className="flex items-start justify-between gap-x-3 border-b px-4 py-3 sm:items-center">
         <div className="min-w-0">
           <h2 id="capacity-title" className="text-base font-semibold">
             {t('capacity.title')}
@@ -251,7 +251,7 @@ export function CapacityBoard() {
             {nextResetIn && `. ${t('capacity.nextReset', { time: nextResetIn })}`}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -264,7 +264,7 @@ export function CapacityBoard() {
           </Button>
           <Button variant="outline" size="sm" asChild>
             <Link to="/cliproxy">
-              {t('capacity.manage')}
+              <span className="max-sm:sr-only">{t('capacity.manage')}</span>
               <ArrowRight />
             </Link>
           </Button>

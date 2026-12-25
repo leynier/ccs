@@ -394,12 +394,12 @@ export default function BrowserSection() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="max-w-4xl space-y-5 p-4 sm:p-5">
           {/* Header Section */}
-          <motion.div className="flex flex-wrap items-end justify-between gap-6">
+          <motion.div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <div>
                   <h3 className="sr-only">{t('settingsPage.browserSection.title')}</h3>
-                  <p className="mt-1 text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {t('settingsPage.browserSection.description')}
                   </p>
                 </div>
@@ -412,7 +412,7 @@ export default function BrowserSection() {
           </motion.div>
 
           <motion.div>
-            <Alert className="items-center rounded-3xl border-primary/10 bg-primary/[0.04] p-6 py-4 dark:border-primary/15 dark:bg-primary/[0.05]">
+            <Alert className="items-center">
               <Info className="h-5 w-5 text-primary" />
               <AlertDescription className="ml-2 text-sm">
                 <span className="font-semibold text-primary/80">
@@ -429,8 +429,8 @@ export default function BrowserSection() {
               title={t('settingsPage.browserSection.claude.title')}
               description={t('settingsPage.browserSection.claude.description')}
               action={
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 px-2">
+                <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+                  <div className="flex items-center gap-2 pr-2 max-sm:w-full max-sm:justify-between">
                     <Label
                       htmlFor="browser-claude-enabled"
                       className="cursor-pointer text-xs font-semibold leading-none"
@@ -656,8 +656,8 @@ export default function BrowserSection() {
               title={t('settingsPage.browserSection.codex.title')}
               description={t('settingsPage.browserSection.codex.description')}
               action={
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 px-2">
+                <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+                  <div className="flex items-center gap-2 pr-2 max-sm:w-full max-sm:justify-between">
                     <Label
                       htmlFor="browser-codex-enabled"
                       className="cursor-pointer text-xs font-semibold leading-none"

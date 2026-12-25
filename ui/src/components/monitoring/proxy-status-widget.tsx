@@ -365,7 +365,7 @@ export function ProxyStatusWidget({
   if (isRemoteMode) {
     return (
       <div className={cn('rounded-lg border p-3 transition-colors', 'bg-card')}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium">{t('proxyStatusWidget.remoteProxy')}</span>
@@ -376,7 +376,7 @@ export function ProxyStatusWidget({
               {t('proxyStatusWidget.active')}
             </Badge>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 pointer-coarse:gap-0">
             <Activity className="w-3 h-3 text-muted-foreground" />
             <Button
               variant="ghost"
@@ -429,7 +429,7 @@ export function ProxyStatusWidget({
     <TooltipProvider delayDuration={300}>
       <div className={cn('rounded-lg border p-3 transition-colors', 'bg-card')}>
         {/* Header row: Status dot, title, icon buttons */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <div className="flex items-center gap-2">
             {/* Status indicator */}
             <div
@@ -439,7 +439,7 @@ export function ProxyStatusWidget({
           </div>
 
           {/* Right side: icon buttons */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 pointer-coarse:gap-0">
             {isLoading ? (
               <RefreshCw className="w-3 h-3 animate-spin text-muted-foreground" />
             ) : isRunning ? (

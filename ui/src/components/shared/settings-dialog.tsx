@@ -381,7 +381,7 @@ export function SettingsDialog({ open, onClose, profileName }: SettingsDialogPro
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-3xl max-h-[80dvh] overflow-y-auto">
         {/* Key prop ensures fresh state on each open */}
         {open && profileName && (
           <SettingsDialogContent

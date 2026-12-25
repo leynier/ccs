@@ -287,7 +287,7 @@ export function ProfileCreateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid="profile-create-dialog"
-        className="h-[calc(100dvh-2rem)] max-h-[900px] gap-0 overflow-hidden p-0 sm:max-w-[700px] !flex !flex-col"
+        className="h-[calc(100dvh-2rem)] max-h-[900px] gap-0 overflow-hidden p-0 sm:max-w-[700px] !flex !flex-col short:h-auto short:max-h-[calc(100dvh-2rem)] short:overflow-y-auto"
       >
         <DialogHeader className="shrink-0 border-b p-6 pb-4">
           <DialogTitle className="flex items-center gap-2">
@@ -299,11 +299,11 @@ export function ProfileCreateDialog({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col flex-1 min-h-0 overflow-hidden"
+          className="flex flex-col flex-1 min-h-0 overflow-hidden short:flex-none short:overflow-visible"
         >
           <div
             data-testid="profile-create-provider-chooser"
-            className="max-h-[34dvh] shrink-0 space-y-3 overflow-y-auto overscroll-contain border-b bg-muted/10 px-6 py-3"
+            className="max-h-[34dvh] short:max-h-none shrink-0 space-y-3 overflow-y-auto overscroll-contain border-b bg-muted/10 px-6 py-3"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-4">
@@ -315,7 +315,7 @@ export function ProfileCreateDialog({
                     {t('profileEditor.providerChooserHint')}
                   </p>
                 </div>
-                <span className="pt-0.5 text-[11px] text-muted-foreground">
+                <span className="pt-0.5 text-[11px] text-muted-foreground max-sm:hidden">
                   {t('profileEditor.scrollHint')}
                 </span>
               </div>
@@ -385,7 +385,7 @@ export function ProfileCreateDialog({
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="flex flex-col flex-1 min-h-0 overflow-hidden"
+            className="flex flex-col flex-1 min-h-0 overflow-hidden short:flex-none short:overflow-visible"
           >
             <div className="px-6 pt-4">
               <TabsList className="grid w-full grid-cols-2">
@@ -404,7 +404,10 @@ export function ProfileCreateDialog({
               </TabsList>
             </div>
 
-            <div data-testid="profile-create-tab-scroll" className="flex-1 min-h-0 overflow-y-auto">
+            <div
+              data-testid="profile-create-tab-scroll"
+              className="flex-1 min-h-0 overflow-y-auto short:flex-none"
+            >
               <TabsContent value="basic" className="p-6 space-y-4 mt-0">
                 {/* Profile Name */}
                 <div className="space-y-1.5">

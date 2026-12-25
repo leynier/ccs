@@ -16,11 +16,13 @@ import {
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { RefreshCw, FileCode, Copy, Check, AlertCircle } from 'lucide-react';
 import { SettingsProvider } from './context';
 import { useRawConfig } from './hooks';
 import { SETTINGS_TABS, resolveSettingsTab } from './settings-tabs';
-import { TabNavigation } from './components/tab-navigation';
+import { SETTINGS_NARROW_QUERY, TabNavigation } from './components/tab-navigation';
 import { SectionSkeleton } from './components/section-skeleton';
 import type { SettingsTab } from './types';
 import { useTranslation } from 'react-i18next';
@@ -194,6 +196,9 @@ function SettingsPageInner() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = resolveSettingsTab(searchParams.get('tab'));
   const [configOpen, setConfigOpen] = useState(readConfigFileOpen);
+  const [configSheetOpen, setConfigSheetOpen] = useState(false);
+  const isNarrow = useMediaQuery(SETTINGS_NARROW_QUERY);
+  const showConfigPanel = configOpen && !isNarrow;
   const ActiveSection = SECTIONS[activeTab];
 
   const handleTabChange = (tab: SettingsTab) => {
@@ -212,11 +217,40 @@ function SettingsPageInner() {
 
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
-      <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+      <TabNavigation
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        narrowAction={
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setConfigSheetOpen(true)}
+            aria-label={t('settings.showConfigFile')}
+            title={t('settings.showConfigFile')}
+          >
+            <FileCode />
+          </Button>
+        }
+      />
+      <Sheet open={configSheetOpen && isNarrow} onOpenChange={setConfigSheetOpen}>
+        <SheetContent side="bottom" className="h-[88dvh] gap-0 p-0" aria-describedby={undefined}>
+          <SheetHeader className="border-b px-4 py-3">
+            <SheetTitle className="text-base">config.yaml</SheetTitle>
+          </SheetHeader>
+          <div className="min-h-0 flex-1">
+            <ConfigFilePanel />
+          </div>
+        </SheetContent>
+      </Sheet>
       <PanelGroup direction="horizontal" className="min-h-0 min-w-0 flex-1">
-        <Panel id="settings-section" order={1} minSize={40} defaultSize={configOpen ? 58 : 100}>
+        <Panel
+          id="settings-section"
+          order={1}
+          minSize={40}
+          defaultSize={showConfigPanel ? 58 : 100}
+        >
           <div className="relative flex h-full flex-col">
-            <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2 max-md:hidden sm:px-5">
+            <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2 max-lg:hidden sm:px-5">
               <h2 className="text-sm font-semibold">
                 {t(SETTINGS_TABS.find((tab) => tab.value === activeTab)?.labelKey ?? '')}
               </h2>
@@ -234,16 +268,10 @@ function SettingsPageInner() {
             </SectionErrorBoundary>
           </div>
         </Panel>
-        {configOpen && (
+        {showConfigPanel && (
           <>
-            <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent max-md:hidden" />
-            <Panel
-              id="settings-config-file"
-              order={2}
-              defaultSize={42}
-              minSize={25}
-              className="max-md:hidden"
-            >
+            <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
+            <Panel id="settings-config-file" order={2} defaultSize={42} minSize={25}>
               <ConfigFilePanel />
             </Panel>
           </>

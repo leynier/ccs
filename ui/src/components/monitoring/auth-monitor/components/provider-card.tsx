@@ -57,7 +57,9 @@ export function ProviderCard({
         <ChevronRight
           className={cn(
             'w-4 h-4 ml-auto text-muted-foreground transition-all',
-            isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+            isHovered
+              ? 'opacity-100 translate-x-0'
+              : 'opacity-0 -translate-x-2 pointer-coarse:translate-x-0 pointer-coarse:opacity-100'
           )}
         />
       </div>

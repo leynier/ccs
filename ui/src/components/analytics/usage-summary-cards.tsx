@@ -99,7 +99,7 @@ export function UsageSummaryCards({ data, isLoading }: UsageSummaryCardsProps) {
                 <p
                   title={privacyMode ? undefined : figure.detail}
                   className={cn(
-                    'truncate text-xs text-muted-foreground',
+                    'text-xs text-muted-foreground sm:truncate',
                     privacyMode && PRIVACY_BLUR_CLASS
                   )}
                 >

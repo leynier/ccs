@@ -475,6 +475,10 @@ const translation = {
     syncNow: '今すぐ同期',
   },
   errorLogs: {
+    emptyTitle: 'アップストリームエラーはありません',
+    emptyDescription: '失敗したリクエストがヘッダーと本文とともにここに表示されます。',
+    proxyStopped: 'エラーログを読むには CLIProxy を起動してください。',
+    backToList: 'すべてのエラー',
     title: 'エラーログ',
     failedRequests_one: '{{count}} 件の失敗したリクエスト',
     failedRequests_other: '{{count}} 件の失敗したリクエスト',
@@ -805,6 +809,9 @@ const translation = {
     activeModels: 'アクティブなモデル',
   },
   authMonitor: {
+    backToProviders: 'すべてのプロバイダー',
+    requestsCount: '{{count}} 件のリクエスト',
+    failedCount: '{{count}} 件失敗',
     trafficTitle: 'プロバイダー別トラフィック',
     accounts: 'アカウント',
     accountsCount: '{{count}} アカウント',
@@ -946,6 +953,7 @@ const translation = {
     configFileNotFound: '設定ファイルが見つかりません',
   },
   settingsTabs: {
+    choose: 'セクション',
     browser: 'ブラウザー',
     web: 'Web検索',
     image: '画像解析',
@@ -1598,6 +1606,7 @@ const translation = {
     failedSave: 'Droid 設定の保存に失敗しました',
   },
   sharedPage: {
+    backToList: 'すべての項目',
     runSync: 'CCS ホストで ccs sync を実行して設定してください。',
     commands: 'コマンド',
     skills: 'スキル',
@@ -3006,6 +3015,11 @@ const translation = {
     summary: '{{entries}} 件、トレース {{traces}} 件',
     errors: 'エラー {{count}} 件',
     steps: '{{count}} ステップ',
+  },
+  splitView: {
+    settings: '設定',
+    file: 'ファイル',
+    label: '表示',
   },
 } as const;
 

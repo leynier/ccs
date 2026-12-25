@@ -52,10 +52,10 @@ export function ProviderEditorHeader({
 }: ProviderEditorHeaderProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-card px-4 py-3 sm:px-5">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <ProviderLogo provider={logoProvider || provider} size="lg" />
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="text-base font-semibold">{displayName}</h2>
             {isRemoteMode && (
@@ -70,7 +70,7 @@ export function ProviderEditorHeader({
               </Badge>
             )}
             {!isRemoteMode && data?.path && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs max-sm:hidden">
                 {formatSettingsPathBadgeLabel(data.path)}
               </Badge>
             )}
@@ -81,14 +81,14 @@ export function ProviderEditorHeader({
             </p>
           ) : (
             data && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-muted-foreground max-sm:hidden">
                 {t('providerEditor.lastModified')}: {new Date(data.mtime).toLocaleString()}
               </p>
             )
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           variant="ghost"
           size="icon-sm"

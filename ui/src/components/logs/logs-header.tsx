@@ -39,7 +39,12 @@ export function LogsHeader({
   return (
     <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b bg-card px-3 py-1.5">
       {tabs}
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-xs tabular-nums text-muted-foreground">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-xs tabular-nums text-muted-foreground',
+          !hasError && 'max-[359px]:hidden'
+        )}
+      >
         {/* A background poll is not news, so only a lost connection changes the label. */}
         <span role="status" className="inline-flex items-center gap-1.5">
           <span
@@ -57,7 +62,7 @@ export function LogsHeader({
           </span>
         )}
       </div>
-      <div className="flex items-center gap-0.5">
+      <div className="ml-auto flex items-center gap-0.5">
         <Button
           variant="ghost"
           size="icon-sm"

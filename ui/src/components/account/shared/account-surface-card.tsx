@@ -267,7 +267,7 @@ export function AccountSurfaceCard({
         <div className={cn('flex min-w-0 flex-1', isCompact ? 'w-full gap-2' : 'gap-3')}>
           {beforeIdentity}
           {!isCompact && (
-            <div className="relative shrink-0">
+            <div className={cn('relative shrink-0', !showTierBadge && 'max-sm:hidden')}>
               <div
                 className={cn(
                   'flex items-center justify-center w-8 h-8 rounded-full',

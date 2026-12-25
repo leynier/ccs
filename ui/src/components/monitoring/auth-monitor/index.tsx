@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { STATUS_COLORS } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AccountFlowViz } from '@/components/account-flow-viz';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { usePrivacy } from '@/contexts/privacy-context';
 import {
   useBulkPauseAccounts,
@@ -19,6 +20,7 @@ import {
 import { AlertTriangle } from 'lucide-react';
 
 import { useAuthMonitorData } from './hooks';
+import { AccountTrafficList } from './components/account-traffic-list';
 import { ProviderCard } from './components/provider-card';
 import { SummaryCard } from './components/summary-card';
 import { getSuccessRate } from './utils';
@@ -41,6 +43,7 @@ export function AuthMonitor() {
   } = useAuthMonitorData();
 
   const { privacyMode } = usePrivacy();
+  const isNarrow = useMediaQuery('(max-width: 1023px)');
 
   // Persist selected provider in localStorage
   const [selectedProvider, setSelectedProviderState] = useState<string | null>(() => {
@@ -89,16 +92,14 @@ export function AuthMonitor() {
   const showHighFailureGuidance =
     displayedAccountCount >= 5 && displayedFailure >= 20 && displayedSuccessRate < 50;
 
+  const isPausing =
+    pauseMutation.isPending ||
+    resumeMutation.isPending ||
+    bulkPauseMutation.isPending ||
+    bulkResumeMutation.isPending;
+
   const handlePauseToggle = (accountIds: string[], paused: boolean) => {
-    if (
-      !effectiveProvider ||
-      pauseMutation.isPending ||
-      resumeMutation.isPending ||
-      bulkPauseMutation.isPending ||
-      bulkResumeMutation.isPending
-    ) {
-      return;
-    }
+    if (!effectiveProvider || isPausing) return;
 
     if (accountIds.length > 1) {
       if (paused) {
@@ -203,18 +204,21 @@ export function AuthMonitor() {
 
       {/* Flow Visualization */}
       <div className="relative overflow-hidden">
-        {selectedProviderData ? (
+        {selectedProviderData && isNarrow ? (
+          <AccountTrafficList
+            stats={selectedProviderData}
+            privacyMode={privacyMode}
+            onBack={() => setSelectedProvider(null)}
+            onPauseToggle={handlePauseToggle}
+            isPausingAccount={isPausing}
+          />
+        ) : selectedProviderData ? (
           <AccountFlowViz
             providerData={selectedProviderData}
             recentRequests={recentRequests}
             onBack={() => setSelectedProvider(null)}
             onPauseToggle={handlePauseToggle}
-            isPausingAccount={
-              pauseMutation.isPending ||
-              resumeMutation.isPending ||
-              bulkPauseMutation.isPending ||
-              bulkResumeMutation.isPending
-            }
+            isPausingAccount={isPausing}
           />
         ) : (
           <div className="p-4">

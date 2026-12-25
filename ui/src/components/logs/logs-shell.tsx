@@ -252,7 +252,7 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
       >
         <LogsHeader
           tabs={
-            <TabsList className="h-8">
+            <TabsList className="h-8 pointer-coarse:h-auto">
               <TabsTrigger value="stream" className="text-xs">
                 {t('logsPage.stream')}
               </TabsTrigger>
@@ -302,7 +302,9 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
               <details className="border-b bg-card">
-                <summary className="px-3 py-2 text-xs font-medium">{t('logsPage.filters')}</summary>
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium pointer-coarse:py-3">
+                  {t('logsPage.filters')}
+                </summary>
                 <div className="max-h-[45dvh] overflow-y-auto px-3 pb-3">{filtersNode}</div>
               </details>
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{listNode}</div>
@@ -312,11 +314,9 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
 
         <TabsContent
           value="errors"
-          className="m-0 flex-1 overflow-y-auto p-4 focus-visible:outline-none"
+          className="m-0 min-h-0 flex-1 overflow-hidden focus-visible:outline-none"
         >
-          <div className="mx-auto max-w-6xl">
-            <ErrorLogsMonitor initialLogName={searchParams.get('log')} />
-          </div>
+          <ErrorLogsMonitor initialLogName={searchParams.get('log')} />
         </TabsContent>
       </Tabs>
 
@@ -350,7 +350,7 @@ export function LogsShell({ workspace, updateConfig }: LogsShellProps) {
           open={activeSheet === 'detail'}
           onOpenChange={(open) => (open ? openDetailSheet() : closeSheet())}
         >
-          <SheetContent side="bottom" className="h-[85vh]">
+          <SheetContent side="bottom" className="h-[88dvh]">
             <SheetHeader>
               <SheetTitle>Entry detail</SheetTitle>
               <SheetDescription>Selected log entry context and raw payload.</SheetDescription>

@@ -70,7 +70,7 @@ export function CostByModelCard({
                   >
                     {t('analytics.share')}
                   </th>
-                  <th scope="col" className="px-2 py-2 text-right font-normal">
+                  <th scope="col" className="hidden px-2 py-2 text-right font-normal sm:table-cell">
                     {t('analytics.tokens')}
                   </th>
                   <th scope="col" className="px-4 py-2 text-right font-normal">
@@ -81,18 +81,24 @@ export function CostByModelCard({
               <tbody className="divide-y">
                 {ranked.map((model) => (
                   <tr key={model.model} className="hover:bg-muted/50">
-                    <th
-                      scope="row"
-                      className="max-w-0 px-4 py-2 text-left font-medium sm:max-w-none"
-                    >
+                    <th scope="row" className="px-4 py-2 text-left font-medium">
                       <button
                         type="button"
                         onClick={(event) => onModelClick(model, event)}
                         title={model.model}
-                        className="block max-w-full truncate rounded-sm text-left underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                        className="block max-w-full rounded-sm text-left underline-offset-4 wrap-anywhere pointer-coarse:py-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {model.model}
                       </button>
+                      <p
+                        className={cn(
+                          'text-xs font-normal tabular-nums text-muted-foreground sm:hidden',
+                          blur
+                        )}
+                      >
+                        {formatTokens(model.tokens)} {t('analytics.tokens').toLowerCase()},{' '}
+                        {totalCost > 0 ? Math.round((model.cost / totalCost) * 100) : 0}%
+                      </p>
                     </th>
                     <td className="hidden px-2 py-2 sm:table-cell">
                       <div className="flex items-center gap-2.5">
@@ -112,7 +118,7 @@ export function CostByModelCard({
                     </td>
                     <td
                       className={cn(
-                        'px-2 py-2 text-right tabular-nums text-muted-foreground',
+                        'hidden px-2 py-2 text-right tabular-nums text-muted-foreground sm:table-cell',
                         blur
                       )}
                     >

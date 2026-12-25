@@ -166,7 +166,7 @@ export function RoutingGuidanceCard({
                   key={strategy}
                   type="button"
                   className={cn(
-                    'relative z-10 flex items-center justify-center rounded px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200',
+                    'relative z-10 flex items-center justify-center rounded px-2.5 py-0.5 pointer-coarse:min-h-9 text-[11px] font-medium whitespace-nowrap transition-colors duration-200',
                     active
                       ? 'text-foreground group-hover/routing:text-primary'
                       : 'text-muted-foreground hover:text-foreground/90 group-hover/routing:text-muted-foreground'
@@ -205,6 +205,7 @@ export function RoutingGuidanceCard({
             </div>
           </div>
           <Badge
+            className="shrink-0 whitespace-nowrap"
             variant={poolLocalOnly ? 'outline' : poolEnabled ? 'secondary' : 'outline'}
             title={
               poolLocalOnly
@@ -217,9 +218,7 @@ export function RoutingGuidanceCard({
             {poolLocalOnly
               ? t('routingGuidance.localOnly')
               : poolEnabled
-                ? `${t('routingGuidance.poolRoutingOn')} · ${t('routingGuidance.poolMaxRetry', {
-                    count: poolMaxRetry ?? 0,
-                  })}`
+                ? `${t('routingGuidance.poolRoutingOn')} · ${t('routingGuidance.poolMaxRetry', { count: poolMaxRetry ?? 0 })}`
                 : t('routingGuidance.poolRoutingOff')}
           </Badge>
         </div>
@@ -239,7 +238,7 @@ export function RoutingGuidanceCard({
             {sessionAffinityManageable ? (
               <input
                 aria-label="Session affinity TTL"
-                className="h-6 w-14 rounded border border-border/70 bg-background px-2 text-[11px] text-foreground"
+                className="h-6 w-14 pointer-coarse:h-10 rounded border border-border/70 bg-background px-2 text-[11px] text-foreground"
                 value={selectedAffinityTtl}
                 onChange={(event) => setSelectedAffinityTtl(event.target.value)}
                 onBlur={handleAffinityTtlBlur}
@@ -250,7 +249,7 @@ export function RoutingGuidanceCard({
               type="button"
               aria-label={affinityActionLabel}
               className={cn(
-                'rounded border px-2 py-1 text-[11px] font-medium transition-colors',
+                'rounded border px-2 py-1 pointer-coarse:min-h-10 pointer-coarse:min-w-10 text-[11px] font-medium transition-colors',
                 sessionAffinityManageable
                   ? 'border-border/70 bg-background text-foreground hover:border-primary/40 hover:text-primary'
                   : 'border-border/60 bg-muted/40 text-muted-foreground'
@@ -340,7 +339,7 @@ export function RoutingGuidanceCard({
                   key={strategy}
                   type="button"
                   className={cn(
-                    'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                    'rounded-md px-3 py-1.5 pointer-coarse:min-h-10 text-sm font-medium transition-colors',
                     active
                       ? 'bg-background text-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'

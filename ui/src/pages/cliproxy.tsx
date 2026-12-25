@@ -61,7 +61,7 @@ function ProviderSidebarItem({
       type="button"
       aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        'flex h-9 pointer-coarse:h-11 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
         isSelected ? 'bg-muted font-medium' : 'hover:bg-muted/60'
       )}
       onClick={onSelect}

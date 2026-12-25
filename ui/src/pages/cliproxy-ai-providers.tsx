@@ -237,7 +237,7 @@ export function CliproxyAiProvidersPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-sm:hidden">
               <Button
                 type="button"
                 variant="outline"
@@ -260,7 +260,13 @@ export function CliproxyAiProvidersPage() {
 
         {hasEntries ? (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="shrink-0 border-b bg-muted/5 px-6 py-4">
+            <div
+              className={cn(
+                'shrink-0 border-b bg-card px-4 py-3 sm:px-5',
+                // The inspector already names a lone entry, so phones skip the duplicate.
+                !hasMultipleEntries && 'max-lg:hidden'
+              )}
+            >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <ListFilter className="h-3 w-3" />
@@ -277,14 +283,14 @@ export function CliproxyAiProvidersPage() {
               </div>
 
               {hasMultipleEntries ? (
-                <div className="flex flex-wrap gap-3">
+                <div className="scroll-strip flex gap-3 lg:flex-wrap">
                   {selectedFamilyState.entries.map((entry) => (
                     <button
                       key={entry.id}
                       type="button"
                       onClick={() => setSelectedEntryId(entry.id)}
                       className={cn(
-                        'min-w-[220px] max-w-[280px] flex-1 rounded-lg border bg-background px-4 py-3 text-left transition-colors',
+                        'min-w-[220px] max-w-[280px] flex-1 max-lg:shrink-0 rounded-lg border bg-background px-4 py-3 text-left transition-colors',
                         entry.id === effectiveSelectedEntryId
                           ? 'border-transparent bg-muted'
                           : 'border-border/60 hover:bg-muted/50'

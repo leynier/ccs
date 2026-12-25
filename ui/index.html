@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <title>CCS</title>
     <meta name="description" content="Claude Codex Switch - Profile management dashboard" />
 
@@ -22,7 +25,8 @@
     <script>
       try {
         var t = localStorage.getItem('vite-ui-theme');
-        var d = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var d =
+          t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.add(d ? 'dark' : 'light');
       } catch (e) {}
     </script>

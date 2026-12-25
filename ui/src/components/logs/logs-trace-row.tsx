@@ -6,7 +6,18 @@ import { cn } from '@/lib/utils';
 import { deriveStageHint } from './derive-trace-groups';
 import { LogLevelBadge } from './log-level-badge';
 import { LogsRow } from './logs-row';
-import { FOCUS_RING, MONO_NUMERIC, ROW_DENSITY, ROW_INTERACTIVE, type RowDensity } from './tokens';
+import {
+  CELL_LATENCY,
+  CELL_MESSAGE,
+  CELL_MODULE,
+  FOCUS_RING,
+  MESSAGE_TEXT,
+  MONO_NUMERIC,
+  ROW_DENSITY,
+  ROW_INTERACTIVE,
+  ROW_LAYOUT,
+  type RowDensity,
+} from './tokens';
 
 export interface TraceGroup {
   kind: 'trace';
@@ -61,14 +72,18 @@ function LogsTraceRowImpl({
         aria-expanded={isExpanded}
         onClick={() => onToggle(group.requestId)}
         className={cn(
-          'flex w-full items-center gap-3 pl-3 pr-3 text-left',
+          'w-full px-3 text-left',
+          ROW_LAYOUT,
           ROW_DENSITY[density],
           ROW_INTERACTIVE,
           FOCUS_RING
         )}
       >
         {/* Reserve the same 16px slot as leaf rows so all columns align. */}
-        <span className="flex w-4 shrink-0 items-center justify-center" aria-hidden="true">
+        <span
+          className="flex w-4 shrink-0 items-center justify-center @max-[479px]:order-1"
+          aria-hidden="true"
+        >
           <Chevron className="h-3.5 w-3.5 text-muted-foreground" />
         </span>
         <span
@@ -83,26 +98,17 @@ function LogsTraceRowImpl({
         <span role="cell" className="flex w-[64px] shrink-0 items-center">
           <LogLevelBadge level={group.maxLevel} />
         </span>
-        <span
-          role="cell"
-          className="hidden w-[104px] shrink-0 items-center gap-1.5 truncate @[640px]:flex text-[12px] font-medium text-foreground/80"
-        >
-          <GitBranch className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+        <span role="cell" className={CELL_MODULE}>
+          <GitBranch className="mr-1.5 inline h-3 w-3 text-muted-foreground" aria-hidden="true" />
           {group.module}
         </span>
-        <span role="cell" className="min-w-0 flex-1 truncate text-[13px] text-foreground/90">
-          {lead?.error?.message ?? lead?.message}
-          <span className="ml-2 text-xs text-muted-foreground">
+        <span role="cell" className={CELL_MESSAGE}>
+          <span className={MESSAGE_TEXT}>{lead?.error?.message ?? lead?.message}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">
             {t('logsPage.steps', { count: group.children.length })}
           </span>
         </span>
-        <span
-          role="cell"
-          className={cn(
-            'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground @[480px]:inline-block',
-            MONO_NUMERIC
-          )}
-        >
+        <span role="cell" className={cn(CELL_LATENCY, MONO_NUMERIC)}>
           {group.totalLatencyMs > 0 ? `${group.totalLatencyMs}ms` : ''}
         </span>
         <span

@@ -37,7 +37,7 @@ export function AccountsPage() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[65ch] text-sm text-muted-foreground">{t('accountsPage.intro')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-row-reverse max-sm:*:flex-1">
           <Button variant="outline" asChild>
             <Link to="/cliproxy?provider=claude">
               {t('accountsPage.openCliProxyClaudePool')}

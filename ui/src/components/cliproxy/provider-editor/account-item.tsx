@@ -116,7 +116,7 @@ export function AccountItem({
             type="button"
             onClick={() => onSelectChange?.(!selected)}
             className={cn(
-              'flex items-center justify-center w-5 h-5 rounded border-2 transition-colors shrink-0',
+              'relative flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors after:absolute after:-inset-3 after:content-[""]',
               selected
                 ? 'bg-primary border-primary text-primary-foreground'
                 : 'border-muted-foreground/30 hover:border-primary/50'
@@ -228,7 +228,7 @@ export function AccountItem({
         bodySlot={
           account.provider === 'agy' ? renderProjectId(account.projectId, privacyMode, t) : null
         }
-        quotaInsetClassName="pl-11"
+        quotaInsetClassName="sm:pl-11"
       />
     </div>
   );

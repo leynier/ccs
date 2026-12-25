@@ -1,7 +1,6 @@
-import { useMediaQuery } from '@/hooks/use-media-query';
+import { SplitView } from '@/components/layout/split-view';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CodexAuthProfilesCard } from '@/components/compatible-cli/codex-auth-profiles-card';
@@ -31,7 +30,6 @@ interface RawConfigDraft {
 }
 
 export function CodexPage() {
-  const isWide = useMediaQuery('(min-width: 1024px)');
   const { t } = useTranslation();
   const featureCatalog = getKnownCodexFeatures();
   const {
@@ -247,13 +245,12 @@ export function CodexPage() {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-hidden">
-      <PanelGroup direction={isWide ? 'horizontal' : 'vertical'} className="h-full">
-        <Panel defaultSize={45} minSize={35}>
-          <div className="h-full">{renderSidebar()}</div>
-        </Panel>
-        <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
-        <Panel defaultSize={55} minSize={35}>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <SplitView
+        resizeId="codex-config"
+        secondaryLabel="config.toml"
+        primary={<div className="h-full min-h-0">{renderSidebar()}</div>}
+        secondary={
           <RawConfigEditorPanel
             /* TODO i18n: missing key for "Codex config.toml" title */
             title="Codex config.toml"
@@ -324,8 +321,8 @@ export function CodexPage() {
               </div>
             }
           />
-        </Panel>
-      </PanelGroup>
+        }
+      />
     </div>
   );
 }

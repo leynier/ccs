@@ -120,8 +120,8 @@ function ProfileEditor({
         </Select>
       </div>
 
-      <div className="flex justify-between gap-2">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={onDelete}
@@ -142,7 +142,7 @@ function ProfileEditor({
             Set active
           </Button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={() =>

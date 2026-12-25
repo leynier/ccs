@@ -35,7 +35,10 @@ function LayoutShell() {
   }, [location.pathname, location.search, location.hash]);
 
   return (
-    <SidebarProvider defaultOpen={readStoredSidebarOpen()}>
+    <SidebarProvider
+      defaultOpen={readStoredSidebarOpen()}
+      className="pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]"
+    >
       <AppSidebar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         <a
@@ -45,7 +48,12 @@ function LayoutShell() {
           {t('shell.skipToContent')}
         </a>
         <Topbar />
-        <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none">
+        {/* Full-height pages keep a workable height on short screens and the page scrolls instead. */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-h-0 flex-1 overflow-auto outline-none short:*:min-h-[30rem]"
+        >
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Outlet />

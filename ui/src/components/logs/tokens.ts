@@ -44,9 +44,23 @@ export const LEVEL_TOKENS: Record<LogsLevel, LevelToken> = {
 };
 
 export const ROW_DENSITY = {
-  compact: 'h-8 text-[12px]',
-  cozy: 'h-10 text-[13px]',
+  compact: 'text-[12px] @max-[479px]:py-1.5 @[480px]:h-8',
+  cozy: 'text-[13px] @max-[479px]:py-2.5 @[480px]:h-10',
 } as const;
+
+/**
+ * Below 480px of list width a row stacks: time, level, module and latency on
+ * the first line, the message under them with room for two lines.
+ */
+export const ROW_LAYOUT = 'flex items-center gap-x-3 gap-y-1 @max-[479px]:flex-wrap';
+export const CELL_MODULE =
+  'min-w-0 truncate text-[12px] font-medium text-foreground/80 @max-[479px]:flex-1 @min-[480px]:@max-[639px]:hidden @[640px]:w-[104px] @[640px]:shrink-0';
+export const CELL_MESSAGE =
+  'flex min-w-0 flex-1 items-center gap-2 text-[13px] text-foreground/90 @max-[479px]:order-last @max-[479px]:basis-full';
+export const MESSAGE_TEXT =
+  'min-w-0 @max-[479px]:line-clamp-2 @max-[479px]:wrap-anywhere @[480px]:truncate';
+export const CELL_LATENCY =
+  'shrink-0 truncate text-right text-[12px] text-muted-foreground @[480px]:w-[64px]';
 
 export type RowDensity = keyof typeof ROW_DENSITY;
 

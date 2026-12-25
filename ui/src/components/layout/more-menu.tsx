@@ -34,7 +34,7 @@ const LINKS: ReadonlyArray<{ href: string; labelKey: string; icon: LucideIcon | 
 ];
 
 const ROW_CLASS =
-  'flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground';
+  'flex h-8 pointer-coarse:h-10 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground';
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -58,7 +58,10 @@ export function MoreMenu() {
           <Ellipsis />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 divide-y p-0">
+      <PopoverContent
+        align="end"
+        className="max-h-[calc(100dvh-4rem)] w-64 divide-y overflow-y-auto p-0"
+      >
         <Section label={t('shell.theme')}>
           <ThemeSelector />
         </Section>

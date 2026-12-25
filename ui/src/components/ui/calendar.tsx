@@ -29,11 +29,11 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ),
         month_grid: 'w-full border-collapse',
         weekdays: 'flex w-full',
-        weekday: 'text-muted-foreground w-8 font-normal text-xs text-center',
+        weekday: 'w-8 pointer-coarse:w-10 text-muted-foreground font-normal text-xs text-center',
         weeks: 'flex flex-col',
         week: 'flex w-full',
         day: cn(
-          'relative h-8 w-8 p-0 text-center text-xs font-normal focus-within:relative focus-within:z-20',
+          'relative h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10 p-0 text-center text-xs font-normal focus-within:relative focus-within:z-20',
           'hover:bg-muted hover:text-foreground rounded-full select-none'
         ),
         day_button: cn(
@@ -53,7 +53,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           'aria-selected:hover:bg-primary aria-selected:hover:text-primary-foreground'
         ),
         range_middle: cn(
-          'aria-selected:bg-accent aria-selected:text-accent-foreground',
+          'aria-selected:bg-accent/15 aria-selected:text-foreground',
           'aria-selected:rounded-none'
         ),
         selected: cn(
@@ -62,8 +62,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           'focus:bg-primary focus:text-primary-foreground'
         ),
         today: 'font-semibold text-accent rounded-full',
-        outside:
-          'text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30',
+        outside: 'text-muted-foreground opacity-50 aria-selected:text-muted-foreground',
         disabled: 'text-muted-foreground opacity-50',
         hidden: 'invisible',
         ...classNames,

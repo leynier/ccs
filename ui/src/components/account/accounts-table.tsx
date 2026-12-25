@@ -54,9 +54,9 @@ interface AccountsTableProps {
   plainCcsLane: PlainCcsLane | null;
 }
 
-/** Secondary columns yield on narrow screens; their values stay editable from the row menu. */
+/** On narrow screens these columns fold into a line under the account name. */
 const COLUMN_CLASS: Record<string, string> = {
-  name: 'pl-4',
+  name: 'pl-4 max-md:whitespace-normal',
   last_used: 'max-sm:hidden',
   context: 'max-md:hidden whitespace-normal',
   resources: 'max-lg:hidden whitespace-normal',
@@ -78,6 +78,18 @@ export function AccountsTable({
   const [contextTarget, setContextTarget] = useState<AuthAccountRow | null>(null);
   const [resourcesTarget, setResourcesTarget] = useState<AuthAccountRow | null>(null);
 
+  const lastUsedLabel = (account: AuthAccountRow) =>
+    account.last_used
+      ? formatDistanceToNow(new Date(account.last_used), { addSuffix: true })
+      : t('accountsTable.never');
+  const contextLabel = (account: AuthAccountRow) => {
+    if (account.context_inferred) return t('accountsTable.badges.legacy');
+    if (account.context_mode !== 'shared') return t('accountsTable.badges.isolated');
+    return account.continuity_mode === 'deeper'
+      ? t('accountsTable.badges.deeper')
+      : t('accountsTable.badges.shared');
+  };
+
   const columns: ColumnDef<AuthAccountRow>[] = [
     {
       accessorKey: 'name',
@@ -86,14 +98,22 @@ export function AccountsTable({
         <div
           title={`${t('accountsTable.created')}: ${new Date(row.original.created).toLocaleDateString()}`}
         >
-          <p className="flex items-center gap-2">
-            <span className="font-medium">{row.original.name}</span>
+          <p className="flex flex-wrap items-center gap-x-2">
+            <span className="font-medium wrap-anywhere">{row.original.name}</span>
             {row.original.name === defaultAccount && (
               <Badge variant="secondary">{t('accountsTable.defaultBadge')}</Badge>
             )}
           </p>
           {row.original.type && row.original.type !== 'account' && (
             <p className="text-xs text-muted-foreground">{row.original.type}</p>
+          )}
+          <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">
+            {t('accountsTable.lastUsed')}: {lastUsedLabel(row.original)}
+          </p>
+          {row.original.type !== 'cliproxy' && (
+            <p className="text-xs text-muted-foreground md:hidden">
+              {t('accountsTable.historySync')}: {contextLabel(row.original)}
+            </p>
           )}
         </div>
       ),
@@ -108,7 +128,7 @@ export function AccountsTable({
         const date = new Date(row.original.last_used);
         return (
           <span className="text-muted-foreground" title={date.toLocaleString()}>
-            {formatDistanceToNow(date, { addSuffix: true })}
+            {lastUsedLabel(row.original)}
           </span>
         );
       },
@@ -122,19 +142,11 @@ export function AccountsTable({
         }
 
         const isShared = row.original.context_mode === 'shared';
-        const isDeeper = row.original.continuity_mode === 'deeper';
-        const label = row.original.context_inferred
-          ? t('accountsTable.badges.legacy')
-          : !isShared
-            ? t('accountsTable.badges.isolated')
-            : isDeeper
-              ? t('accountsTable.badges.deeper')
-              : t('accountsTable.badges.shared');
 
         return (
           <div>
             <p>
-              {label}
+              {contextLabel(row.original)}
               {isShared && (
                 <span className="text-muted-foreground">
                   {' '}

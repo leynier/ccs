@@ -472,6 +472,10 @@ const translation = {
     syncNow: '지금 동기화',
   },
   errorLogs: {
+    emptyTitle: '업스트림 오류 없음',
+    emptyDescription: '실패한 공급자 요청이 헤더와 본문과 함께 여기에 표시됩니다.',
+    proxyStopped: '오류 로그를 보려면 CLIProxy를 시작하세요.',
+    backToList: '모든 오류',
     title: '오류 로그',
     failedRequests_one: '실패한 요청 {{count}}개',
     failedRequests_other: '실패한 요청 {{count}}개',
@@ -795,6 +799,9 @@ const translation = {
     activeModels: '활성 모델',
   },
   authMonitor: {
+    backToProviders: '모든 제공업체',
+    requestsCount: '요청 {{count}}개',
+    failedCount: '{{count}}개 실패',
     trafficTitle: '제공업체별 트래픽',
     accounts: '계정',
     accountsCount: '계정 {{count}}개',
@@ -935,6 +942,7 @@ const translation = {
     configFileNotFound: '구성 파일을 찾을 수 없습니다',
   },
   settingsTabs: {
+    choose: '섹션',
     browser: '브라우저',
     web: '웹 검색',
     image: '이미지 분석',
@@ -1575,6 +1583,7 @@ const translation = {
     failedSave: 'Droid 설정을 저장하지 못했습니다',
   },
   sharedPage: {
+    backToList: '모든 항목',
     runSync: 'CCS 호스트에서 ccs sync를 실행해 구성하세요.',
     commands: '명령',
     skills: '스킬',
@@ -3002,6 +3011,11 @@ const translation = {
     summary: '항목 {{entries}}개, 추적 {{traces}}개',
     errors: '오류 {{count}}개',
     steps: '{{count}}단계',
+  },
+  splitView: {
+    settings: '설정',
+    file: '파일',
+    label: '보기',
   },
 } as const;
 

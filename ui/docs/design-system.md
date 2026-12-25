@@ -28,6 +28,19 @@ In a list plus detail page the list is the reason the rail exists. Secondary wid
 
 List plus detail pages use `MasterDetail` (`components/layout/master-detail.tsx`): side by side from `lg`, two steps with a back button below it. Never render a second copy of the page tree for mobile; two mounted trees mean duplicate requests, ids and state.
 
+A form beside its source file uses `SplitView` (`components/layout/split-view.tsx`): two panes when there is room, a two-way switch otherwise, so an editor always gets the full height of a phone. The app sidebar follows the same `lg` breakpoint and becomes a drawer below it.
+
+### 0d-bis. Phones and touch
+
+- Every control reaches 40px on touch: the primitives in `components/ui/` handle it with `pointer-coarse:`. A hand-written `<button>` needs its own `pointer-coarse:min-h-10`, or an `after:-inset-3` hit area when it must stay small.
+- Fields render at 16px on touch (`index.css`); a smaller size makes iOS zoom the page on focus.
+- Use `dvh`, never `vh` or `svh`, and keep the safe-area padding that `layout.tsx` applies.
+- `short:` matches heights up to 480px: a landscape phone, or any phone with its keyboard open. `main` then keeps 30rem per page and scrolls.
+- A row of tabs that cannot fit swipes with `scroll-strip`; nine or more destinations use a `Select`.
+- A hidden column or diagram needs its data somewhere else on the narrow layout: a line under the name (`accounts-table.tsx`) or a list (`account-traffic-list.tsx`).
+- Read breakpoints with `useMediaQuery('(max-width: …)')`. jsdom matches nothing, so this direction gives tests the desktop tree.
+- Check 320, 390, 768 and 844x390 before calling a page done.
+
 ### 0e. Form and JSON panes are user-resizable
 
 The **middle (form) and right (json) panes of `ConfigLayout` MUST be horizontally resizable** by the user via a draggable divider:
@@ -45,13 +58,13 @@ This satisfies the recurring need to widen one pane to inspect a long env block 
 
 ## 1. Page shapes
 
-| Page shape | Reference | Structure |
-|------------|-----------|-----------|
-| List plus detail | `pages/cliproxy.tsx`, `pages/api.tsx` | `MasterDetail` with actions above the list |
-| Monitor | `pages/home.tsx`, `pages/analytics` | Centered column, one figure strip, then sections ordered by the question they answer |
-| Report | `pages/health.tsx` | Verdict, items that need action with their fix visible, then everything else collapsed |
-| Records | `pages/accounts.tsx` | Records first, one primary action per row, the rest in a row menu, reference material in a closed `<details>` |
-| Sections | `pages/settings` | Section rail with full labels; the raw file is an opt-in side panel |
+| Page shape       | Reference                             | Structure                                                                                                     |
+| ---------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| List plus detail | `pages/cliproxy.tsx`, `pages/api.tsx` | `MasterDetail` with actions above the list                                                                    |
+| Monitor          | `pages/home.tsx`, `pages/analytics`   | Centered column, one figure strip, then sections ordered by the question they answer                          |
+| Report           | `pages/health.tsx`                    | Verdict, items that need action with their fix visible, then everything else collapsed                        |
+| Records          | `pages/accounts.tsx`                  | Records first, one primary action per row, the rest in a row menu, reference material in a closed `<details>` |
+| Sections         | `pages/settings`                      | Section rail with full labels; the raw file is an opt-in side panel                                           |
 
 ---
 
@@ -81,6 +94,7 @@ Left rail = `ListPane` (multi-entity) or `SectionRail` (single-entity, with `Int
 ```
 
 **Rules:**
+
 - Save action lives **only** in `FormPane` footer
 - Form ↔ json split is **user-resizable** with persisted ratio (see §0e). Left rail width is fixed.
 - `<1024px`: collapses to tabs (Browse | Configure | JSON) — divider is hidden in tab mode
@@ -108,6 +122,7 @@ Left rail = `ListPane` (multi-entity) or `SectionRail` (single-entity, with `Int
 ```
 
 **Rules:**
+
 - `KpiRow` only when ≤4 hero numbers; more → group inside the grid
 - One primary viz per page, span ≥8 cols
 - `variant="terminal"` for live-log / `health --watch` aesthetics
@@ -141,16 +156,16 @@ Left rail = `ListPane` (multi-entity) or `SectionRail` (single-entity, with `Int
 
 The palette is cool graphite neutrals plus the ember orange of the CCS mark, defined as CSS variables in `src/index.css` for both themes. Every color goes through these tokens:
 
-| Token | Role | When to use |
-|-------|------|-------------|
-| `--background` | Page canvas | Behind everything |
-| `--card` | Surface | Panels, rails, topbar, inputs |
-| `--muted` | Hover, selected row, meter track | The only hover fill; never `--accent` |
-| `--muted-foreground` | Secondary text | Labels, hints, metadata |
-| `--primary` | Main action | One per view |
-| `--accent` (ember) | Selected, focused, brand | Active navigation icon, switches, focus rings |
-| `--success`, `--warning`, `--destructive` | State | Dots, icons, borders, short labels. Body copy in a tinted notice stays `--foreground` |
-| `--chart-1` to `--chart-4` | Chart series | Fixed order, validated for color vision deficiency in each theme |
+| Token                                     | Role                             | When to use                                                                           |
+| ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
+| `--background`                            | Page canvas                      | Behind everything                                                                     |
+| `--card`                                  | Surface                          | Panels, rails, topbar, inputs                                                         |
+| `--muted`                                 | Hover, selected row, meter track | The only hover fill; never `--accent`                                                 |
+| `--muted-foreground`                      | Secondary text                   | Labels, hints, metadata                                                               |
+| `--primary`                               | Main action                      | One per view                                                                          |
+| `--accent` (ember)                        | Selected, focused, brand         | Active navigation icon, switches, focus rings                                         |
+| `--success`, `--warning`, `--destructive` | State                            | Dots, icons, borders, short labels. Body copy in a tinted notice stays `--foreground` |
+| `--chart-1` to `--chart-4`                | Chart series                     | Fixed order, validated for color vision deficiency in each theme                      |
 
 Healthy is quiet: quota meters are neutral until a window is at 20% or less (`warning`) or exhausted (`destructive`), so color always means "look here".
 
@@ -183,6 +198,7 @@ Do not use `bg-emerald-*` / `bg-amber-*` / `bg-blue-*`. The status tokens carry 
 ### 5d. Errors and danger
 
 `--destructive` is the **only** red in the system. Use it for:
+
 - Inline form validation errors (`text-destructive` for messages, `border-destructive/40` on bad inputs)
 - Anti-pattern callouts in docs (the `§0 invariants` callout in `/_styleguide` uses it)
 - Truly destructive button actions ("Delete account", "Reset config")
@@ -202,10 +218,10 @@ Never tint a description band, an info banner, or a hover state with `--destruct
 
 Every interactive element uses the same intensity ladder for accent presence:
 
-| State | Accent intensity | Example |
-|-------|------------------|---------|
-| Default | `accent/30` | FormSection leading stripe at rest |
-| Hover / scan | `accent/70` | FormSection stripe on mouse-over (peripheral cue) |
+| State          | Accent intensity           | Example                                              |
+| -------------- | -------------------------- | ---------------------------------------------------- |
+| Default        | `accent/30`                | FormSection leading stripe at rest                   |
+| Hover / scan   | `accent/70`                | FormSection stripe on mouse-over (peripheral cue)    |
 | Focus / active | `accent` solid + soft ring | FormSection on `focus-within`, ListPane selected row |
 
 `FormSection` implements all three: stripe goes `30 → 70 → 100`, plus a soft `ring-accent/20` and shadow lift on focus-within. The user always knows which group "owns" their cursor.
@@ -236,6 +252,7 @@ JSON content inside `JsonPane` renders **plain** — no inline syntax highlighti
 ## 6. When NOT to use either archetype
 
 These remain bespoke and are out of scope:
+
 - `/login` — minimal centered shell
 - Setup wizard — modal overlay
 - Dialogs — Radix `Dialog`

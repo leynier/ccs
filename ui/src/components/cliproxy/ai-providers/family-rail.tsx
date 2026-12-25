@@ -36,7 +36,7 @@ export function FamilyRail({ families, selectedFamily, onSelect }: FamilyRailPro
             aria-current={isSelected ? 'true' : undefined}
             onClick={() => onSelect(family.id)}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+              'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
               isSelected ? 'bg-muted font-medium' : 'hover:bg-muted/60'
             )}
           >

@@ -33,7 +33,7 @@ export function CommandPalette({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-[12dvh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
+        className="top-3 sm:top-[12dvh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">{t('commandPalette.title')}</DialogTitle>
         {/* Mounted per opening, so query and selection always start clean. */}
@@ -154,7 +154,7 @@ function PaletteBody({ onDone }: { onDone: () => void }) {
         id={listId}
         role="listbox"
         aria-label={t('commandPalette.title')}
-        className="max-h-[min(24rem,60dvh)] overflow-y-auto p-2"
+        className="max-h-[min(24rem,55dvh)] overflow-y-auto p-2"
       >
         {matches.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-muted-foreground">
@@ -173,7 +173,7 @@ function PaletteBody({ onDone }: { onDone: () => void }) {
               onClick={() => runEntry(entry)}
               onPointerMove={() => setActiveIndex(index)}
               className={cn(
-                'flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground',
+                'flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground',
                 index === activeIndex && 'bg-muted text-foreground'
               )}
             >

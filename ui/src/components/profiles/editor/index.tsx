@@ -6,6 +6,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useMemo, useCallback, useEffect, useDeferredValue } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { SplitView } from '@/components/layout/split-view';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Loader2, Code2, RefreshCw } from 'lucide-react';
@@ -316,8 +317,9 @@ export function ProfileEditor({
           </div>
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 max-xl:auto-rows-min max-xl:overflow-y-auto xl:grid-cols-2 xl:divide-x xl:overflow-hidden">
-          <div className="flex min-h-0 min-w-0 flex-col xl:overflow-hidden">
+        <SplitView
+          narrowQuery="(max-width: 1279px)"
+          primary={
             <FriendlyUISection
               profileName={profileName}
               target={resolvedTarget}
@@ -331,30 +333,32 @@ export function ProfileEditor({
               onEnvBulkChange={updateEnvBulk}
               onAddEnvVar={addNewEnvVar}
             />
-          </div>
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-card max-xl:h-[32rem] max-xl:border-t">
-            <div className="flex h-10 shrink-0 items-center gap-2 border-b px-4">
-              <Code2 className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">
-                {t('rawEditorSection.rawConfig')}
-              </span>
-            </div>
-            <RawEditorSection
-              rawJsonContent={computedRawJsonContent}
-              isRawJsonValid={computedIsRawJsonValid}
-              rawJsonEdits={rawJsonEdits}
-              settings={settings}
-              profileTarget={resolvedTarget}
-              imageAnalysisStatus={imageAnalysisStatus}
-              imageAnalysisStatusSource={imageAnalysisStatusSource}
-              imageAnalysisStatusPreviewState={imageAnalysisStatusPreviewState}
-              nativeReadPreferenceOverride={nativeReadPreferenceOverride}
-              onToggleNativeRead={updateNativeImageRead}
-              onChange={handleRawJsonChange}
-              missingRequiredFields={missingRequiredFields}
-            />
-          </div>
-        </div>
+          }
+          secondary={
+            <>
+              <div className="flex h-10 shrink-0 items-center gap-2 border-b px-4 max-xl:hidden">
+                <Code2 className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium text-muted-foreground">
+                  {t('rawEditorSection.rawConfig')}
+                </span>
+              </div>
+              <RawEditorSection
+                rawJsonContent={computedRawJsonContent}
+                isRawJsonValid={computedIsRawJsonValid}
+                rawJsonEdits={rawJsonEdits}
+                settings={settings}
+                profileTarget={resolvedTarget}
+                imageAnalysisStatus={imageAnalysisStatus}
+                imageAnalysisStatusSource={imageAnalysisStatusSource}
+                imageAnalysisStatusPreviewState={imageAnalysisStatusPreviewState}
+                nativeReadPreferenceOverride={nativeReadPreferenceOverride}
+                onToggleNativeRead={updateNativeImageRead}
+                onChange={handleRawJsonChange}
+                missingRequiredFields={missingRequiredFields}
+              />
+            </>
+          }
+        />
       )}
 
       <ConfirmDialog

@@ -89,7 +89,7 @@ function RetryInputs({ requestRetry, maxRetryInterval, disabled, onUpdate }: Ret
         <input
           aria-label={t('routingGuidance.requestRetryLabel')}
           inputMode="numeric"
-          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
+          className="h-6 w-10 pointer-coarse:h-10 pointer-coarse:w-14 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
           value={requestRetryInput}
           onChange={(event) => setRequestRetryInput(event.target.value)}
           onBlur={handleBlur}
@@ -99,7 +99,7 @@ function RetryInputs({ requestRetry, maxRetryInterval, disabled, onUpdate }: Ret
         <input
           aria-label={t('routingGuidance.maxRetryIntervalLabel')}
           inputMode="numeric"
-          className="h-6 w-10 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
+          className="h-6 w-10 pointer-coarse:h-10 pointer-coarse:w-14 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground"
           value={maxRetryIntervalInput}
           onChange={(event) => setMaxRetryIntervalInput(event.target.value)}
           onBlur={handleBlur}

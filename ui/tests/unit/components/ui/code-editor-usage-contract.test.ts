@@ -31,9 +31,9 @@ const boundedConsumers = [
 
 const boundedLayoutContracts = [
   {
-    file: 'src/components/profiles/editor/index.tsx',
+    file: 'src/components/layout/split-view.tsx',
     snippets: [
-      'grid min-h-0 flex-1 max-xl:auto-rows-min',
+      'grid min-h-0 flex-1 grid-cols-2 divide-x overflow-hidden',
       'flex min-h-0 min-w-0 flex-col overflow-hidden',
     ],
   },

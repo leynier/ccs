@@ -27,7 +27,7 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
     <ScrollArea className="h-full">
       <div className="p-4 space-y-4">
         {/* Status row */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <StatusBadge code={parsed.statusCode} />
           <span className="text-sm font-medium">{parsed.statusText}</span>
           <span className="text-xs text-muted-foreground px-2 py-0.5 rounded bg-muted/50">
@@ -58,7 +58,7 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
         )}
 
         {/* Key metrics grid */}
-        <div className="grid grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-2 gap-3 text-xs xl:grid-cols-4">
           <div className="p-2.5 rounded bg-muted/30 border border-border/50">
             <div className="text-muted-foreground mb-1">{t('errorLogs.method')}</div>
             <div className="font-medium">{parsed.method || na}</div>
@@ -73,7 +73,7 @@ export function OverviewTab({ parsed }: { parsed: ParsedErrorLog }) {
           </div>
           <div className="p-2.5 rounded bg-muted/30 border border-border/50">
             <div className="text-muted-foreground mb-1">{t('errorLogs.endpoint')}</div>
-            <div className="font-medium truncate" title={parsed.endpoint}>
+            <div className="break-words font-medium" title={parsed.endpoint}>
               {parsed.endpoint || na}
             </div>
           </div>
@@ -152,9 +152,9 @@ export function HeadersTab({ headers }: { headers: Record<string, string> }) {
         {entries.map(([key, value]) => (
           <div
             key={key}
-            className="flex gap-3 text-xs font-mono py-1.5 border-b border-border/30 last:border-0"
+            className="flex flex-col gap-x-3 border-b py-1.5 font-mono text-xs last:border-0 sm:flex-row"
           >
-            <span className="text-muted-foreground shrink-0 min-w-[140px]">{key}:</span>
+            <span className="text-muted-foreground shrink-0 sm:min-w-[140px]">{key}:</span>
             <span className="break-all">{value}</span>
           </div>
         ))}

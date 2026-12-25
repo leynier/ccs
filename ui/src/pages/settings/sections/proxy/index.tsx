@@ -484,7 +484,7 @@ export default function ProxySection() {
                 </AlertDescription>
               </Alert>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {/* Plus Backend Card */}
               <button
                 onClick={() => handleBackendChange('plus')}

@@ -100,7 +100,7 @@ export function ClaudePoolPolicyControl({
         </Badge>
         <button
           type="button"
-          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1 pointer-coarse:min-h-10 text-muted-foreground hover:text-foreground"
           aria-expanded={detailsOpen}
           aria-controls={detailsId}
           onClick={() => setDetailsOpen((open) => !open)}

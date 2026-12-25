@@ -89,7 +89,7 @@ export function RemoteProxyCard({
       </div>
 
       {/* Port and Protocol */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor="remote-proxy-port" className="text-sm text-muted-foreground">
             {t('settingsProxy.port')}{' '}

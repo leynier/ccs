@@ -49,9 +49,12 @@ export function AnalyticsHeader({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex items-center gap-1 shrink-0">
+      <div className="inline-flex shrink-0 items-center gap-1 max-sm:min-w-0 max-sm:flex-1">
         <Select value={selectedProfile} onValueChange={onProfileChange}>
-          <SelectTrigger className="h-8 w-[170px]" aria-label={t('analytics.profileFilter')}>
+          <SelectTrigger
+            className="h-8 w-[170px] max-sm:w-full"
+            aria-label={t('analytics.profileFilter')}
+          >
             <SelectValue placeholder={t('analytics.allProfiles')}>
               {profileOptions.find((o) => o.value === selectedProfile)?.label ??
                 t('analytics.allProfiles')}
@@ -88,16 +91,18 @@ export function AnalyticsHeader({
           </TooltipProvider>
         )}
       </div>
-      <Button
-        variant={viewMode === 'hourly' ? 'default' : 'outline'}
-        size="sm"
-        className="h-8"
-        onClick={onTodayClick}
-      >
-        24H
-      </Button>
       <DateRangeFilter
-        className="flex-wrap"
+        className="max-sm:order-last max-sm:w-full"
+        leading={
+          <Button
+            variant={viewMode === 'hourly' ? 'default' : 'outline'}
+            size="sm"
+            className="max-sm:flex-1 max-sm:px-2"
+            onClick={onTodayClick}
+          >
+            24H
+          </Button>
+        }
         value={dateRange}
         onChange={onDateRangeChange}
         presets={[
@@ -113,7 +118,7 @@ export function AnalyticsHeader({
 
       <div className="ml-auto flex items-center gap-2">
         {lastUpdatedText && (
-          <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+          <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground max-sm:hidden">
             {t('analytics.updated', { value: lastUpdatedText })}
           </span>
         )}

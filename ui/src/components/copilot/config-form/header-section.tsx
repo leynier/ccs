@@ -39,19 +39,21 @@ export function HeaderSection({
   const { t } = useTranslation();
 
   return (
-    <div className="px-6 py-4 border-b bg-background flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-5">
+      <div className="min-w-0">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{t('copilotConfigForm.copilotConfiguration')}</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-base font-semibold">
+              {t('copilotConfigForm.copilotConfiguration')}
+            </h2>
             {rawSettings && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs max-sm:hidden">
                 copilot.settings.json
               </Badge>
             )}
           </div>
           {rawSettings && (
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
               {/* TODO i18n: missing key copilotConfigForm.lastModified */}
               Last modified: {/* TODO i18n: missing key copilotConfigForm.neverSaved */}
               {rawSettings.exists ? new Date(rawSettings.mtime).toLocaleString() : 'Never saved'}
@@ -59,7 +61,7 @@ export function HeaderSection({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1">
         <Button
           variant="ghost"
           size="icon-sm"

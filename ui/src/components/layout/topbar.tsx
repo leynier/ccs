@@ -66,16 +66,25 @@ export function Topbar() {
             />
           </>
         )}
-        <h1 className="truncate text-sm font-semibold">{title}</h1>
+        <div className="min-w-0">
+          {location?.group && (
+            <p className="truncate text-[11px] leading-tight text-muted-foreground sm:hidden">
+              {location.group}
+            </p>
+          )}
+          <h1 className="truncate text-sm font-semibold leading-tight">{title}</h1>
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-        <ConnectionIndicator />
+      <div className="flex shrink-0 items-center sm:gap-1">
+        <span className="contents max-[359px]:hidden">
+          <ConnectionIndicator />
+        </span>
         <Button
           variant="outline"
           size="sm"
           onClick={() => setPaletteOpen(true)}
           aria-label={t('commandPalette.title')}
-          className="border-border px-2 font-normal text-muted-foreground max-sm:size-8 max-sm:border-transparent max-sm:bg-transparent lg:mx-1 lg:w-52 lg:justify-start"
+          className="border-border px-2 font-normal text-muted-foreground max-sm:size-8 max-sm:border-transparent max-sm:bg-transparent dark:max-sm:border-transparent dark:max-sm:bg-transparent lg:mx-1 lg:w-52 lg:justify-start"
         >
           <Search />
           <span className="hidden lg:inline">{t('shell.search')}</span>

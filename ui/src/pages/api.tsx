@@ -500,7 +500,7 @@ function ProfileListItem({
         type="button"
         aria-current={isSelected ? 'true' : undefined}
         onClick={onSelect}
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span
           role="img"

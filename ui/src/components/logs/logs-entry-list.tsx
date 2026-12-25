@@ -27,7 +27,7 @@ export interface LogsEntryListProps {
 // Column layout shared by the header and every row variant. MESSAGE is the only
 // flexible column; module and request id are repeated in the detail panel, so
 // they drop out first when the list panel is narrow (container queries).
-const HEADER_ROW = 'flex items-center gap-3 px-3';
+const HEADER_ROW = 'hidden items-center gap-3 px-3 @[480px]:flex';
 
 export function LogsEntryList({
   entries,
@@ -168,7 +168,7 @@ export function LogsEntryList({
       </div>
 
       {liveTailSlot ? (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-background px-3">
+        <div className="flex min-h-9 shrink-0 items-center justify-between border-b border-border bg-background px-3">
           {liveTailSlot}
         </div>
       ) : null}

@@ -97,6 +97,7 @@ function MetadataField({
 }
 
 export function SharedItemsSidebar({
+  className,
   activeTab,
   tabLabel,
   query,
@@ -118,6 +119,7 @@ export function SharedItemsSidebar({
   onSelectItem,
   onRetry,
 }: {
+  className?: string;
   activeTab: SharedTabType;
   tabLabel: string;
   query: string;
@@ -142,7 +144,7 @@ export function SharedItemsSidebar({
   const { t } = useTranslation();
 
   return (
-    <div className="border-b lg:border-b-0 lg:border-r flex flex-col bg-muted/30 lg:min-h-0">
+    <div className={cn('flex min-w-0 flex-col bg-muted/30 lg:min-h-0 lg:border-r', className)}>
       <div className="p-4 border-b bg-background space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -180,7 +182,7 @@ export function SharedItemsSidebar({
         )}
       </div>
 
-      <ScrollArea className="max-h-[360px] lg:max-h-none lg:flex-1 lg:min-h-0">
+      <ScrollArea className="lg:min-h-0 lg:flex-1">
         {activeTab === 'settings' ? (
           <div className="p-2 space-y-1">
             <button
@@ -248,9 +250,8 @@ export function SharedItemsSidebar({
                   onClick={() => onSelectItem(item.path)}
                   className={cn(
                     'w-full text-left p-3 rounded-md border transition-colors',
-                    selectedItem?.path === item.path
-                      ? 'bg-primary/10 border-primary/30'
-                      : 'bg-background hover:bg-muted border-transparent'
+                    'border-transparent bg-background hover:bg-muted',
+                    selectedItem?.path === item.path && 'lg:border-primary/30 lg:bg-primary/10'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 min-w-0">

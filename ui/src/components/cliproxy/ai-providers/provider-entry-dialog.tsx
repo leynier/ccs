@@ -338,7 +338,7 @@ export function ProviderEntryDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="overflow-hidden p-0 sm:max-w-3xl">
-        <div className="max-h-[85vh] overflow-y-auto">
+        <div className="max-h-[85dvh] overflow-y-auto">
           <div className="border-b bg-muted/20 px-6 py-5">
             <DialogHeader className="gap-4 text-left">
               <div className="flex items-start gap-4">

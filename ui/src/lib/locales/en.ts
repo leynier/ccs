@@ -475,6 +475,10 @@ const translation = {
     syncNow: 'Sync Now',
   },
   errorLogs: {
+    emptyTitle: 'No upstream errors',
+    emptyDescription: 'Failed provider requests appear here with their headers and bodies.',
+    proxyStopped: 'Start CLIProxy to read its error logs.',
+    backToList: 'All errors',
     title: 'Error Logs',
     failedRequests_one: '{{count}} failed request',
     failedRequests_other: '{{count}} failed requests',
@@ -797,6 +801,9 @@ const translation = {
     activeModels: 'Active Models',
   },
   authMonitor: {
+    backToProviders: 'All providers',
+    requestsCount: '{{count}} requests',
+    failedCount: '{{count}} failed',
     trafficTitle: 'Traffic by provider',
     accounts: 'Accounts',
     accountsCount: '{{count}} accounts',
@@ -938,6 +945,7 @@ const translation = {
     configFileNotFound: 'Config file not found',
   },
   settingsTabs: {
+    choose: 'Section',
     browser: 'Browser',
     web: 'Web search',
     image: 'Image analysis',
@@ -1580,6 +1588,7 @@ const translation = {
     failedSave: 'Failed to save Droid settings',
   },
   sharedPage: {
+    backToList: 'All items',
     runSync: 'Run ccs sync on the CCS host to configure it.',
     commands: 'Commands',
     skills: 'Skills',
@@ -3002,6 +3011,11 @@ const translation = {
     summary: '{{entries}} entries, {{traces}} traces',
     errors: '{{count}} errors',
     steps: '{{count}} steps',
+  },
+  splitView: {
+    settings: 'Settings',
+    file: 'File',
+    label: 'View',
   },
 } as const;
 

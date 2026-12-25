@@ -1,7 +1,6 @@
-import { useMediaQuery } from '@/hooks/use-media-query';
+import { SplitView } from '@/components/layout/split-view';
 import { type ReactNode, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -173,7 +172,6 @@ function DetailRow({
 }
 
 export function DroidPage() {
-  const isWide = useMediaQuery('(min-width: 1024px)');
   const { t } = useTranslation();
   const {
     diagnostics,
@@ -712,13 +710,12 @@ export function DroidPage() {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-hidden">
-      <PanelGroup direction={isWide ? 'horizontal' : 'vertical'} className="h-full">
-        <Panel defaultSize={45} minSize={35}>
-          <div className="h-full">{renderOverview()}</div>
-        </Panel>
-        <PanelResizeHandle className="w-px bg-border outline-none transition-colors hover:bg-accent focus-visible:bg-accent data-[resize-handle-active]:bg-accent" />
-        <Panel defaultSize={55} minSize={35}>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <SplitView
+        resizeId="droid-config"
+        secondaryLabel="settings.json"
+        primary={<div className="h-full min-h-0">{renderOverview()}</div>}
+        secondary={
           <RawJsonSettingsEditorPanel
             title={t('droidPage.settingsTitle')}
             pathLabel={rawSettings?.path || '~/.factory/settings.json'}
@@ -739,8 +736,8 @@ export function DroidPage() {
             onSave={handleSaveRawSettings}
             onRefresh={refreshAll}
           />
-        </Panel>
-      </PanelGroup>
+        }
+      />
     </div>
   );
 }

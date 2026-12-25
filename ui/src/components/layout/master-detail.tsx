@@ -12,6 +12,8 @@ interface MasterDetailProps {
   onBack: () => void;
   /** For rails without selectable rows: adds a button that opens the detail on narrow screens. */
   onOpen?: () => void;
+  /** Names the list the back button returns to. */
+  backLabel?: string;
   listClassName?: string;
 }
 
@@ -25,6 +27,7 @@ export function MasterDetail({
   detailOpen,
   onBack,
   onOpen,
+  backLabel,
   listClassName,
 }: MasterDetailProps) {
   const { t } = useTranslation();
@@ -56,7 +59,7 @@ export function MasterDetail({
         <div className="shrink-0 border-b bg-card px-2 py-1 lg:hidden">
           <Button variant="ghost" size="sm" onClick={onBack}>
             <ArrowLeft />
-            {t('masterDetail.back')}
+            {backLabel ?? t('masterDetail.back')}
           </Button>
         </div>
         {children}

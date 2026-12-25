@@ -484,6 +484,10 @@ const translation = {
     syncNow: 'Sincronizar Agora',
   },
   errorLogs: {
+    emptyTitle: 'Nenhum erro upstream',
+    emptyDescription: 'As requisições com falha aparecem aqui com cabeçalhos e corpo.',
+    proxyStopped: 'Inicie o CLIProxy para ler os logs de erro.',
+    backToList: 'Todos os erros',
     title: 'Logs de Erro',
     failedRequests_one: '{{count}} solicitação com falha',
     failedRequests_other: '{{count}} solicitações com falha',
@@ -820,6 +824,9 @@ const translation = {
     activeModels: 'Modelos Ativos',
   },
   authMonitor: {
+    backToProviders: 'Todos os provedores',
+    requestsCount: '{{count}} solicitações',
+    failedCount: '{{count}} com falha',
     trafficTitle: 'Tráfego por provedor',
     accounts: 'Contas',
     accountsCount: '{{count}} contas',
@@ -961,6 +968,7 @@ const translation = {
     configFileNotFound: 'Arquivo de configuração não encontrado',
   },
   settingsTabs: {
+    choose: 'Seção',
     browser: 'Navegador',
     web: 'Busca na web',
     image: 'Análise de imagem',
@@ -1621,6 +1629,7 @@ const translation = {
     failedSave: 'Falha ao salvar as configurações do Droid',
   },
   sharedPage: {
+    backToList: 'Todos os itens',
     runSync: 'Execute ccs sync no host do CCS para configurar.',
     commands: 'Comandos',
     skills: 'Habilidades',
@@ -3058,6 +3067,11 @@ const translation = {
     summary: '{{entries}} entradas, {{traces}} rastros',
     errors: '{{count}} erros',
     steps: '{{count}} etapas',
+  },
+  splitView: {
+    settings: 'Ajustes',
+    file: 'Arquivo',
+    label: 'Visualização',
   },
 } as const;
 

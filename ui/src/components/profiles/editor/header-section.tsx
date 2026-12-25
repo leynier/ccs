@@ -60,18 +60,18 @@ export function HeaderSection({
 
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-card px-4 py-3 sm:px-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold">{profileName}</h2>
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="truncate text-base font-semibold">{profileName}</h2>
           {data?.path && (
-            <Badge variant="outline" className="text-xs">
-              {data.path.replace(/^.*\//, '')}
+            <Badge variant="outline" className="text-xs max-sm:hidden">
+              {data.path.replace(/^.*[\\/]/, '')}
             </Badge>
           )}
           {isOpenRouterProfile(settings) && <OpenRouterBadge className="ml-1" />}
         </div>
         {data && (
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="mt-0.5 text-xs text-muted-foreground max-sm:hidden">
             {t('profileEditor.lastModified')}: {new Date(data.mtime).toLocaleString()}
           </p>
         )}
@@ -85,7 +85,7 @@ export function HeaderSection({
             }}
             disabled={disableHeaderActions}
           >
-            <SelectTrigger className="h-7 w-[170px] text-xs" disabled={disableHeaderActions}>
+            <SelectTrigger className="h-8 w-[170px] text-xs" disabled={disableHeaderActions}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

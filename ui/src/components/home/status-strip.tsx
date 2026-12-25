@@ -33,13 +33,13 @@ function StatusCell({
       className="min-w-0 bg-card px-4 py-3 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       <p className="truncate text-xs text-muted-foreground">{label}</p>
-      <div className="mt-0.5 flex h-6 items-center gap-2 text-base font-semibold tabular-nums">
+      <div className="mt-0.5 flex min-h-6 items-center gap-2 text-base font-semibold tabular-nums max-sm:text-sm">
         {tone !== 'neutral' && (
           <span aria-hidden className={cn('size-2 shrink-0 rounded-full', TONE_DOT[tone])} />
         )}
-        <span className="truncate">{value}</span>
+        <span className="min-w-0 leading-tight wrap-anywhere">{value}</span>
       </div>
-      <p className="h-4 truncate text-xs tabular-nums text-muted-foreground">{detail}</p>
+      <p className="min-h-4 text-xs tabular-nums text-muted-foreground">{detail}</p>
     </Link>
   );
 }

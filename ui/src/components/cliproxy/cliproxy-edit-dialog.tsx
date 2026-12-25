@@ -296,7 +296,7 @@ export function CliproxyEditDialog({ variant, open, onOpenChange }: CliproxyEdit
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[80dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {isComposite

@@ -1,3 +1,4 @@
+import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatCountdown, LOW_CAPACITY_PERCENT } from '@/lib/account-capacity';
 import { cn, formatQuotaPercent } from '@/lib/utils';
@@ -26,7 +27,7 @@ export function QuotaMeter({
   const reset = formatCountdown(resetAt, now);
 
   return (
-    <div className="min-w-0">
+    <div className="@container min-w-0">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="truncate text-muted-foreground" title={name}>
           {name}
@@ -56,7 +57,16 @@ export function QuotaMeter({
         />
       </div>
       <p className="h-4 truncate text-[11px] tabular-nums text-muted-foreground">
-        {reset ? t('capacity.resetsIn', { time: reset }) : null}
+        {reset && (
+          <>
+            {/* The full sentence never fits three meters per row on a phone. */}
+            <span className="@max-[8.5rem]:sr-only">{t('capacity.resetsIn', { time: reset })}</span>
+            <span aria-hidden className="inline-flex items-center gap-1 @[8.5rem]:hidden">
+              <RotateCw className="size-2.5" />
+              {reset}
+            </span>
+          </>
+        )}
       </p>
     </div>
   );

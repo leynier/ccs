@@ -455,6 +455,10 @@ const translation = {
     syncNow: '立即同步',
   },
   errorLogs: {
+    emptyTitle: '没有上游错误',
+    emptyDescription: '失败的提供商请求会连同请求头和正文显示在这里。',
+    proxyStopped: '启动 CLIProxy 后即可查看错误日志。',
+    backToList: '所有错误',
     title: '错误日志',
     failedRequests_one: '{{count}} 个失败请求',
     failedRequests_other: '{{count}} 个失败请求',
@@ -744,6 +748,9 @@ const translation = {
     activeModels: '活跃模型数',
   },
   authMonitor: {
+    backToProviders: '所有提供商',
+    requestsCount: '{{count}} 个请求',
+    failedCount: '{{count}} 个失败',
     trafficTitle: '按提供商划分的流量',
     accounts: '账号',
     accountsCount: '{{count}} 个账号',
@@ -881,6 +888,7 @@ const translation = {
     configFileNotFound: '未找到配置文件',
   },
   settingsTabs: {
+    choose: '分区',
     browser: '浏览器',
     web: '网页搜索',
     image: '图像分析',
@@ -1507,6 +1515,7 @@ const translation = {
     failedSave: '保存 Droid 设置失败',
   },
   sharedPage: {
+    backToList: '所有项目',
     runSync: '在 CCS 主机上运行 ccs sync 进行配置。',
     commands: '命令',
     skills: '技能',
@@ -2875,6 +2884,11 @@ const translation = {
     summary: '{{entries}} 条日志，{{traces}} 条跟踪',
     errors: '{{count}} 个错误',
     steps: '{{count}} 步',
+  },
+  splitView: {
+    settings: '设置',
+    file: '文件',
+    label: '视图',
   },
 } as const;
 

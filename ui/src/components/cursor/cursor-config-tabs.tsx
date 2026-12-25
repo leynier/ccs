@@ -45,7 +45,7 @@ export function CursorConfigTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 shrink-0 flex-col xl:w-1/2 xl:overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <Tabs defaultValue="config" className="h-full flex flex-col">
         <div className="px-4 pt-4 shrink-0">
           <TabsList className="w-full">

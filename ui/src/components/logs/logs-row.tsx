@@ -4,7 +4,18 @@ import { Copy } from 'lucide-react';
 import type { LogsEntry } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { LogLevelBadge } from './log-level-badge';
-import { FOCUS_RING, MONO_NUMERIC, ROW_DENSITY, ROW_INTERACTIVE, type RowDensity } from './tokens';
+import {
+  CELL_LATENCY,
+  CELL_MESSAGE,
+  CELL_MODULE,
+  FOCUS_RING,
+  MESSAGE_TEXT,
+  MONO_NUMERIC,
+  ROW_DENSITY,
+  ROW_INTERACTIVE,
+  ROW_LAYOUT,
+  type RowDensity,
+} from './tokens';
 import { getDisplayLatency, getDisplayModule, getDisplayRequestId } from './utils';
 
 export interface LogsRowProps {
@@ -81,7 +92,8 @@ function LogsRowImpl({
       onKeyDown={handleKey}
       style={{ paddingLeft: 12 + indent }}
       className={cn(
-        'group flex w-full cursor-pointer items-center gap-3 border-b border-border/50 pr-3 text-left',
+        'group w-full cursor-pointer border-b border-border/50 pr-3 text-left',
+        ROW_LAYOUT,
         ROW_DENSITY[density],
         ROW_INTERACTIVE,
         FOCUS_RING,
@@ -90,7 +102,7 @@ function LogsRowImpl({
     >
       {/* Leading 16px slot mirrors the trace-row chevron column so leaf
           rows align under the same column edges as trace rows. */}
-      <span className="w-4 shrink-0" aria-hidden="true" />
+      <span className="w-4 shrink-0 @max-[479px]:hidden" aria-hidden="true" />
       <span
         role="cell"
         className={cn('w-[64px] shrink-0 truncate text-[12px] text-muted-foreground', MONO_NUMERIC)}
@@ -100,16 +112,10 @@ function LogsRowImpl({
       <span role="cell" className="flex w-[64px] shrink-0 items-center">
         <LogLevelBadge level={entry.level} />
       </span>
-      <span
-        role="cell"
-        className="hidden w-[104px] shrink-0 truncate @[640px]:block text-[12px] font-medium text-foreground/80"
-      >
+      <span role="cell" className={CELL_MODULE}>
         {moduleLabel}
       </span>
-      <span
-        role="cell"
-        className="flex min-w-0 flex-1 items-center gap-2 truncate text-[13px] text-foreground/90"
-      >
+      <span role="cell" className={CELL_MESSAGE}>
         {/* Stage chip renders inline at the start of the message column
             when a hint is available. Keeps the 7-column grid intact —
             adding a dedicated stage column squeezed message to 0px at
@@ -119,7 +125,7 @@ function LogsRowImpl({
             {stageHint}
           </span>
         ) : null}
-        <span className="min-w-0 truncate">{entry.message}</span>
+        <span className={MESSAGE_TEXT}>{entry.message}</span>
         {repeatCount && repeatCount > 1 ? (
           <span
             className="ml-1 inline-flex shrink-0 items-center rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
@@ -129,13 +135,7 @@ function LogsRowImpl({
           </span>
         ) : null}
       </span>
-      <span
-        role="cell"
-        className={cn(
-          'hidden w-[64px] shrink-0 truncate text-right text-[12px] text-muted-foreground @[480px]:inline-block',
-          MONO_NUMERIC
-        )}
-      >
+      <span role="cell" className={cn(CELL_LATENCY, MONO_NUMERIC)}>
         {latencyLabel === '—' ? '' : latencyLabel}
       </span>
       <span
